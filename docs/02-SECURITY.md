@@ -23,6 +23,9 @@ confidential) and the audit trail.
 - `audit_event` is append-only and written only by triggers: who, what, before and after.
 - Role grants and revokes are append-only; an admin can't revoke their own admin role.
 - The app holds only the publishable key and refuses to start if a secret key is present.
+- The one exception to "no service role" is the `notify-enquiry` Edge Function, which runs on
+  Supabase's servers, is reachable only with a secret generated inside the database, reads one
+  enquiry and the alert settings, and writes only through `record_enquiry_alert()`.
 
 ## 4. Application security (A.8.25–8.29; POL-08)
 
@@ -39,6 +42,9 @@ confidential) and the audit trail.
 - Data stays in Supabase London (eu-west-2). Vercel serves the app; see REG-08 Suppliers.
 - Each contact records the lawful basis and a note; "do not contact" is shown everywhere the
   contact appears.
+- Enquiry alerts: the email carries the enquiry; the WhatsApp alert carries only the name and
+  company (data minimisation). The alert number is visible to admins only. Resend and Meta are
+  processors to record in REG-08.
 - Not yet built: subject access export and erasure (spec "Next" 7). Until then, handle requests
   by hand and log them.
 

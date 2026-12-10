@@ -15,6 +15,7 @@ This page records what the code does today.
 | Organisations | Clients, prospects, partners, suppliers. People, engagements, notes, diary, activity.                                                                |
 | Engagements   | Numbered ENG-YYYY-NNN by the database, matching the `07 Clients` folders. Client, lead contact, people and roles, status, dates, value, folder link. |
 | Enquiries     | Website form submissions. "Add as contact" creates the contact (and organisation) and keeps the message as a note.                                   |
+| Alerts        | Each website enquiry emails the full message and sends a WhatsApp alert (name and company only). Admins set the email and number in Settings.        |
 | Roles         | admin, member (read and write), viewer (read only). Granted and revoked as append-only rows.                                                         |
 
 ## Next (candidates, in rough order)

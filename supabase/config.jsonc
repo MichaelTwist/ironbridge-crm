@@ -470,6 +470,11 @@
     // },
   },
 
+  // The enquiry trigger sends a shared secret, not a JWT (see the function's header comment).
+  "functions": {
+    "notify-enquiry": { "verify_jwt": false },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

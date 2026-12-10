@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alertSettingSchema,
   contactSchema,
   diarySchema,
   engagementSchema,
@@ -112,5 +113,18 @@ describe('diarySchema', () => {
     expect(
       diarySchema.safeParse({ kind: 'call', title: 'x', starts_at: '2026-02-30T10:00' }).success,
     ).toBe(false);
+  });
+});
+
+describe('alertSettingSchema', () => {
+  it('turns a UK mobile into international form', () => {
+    const r = alertSettingSchema.parse({ whatsapp_number: '07700 900123', alert_email: '' });
+    expect(r.whatsapp_number).toBe('+447700900123');
+    expect(r.alert_email).toBeNull();
+    expect(r.email_on).toBe(false);
+  });
+
+  it('refuses a number it cannot read', () => {
+    expect(alertSettingSchema.safeParse({ whatsapp_number: 'not a number' }).success).toBe(false);
   });
 });

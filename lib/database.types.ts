@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "app_user": {
+            "alert_setting": {
+                  Row: {
+                    "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                  }
+                  Update: {
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_setting_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_user": {
                   Row: {
                     "created_at": string,"created_by": string | null,"display_name": string,"email": string,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
@@ -175,14 +195,14 @@ isOneToOne: false
                   ]
                 },"enquiry": {
                   Row: {
-                    "business_size": string | null,"company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string,"id": string,"message": string,"name": string,"received_at": string,"source": string,"status": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "alert_error": string | null,"alerted_email_at": string | null,"alerted_whatsapp_at": string | null,"business_size": string | null,"company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string,"id": string,"message": string,"name": string,"received_at": string,"source": string,"status": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email": string,"id"?: string,"message": string,"name": string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "alert_error"?: string | null,"alerted_email_at"?: string | null,"alerted_whatsapp_at"?: string | null,"business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email": string,"id"?: string,"message": string,"name": string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "alert_error"?: string | null,"alerted_email_at"?: string | null,"alerted_whatsapp_at"?: string | null,"business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -315,10 +335,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "my_access":
+            "check_enquiry_alert_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
+"my_access":
 { Args: Record<PropertyKey, never>; Returns: {
               "role": string,"tenant_id": string,"user_id": string
             }[]
+                           },
+"record_enquiry_alert":
+{ Args: { "p_email_at": string,"p_error": string,"p_id": string,"p_whatsapp_at": string }; Returns: undefined
                            },
 "sign_in_throttle":
 { Args: { "p_keys": (string)[],"p_kind": string,"p_outcome": string,"p_token": string }; Returns: Json

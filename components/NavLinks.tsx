@@ -12,12 +12,13 @@ const LINKS = [
   ['/enquiries', 'Enquiries'],
 ] as const;
 
-export function NavLinks() {
+export function NavLinks({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname();
+  const links = isAdmin ? [...LINKS, ['/settings', 'Settings'] as const] : LINKS;
   return (
     <nav aria-label="Main" className="overflow-x-auto px-2 pb-2 lg:px-3">
       <ul className="flex gap-1 lg:flex-col">
-        {LINKS.map(([href, text]) => {
+        {links.map(([href, text]) => {
           const current = path === href || path.startsWith(`${href}/`);
           return (
             <li key={href}>

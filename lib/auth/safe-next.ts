@@ -6,6 +6,7 @@ export const APP_SECTIONS = [
   'organisations',
   'engagements',
   'enquiries',
+  'settings',
 ] as const;
 
 const SAFE_NEXT = new RegExp(`^/(${APP_SECTIONS.join('|')})(/[A-Za-z0-9._~-]+)*/?$`);

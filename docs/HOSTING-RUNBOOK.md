@@ -47,7 +47,48 @@ Solutions" (slug `ironbridge`) created, website enquiries routed to it.
   through the Supabase connector, or `supabase db push` from a checkout). Check the version list
   in `supabase_migrations.schema_migrations` matches `supabase/migrations`.
 
-## 5. Before real client data
+## 5. New enquiry alerts (email and WhatsApp)
 
-- Restore test recorded (TPL-11), Supabase, Vercel and GitHub in REG-08 Suppliers and REG-02
+How it works: a new website enquiry fires a database trigger, which calls the `notify-enquiry`
+Edge Function with only the enquiry's id. The function emails the full enquiry and sends a
+WhatsApp template with just the name and company, then records what it sent on the enquiry.
+A shared secret between the two is generated inside the database; nobody copies it.
+
+Claude does (through the Supabase connector): apply the migration, deploy the function with JWT
+verification off, and store its address in the Vault:
+`select vault.create_secret('https://<ref>.supabase.co/functions/v1/notify-enquiry', 'enquiry_alert_url');`
+
+Mike does, once, entering every key straight into Supabase → Edge Functions → Secrets (never chat):
+
+**Email (Resend, free up to 3,000 a month)**
+
+1. Sign up at resend.com with the address you want alerts at. Until the IronBridge domain is
+   set up, Resend's test sender can only send to that sign-up address, which is all alerts need.
+2. API Keys → Create API key, permission "Sending access". Save it as `RESEND_API_KEY`.
+3. Later, once the domain is verified in Resend, add `ALERT_EMAIL_FROM`
+   (e.g. `IronBridge CRM <crm@yourdomain>`).
+
+**WhatsApp (Meta WhatsApp Cloud API, about 2p per alert)**
+
+1. developers.facebook.com → My Apps → Create app → "Connect with customers through WhatsApp";
+   link or create the IronBridge business portfolio.
+2. WhatsApp → API Setup: note the **Phone number ID**; add your mobile under "To" and verify
+   it with the code WhatsApp sends. The free test number is fine to start; add a dedicated
+   business number later (it must not already be on WhatsApp).
+3. WhatsApp Manager → Message templates → Create: category **Utility**, name `new_enquiry`,
+   language **English (UK)**, body:
+   `New website enquiry from {{1}} ({{2}}). Open the IronBridge CRM to read it and reply.`
+   Wait for approval (usually minutes).
+4. Business settings → Users → System users → Add (admin) → Assign assets: the app, full
+   control → Generate token with `whatsapp_business_messaging` (no expiry). Save it as
+   `WHATSAPP_TOKEN`, and the phone number ID as `WHATSAPP_PHONE_NUMBER_ID`.
+5. Add a payment method in WhatsApp Manager when moving off the test number.
+
+**Then**: set `CRM_URL` to the CRM's Vercel address, and in the CRM go to **Settings** and enter
+the alert email and your WhatsApp number. Send a test enquiry from the website. The enquiry
+records when each alert went out; a failure shows its HTTP status (`alert_error`).
+
+## 6. Before real client data
+
+- Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend and Meta (WhatsApp) in REG-08 Suppliers and REG-02
   Assets, two-factor on all three accounts.
