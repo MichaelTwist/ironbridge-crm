@@ -6,7 +6,7 @@ import { requireWriter } from '@/lib/auth/session';
 import { dbErrorState, isUuid } from '@/lib/data/db';
 import { diarySchema, fieldErrors, formObject, type FormState } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
-import { londonDate, weekStart } from '@/lib/time';
+import { londonDate } from '@/lib/time';
 
 export async function saveDiaryEntry(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireWriter();
@@ -25,7 +25,7 @@ export async function saveDiaryEntry(_prev: FormState, formData: FormData): Prom
     if (error) return { ...dbErrorState(error, 'diary entry'), values: formObject(formData) };
   }
   revalidatePath('/diary');
-  redirect(`/diary?week=${weekStart(londonDate(parsed.data.starts_at))}`);
+  redirect(`/diary?date=${londonDate(parsed.data.starts_at)}`);
 }
 
 export async function setDiaryDone(formData: FormData) {
