@@ -9,6 +9,7 @@ import {
   Panel,
   quietButton,
 } from '@/components/ui';
+import { ActivityPanel } from '@/components/RecordPanels';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { label } from '@/lib/schemas';
@@ -125,6 +126,9 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
         />
         {e.details && <p className="mt-4 whitespace-pre-wrap">{e.details}</p>}
       </Panel>
+      <div className="mt-6">
+        <ActivityPanel entityType="diary_entry" entityId={id} />
+      </div>
     </>
   );
 }

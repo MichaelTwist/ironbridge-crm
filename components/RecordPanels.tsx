@@ -172,9 +172,9 @@ export async function ActivityPanel({
               <span className="font-medium">
                 {e.actor_id
                   ? (names.get(e.actor_id) ?? 'Someone')
-                  : e.source === 'system'
-                    ? 'Website'
-                    : 'System'}
+                  : e.source === 'system' && e.action === 'insert' && entityType === 'enquiry'
+                    ? 'The website form'
+                    : 'The CRM'}
               </span>{' '}
               {describe(e.action, e.before, e.after)}{' '}
               <span className="text-muted">

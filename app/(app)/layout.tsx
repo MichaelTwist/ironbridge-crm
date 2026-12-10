@@ -28,6 +28,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </button>
           </form>
         </div>
+        <form action="/search" role="search" className="px-4 pb-3 lg:px-5">
+          <label htmlFor="global-search" className="sr-only">
+            Search everything
+          </label>
+          <input
+            id="global-search"
+            name="q"
+            type="search"
+            placeholder="Search everything"
+            className="min-h-11 w-full rounded-tile border border-line bg-paper px-3 text-sm"
+          />
+        </form>
         <NavLinks isAdmin={session.role === 'admin'} />
         <div className="hidden border-t border-line px-5 py-4 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
           <p className="font-medium">{session.displayName}</p>

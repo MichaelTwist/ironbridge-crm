@@ -110,7 +110,14 @@ export default async function HomePage() {
                       </Link>
                       <Badge tone={e.status}>{label(e.status)}</Badge>
                     </div>
-                    {e.organisation && <p className="text-sm text-muted">{e.organisation.name}</p>}
+                    {e.organisation && (
+                      <Link
+                        className={`${linkClass} text-sm`}
+                        href={`/organisations/${e.organisation.id}`}
+                      >
+                        {e.organisation.name}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
