@@ -8,13 +8,18 @@ import {
   PageHeader,
   quietButton,
 } from '@/components/ui';
+import { SortHeader } from '@/components/SortHeader';
 import { requireSession } from '@/lib/auth/session';
 import { ilikeTerm, must } from '@/lib/data/db';
+import { parseSort, sortRows } from '@/lib/sort';
 import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export const metadata = { title: 'Contacts · IronBridge CRM' };
+
+const PATH = '/contacts';
+const COLUMNS = ['name', 'organisation', 'job_title', 'email'] as const;
 
 export default async function ContactsPage({ searchParams }: Props) {
   const session = await requireSession('/contacts');
@@ -38,7 +43,14 @@ export default async function ContactsPage({ searchParams }: Props) {
       `first_name.ilike.${t},last_name.ilike.${t},email.ilike.${t},job_title.ilike.${t}`,
     );
   }
-  const contacts = must(await query, 'contacts');
+  const sort = parseSort(params, COLUMNS, { key: 'name', dir: 'asc' });
+  const contacts = sortRows(must(await query, 'contacts'), sort, (c, key) =>
+    key === 'name'
+      ? `${c.last_name} ${c.first_name}`
+      : key === 'organisation'
+        ? c.organisation?.name
+        : c[key],
+  );
 
   return (
     <>
@@ -65,10 +77,22 @@ export default async function ContactsPage({ searchParams }: Props) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs tracking-wide text-muted uppercase">
               <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Organisation</th>
-                <th className="px-4 py-3">Job title</th>
-                <th className="px-4 py-3">Email</th>
+                <SortHeader label="Name" column="name" sort={sort} path={PATH} params={params} />
+                <SortHeader
+                  label="Organisation"
+                  column="organisation"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
+                <SortHeader
+                  label="Job title"
+                  column="job_title"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
+                <SortHeader label="Email" column="email" sort={sort} path={PATH} params={params} />
               </tr>
             </thead>
             <tbody>
