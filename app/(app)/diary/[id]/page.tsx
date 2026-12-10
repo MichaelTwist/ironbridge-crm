@@ -1,0 +1,130 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import {
+  Badge,
+  dangerButton,
+  Facts,
+  linkClass,
+  PageHeader,
+  Panel,
+  quietButton,
+} from '@/components/ui';
+import { requireSession } from '@/lib/auth/session';
+import { isUuid, must } from '@/lib/data/db';
+import { label } from '@/lib/schemas';
+import { supabaseServer } from '@/lib/supabase/server';
+import { formatDate, formatTime, londonDate, weekStart } from '@/lib/time';
+import { deleteDiaryEntry, setDiaryDone } from '../actions';
+import { DiaryForm } from '../DiaryForm';
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function DiaryEntryPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  const session = await requireSession(`/diary/${id}`);
+  const editing = (await searchParams).edit === '1' && session.canWrite;
+  const supabase = await supabaseServer();
+  const e = must(
+    await supabase
+      .from('diary_entry')
+      .select(
+        '*, organisation:organisation!diary_entry_tenant_id_organisation_id_fkey(id, name), contact:contact!diary_entry_tenant_id_contact_id_fkey(id, first_name, last_name), engagement:engagement!diary_entry_tenant_id_engagement_id_fkey(id, ref, title)',
+      )
+      .eq('id', id)
+      .maybeSingle(),
+    'diary entry',
+  );
+  if (!e) notFound();
+  const week = weekStart(londonDate(e.starts_at));
+
+  if (editing) {
+    return (
+      <>
+        <PageHeader title={`Edit ${e.title}`} />
+        <DiaryForm entry={e} />
+      </>
+    );
+  }
+
+  const when = e.all_day
+    ? formatDate(e.starts_at)
+    : `${formatDate(e.starts_at)}, ${formatTime(e.starts_at)}${e.ends_at ? ` to ${londonDate(e.ends_at) === londonDate(e.starts_at) ? formatTime(e.ends_at) : `${formatDate(e.ends_at)}, ${formatTime(e.ends_at)}`}` : ''}`;
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-2 text-sm">
+        <Link className={linkClass} href={`/diary?week=${week}`}>
+          Diary
+        </Link>
+      </nav>
+      <PageHeader
+        title={e.title}
+        eyebrow={
+          <span className="flex items-center gap-2">
+            <Badge tone={e.kind}>{label(e.kind)}</Badge>
+            {e.done_at && <Badge tone="closed">Done</Badge>}
+          </span>
+        }
+        actions={
+          session.canWrite && (
+            <>
+              <Link href={`/diary/${id}?edit=1`} className={quietButton}>
+                Edit
+              </Link>
+              <form action={setDiaryDone}>
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="done" value={e.done_at ? 'false' : 'true'} />
+                <button type="submit" className={quietButton}>
+                  {e.done_at ? 'Mark not done' : 'Mark done'}
+                </button>
+              </form>
+              <form action={deleteDiaryEntry}>
+                <input type="hidden" name="id" value={id} />
+                <button type="submit" className={dangerButton}>
+                  Delete
+                </button>
+              </form>
+            </>
+          )
+        }
+      />
+      <Panel>
+        <Facts
+          items={[
+            ['When', when],
+            ['Where', e.location],
+            [
+              'Organisation',
+              e.organisation && (
+                <Link className={linkClass} href={`/organisations/${e.organisation.id}`}>
+                  {e.organisation.name}
+                </Link>
+              ),
+            ],
+            [
+              'Contact',
+              e.contact && (
+                <Link className={linkClass} href={`/contacts/${e.contact.id}`}>
+                  {e.contact.first_name} {e.contact.last_name}
+                </Link>
+              ),
+            ],
+            [
+              'Engagement',
+              e.engagement && (
+                <Link className={linkClass} href={`/engagements/${e.engagement.id}`}>
+                  {e.engagement.ref} {e.engagement.title}
+                </Link>
+              ),
+            ],
+          ]}
+        />
+        {e.details && <p className="mt-4 whitespace-pre-wrap">{e.details}</p>}
+      </Panel>
+    </>
+  );
+}

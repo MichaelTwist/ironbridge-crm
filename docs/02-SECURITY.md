@@ -1,0 +1,56 @@
+# IronBridge CRM: security and data protection (definition of done)
+
+Every pull request meets this list. References are to the IronBridge IMS (POL/PRO documents in
+`04 Compliance (IMS)`) and ISO/IEC 27001:2022 Annex A.
+
+## 1. What we protect
+
+Contact details of clients and prospects (personal data), engagement information (client
+confidential) and the audit trail.
+
+## 2. Access control (A.5.15–5.18, A.8.2, A.8.5; POL-05)
+
+- No public sign-up; people are invited and given a role by an admin (runbook §3).
+- Two-factor sign-in is required: the database returns no tenant until the session is `aal2`.
+- Roles: admin, member, viewer. Enforced in row-level security, not just the app.
+- Sign-in attempt limits: 5 codes per email, 5 authenticator codes per user (escalating lock),
+  per-IP limits; keys are HMACs, so the database never stores emails or IPs for this.
+- Sessions: 15-minute access tokens, refresh rotation, HTTP-only secure cookies.
+
+## 3. Isolation and integrity (A.8.3, A.8.15, A.8.16)
+
+- Row-level security on and forced on every table; tenant-scoped composite foreign keys.
+- `audit_event` is append-only and written only by triggers: who, what, before and after.
+- Role grants and revokes are append-only; an admin can't revoke their own admin role.
+- The app holds only the publishable key and refuses to start if a secret key is present.
+
+## 4. Application security (A.8.25–8.29; POL-08)
+
+- Strict Content Security Policy with per-request nonces; HSTS, no framing, no sniffing,
+  `noindex`.
+- All input validated with Zod and again by database checks; search terms escaped.
+- The website form reaches the database only through `submit_enquiry()` (validation,
+  honeypot, 3 per email per hour); anonymous users can't read anything.
+- CI: format, lint, types, unit tests, build, dependency audit, database tests, secret scan.
+  Actions pinned to commit SHAs; Dependabot weekly.
+
+## 5. Data protection (UK GDPR; POL-06)
+
+- Data stays in Supabase London (eu-west-2). Vercel serves the app; see REG-08 Suppliers.
+- Each contact records the lawful basis and a note; "do not contact" is shown everywhere the
+  contact appears.
+- Not yet built: subject access export and erasure (spec "Next" 7). Until then, handle requests
+  by hand and log them.
+
+## 6. Resilience (A.8.13; POL-09)
+
+- Supabase Pro daily backups. Record a restore test (TPL-11, REC-BRT) before real client data
+  goes in.
+
+## 7. Review checklist for every pull request
+
+1. New table? `apply_spine_rules`, tenant-scoped foreign keys, pgTAP test, types regenerated.
+2. New write path? Through the user's client (audited), Zod schema, role check.
+3. Nothing personal in logs, seeds or error messages.
+4. No new dependency without a reason; licence and audit clean.
+5. Screens work on a phone and with a keyboard; labels on every field.

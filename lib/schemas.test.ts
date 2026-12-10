@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import {
+  contactSchema,
+  diarySchema,
+  engagementSchema,
+  fieldErrors,
+  organisationSchema,
+} from './schemas';
+
+const ORG = '20000000-0000-4000-8000-000000000001';
+
+describe('organisationSchema', () => {
+  it('turns empty fields into null and tidies the company number', () => {
+    const r = organisationSchema.parse({
+      name: ' Acme ',
+      kind: 'client',
+      website: '',
+      company_number: '12 345 678',
+    });
+    expect(r).toMatchObject({
+      name: 'Acme',
+      website: null,
+      company_number: '12345678',
+      email: null,
+    });
+  });
+  it('rejects a website without a scheme and a bad company number', () => {
+    const r = organisationSchema.safeParse({
+      name: 'A',
+      kind: 'client',
+      website: 'acme.com',
+      company_number: '123',
+    });
+    expect(r.success).toBe(false);
+    const errs = fieldErrors(r.error!)!.fieldErrors!;
+    expect(Object.keys(errs).sort()).toEqual(['company_number', 'website']);
+  });
+  it('needs a name and a known kind', () => {
+    expect(organisationSchema.safeParse({ name: '  ', kind: 'client' }).success).toBe(false);
+    expect(organisationSchema.safeParse({ name: 'A', kind: 'friend' }).success).toBe(false);
+  });
+});
+
+describe('contactSchema', () => {
+  const base = { first_name: 'Priya', last_name: 'Hartley', lawful_basis: 'contract' };
+  it('accepts a minimal contact, with do-not-contact off', () => {
+    const r = contactSchema.parse(base);
+    expect(r.do_not_contact).toBe(false);
+    expect(r.organisation_id).toBeNull();
+  });
+  it('reads the do-not-contact checkbox', () => {
+    expect(contactSchema.parse({ ...base, do_not_contact: 'on' }).do_not_contact).toBe(true);
+  });
+  it('checks email and LinkedIn addresses', () => {
+    expect(contactSchema.safeParse({ ...base, email: 'not-an-email' }).success).toBe(false);
+    expect(
+      contactSchema.safeParse({ ...base, linkedin_url: 'https://evil.example/in/x' }).success,
+    ).toBe(false);
+    expect(
+      contactSchema.safeParse({ ...base, linkedin_url: 'https://www.linkedin.com/in/x' }).success,
+    ).toBe(true);
+  });
+  it('rejects an organisation id that is not a uuid', () => {
+    expect(contactSchema.safeParse({ ...base, organisation_id: '1 or 1=1' }).success).toBe(false);
+  });
+});
+
+describe('engagementSchema', () => {
+  const base = { title: 'Review', organisation_id: ORG, status: 'active' };
+  it('reads pounds with £ and commas', () => {
+    expect(engagementSchema.parse({ ...base, value_gbp: '£8,500.50' }).value_gbp).toBe('8500.50');
+  });
+  it('refuses an end date before the start', () => {
+    const r = engagementSchema.safeParse({
+      ...base,
+      start_date: '2026-12-10',
+      end_date: '2026-12-01',
+    });
+    expect(r.success).toBe(false);
+  });
+  it('needs a client', () => {
+    expect(engagementSchema.safeParse({ ...base, organisation_id: '' }).success).toBe(false);
+  });
+});
+
+describe('diarySchema', () => {
+  it('stores London times as UTC', () => {
+    const r = diarySchema.parse({
+      kind: 'meeting',
+      title: 'Workshop',
+      starts_at: '2026-07-01T10:00',
+      ends_at: '2026-07-01T12:00',
+    });
+    expect(r.starts_at).toBe('2026-07-01T09:00:00.000Z');
+    expect(r.ends_at).toBe('2026-07-01T11:00:00.000Z');
+  });
+  it('allows no end time', () => {
+    expect(
+      diarySchema.parse({ kind: 'task', title: 'Send', starts_at: '2026-12-10T09:00', ends_at: '' })
+        .ends_at,
+    ).toBeNull();
+  });
+  it('refuses an end before the start, and an impossible date', () => {
+    expect(
+      diarySchema.safeParse({
+        kind: 'call',
+        title: 'x',
+        starts_at: '2026-12-10T10:00',
+        ends_at: '2026-12-10T09:00',
+      }).success,
+    ).toBe(false);
+    expect(
+      diarySchema.safeParse({ kind: 'call', title: 'x', starts_at: '2026-02-30T10:00' }).success,
+    ).toBe(false);
+  });
+});
