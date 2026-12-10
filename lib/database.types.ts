@@ -1,0 +1,476 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "alert_setting": {
+                  Row: {
+                    "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                  }
+                  Update: {
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alert_setting_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_user": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"display_name": string,"email": string,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"display_name": string,"email": string,"id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"display_name"?: string,"email"?: string,"id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_user_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_event": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"created_by": string | null,"entity_id": string,"entity_type": string,"id": string,"occurred_at": string,"reason": string | null,"source": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"created_by"?: string | null,"entity_id": string,"entity_type": string,"id"?: string,"occurred_at"?: string,"reason"?: string | null,"source": string,"tenant_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"created_by"?: string | null,"entity_id"?: string,"entity_type"?: string,"id"?: string,"occurred_at"?: string,"reason"?: string | null,"source"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_event_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contact": {
+                  Row: {
+                    "archived_at": string | null,"consent_note": string | null,"created_at": string,"created_by": string | null,"do_not_contact": boolean,"email": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"lawful_basis": string,"linkedin_url": string | null,"mobile": string | null,"organisation_id": string | null,"phone": string | null,"source": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contact_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contact_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"diary_entry": {
+                  Row: {
+                    "all_day": boolean,"contact_id": string | null,"created_at": string,"created_by": string | null,"details": string | null,"done_at": string | null,"ends_at": string | null,"engagement_id": string | null,"id": string,"kind": string,"location": string | null,"organisation_id": string | null,"starts_at": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_day"?: boolean,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"details"?: string | null,"done_at"?: string | null,"ends_at"?: string | null,"engagement_id"?: string | null,"id"?: string,"kind": string,"location"?: string | null,"organisation_id"?: string | null,"starts_at": string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "all_day"?: boolean,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"details"?: string | null,"done_at"?: string | null,"ends_at"?: string | null,"engagement_id"?: string | null,"id"?: string,"kind"?: string,"location"?: string | null,"organisation_id"?: string | null,"starts_at"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "diary_entry_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "diary_entry_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "diary_entry_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "diary_entry_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"engagement": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"end_date": string | null,"folder_url": string | null,"id": string,"lead_contact_id": string | null,"organisation_id": string,"ref": string,"start_date": string | null,"status": string,"summary": string | null,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id": string,"ref": string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id"?: string,"ref"?: string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "engagement_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagement_tenant_id_lead_contact_id_fkey"
+      columns: ["tenant_id","lead_contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "engagement_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"engagement_contact": {
+                  Row: {
+                    "contact_id": string,"created_at": string,"created_by": string | null,"engagement_id": string,"id": string,"role": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id": string,"created_at"?: string,"created_by"?: string | null,"engagement_id": string,"id"?: string,"role"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string,"id"?: string,"role"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "engagement_contact_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "engagement_contact_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "engagement_contact_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"enquiry": {
+                  Row: {
+                    "alert_error": string | null,"alerted_email_at": string | null,"alerted_whatsapp_at": string | null,"business_size": string | null,"company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string,"id": string,"message": string,"name": string,"received_at": string,"source": string,"status": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_error"?: string | null,"alerted_email_at"?: string | null,"alerted_whatsapp_at"?: string | null,"business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email": string,"id"?: string,"message": string,"name": string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "alert_error"?: string | null,"alerted_email_at"?: string | null,"alerted_whatsapp_at"?: string | null,"business_size"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"id"?: string,"message"?: string,"name"?: string,"received_at"?: string,"source"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enquiry_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "enquiry_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"note": {
+                  Row: {
+                    "body": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"engagement_id": string | null,"id": string,"organisation_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "note_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "note_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "note_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "note_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"organisation": {
+                  Row: {
+                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organisation_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"role_assignment": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": string,"reason": string | null,"revokes_id": string | null,"role": string | null,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"reason"?: string | null,"revokes_id"?: string | null,"role"?: string | null,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"reason"?: string | null,"revokes_id"?: string | null,"role"?: string | null,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "role_assignment_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "role_assignment_tenant_id_revokes_id_fkey"
+      columns: ["tenant_id","revokes_id"]
+isOneToOne: false
+      referencedRelation: "role_assignment"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "role_assignment_tenant_id_user_id_fkey"
+      columns: ["tenant_id","user_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"tenant": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"slug": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"slug": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"slug"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "check_enquiry_alert_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
+"my_access":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "role": string,"tenant_id": string,"user_id": string
+            }[]
+                           },
+"record_enquiry_alert":
+{ Args: { "p_email_at": string,"p_error": string,"p_id": string,"p_whatsapp_at": string }; Returns: undefined
+                           },
+"sign_in_throttle":
+{ Args: { "p_keys": (string)[],"p_kind": string,"p_outcome": string,"p_token": string }; Returns: Json
+                           },
+"submit_enquiry":
+{ Args: { "p_business_size"?: string,"p_company"?: string,"p_email": string,"p_honeypot"?: string,"p_message": string,"p_name": string }; Returns: boolean
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            
+          }
+        }
+} as const

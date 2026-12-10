@@ -1,0 +1,186 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ActionForm, Select, SubmitButton, TextInput } from '@/components/ActionForm';
+import { ActivityPanel, DiaryPanel, NotesPanel } from '@/components/RecordPanels';
+import {
+  Badge,
+  ButtonLink,
+  Empty,
+  Facts,
+  linkClass,
+  PageHeader,
+  Panel,
+  quietButton,
+} from '@/components/ui';
+import { requireSession } from '@/lib/auth/session';
+import { isUuid, must } from '@/lib/data/db';
+import { contactOptions } from '@/lib/data/options';
+import { formatGbp } from '@/lib/money';
+import { label } from '@/lib/schemas';
+import { supabaseServer } from '@/lib/supabase/server';
+import { formatPlainDate } from '@/lib/time';
+import { addEngagementContact, removeEngagementContact, setEngagementArchived } from '../actions';
+
+type Props = { params: Promise<{ id: string }> };
+
+export default async function EngagementPage({ params }: Props) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  const session = await requireSession(`/engagements/${id}`);
+  const supabase = await supabaseServer();
+  const e = must(
+    await supabase
+      .from('engagement')
+      .select(
+        '*, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name), lead:contact!engagement_tenant_id_lead_contact_id_fkey(id, first_name, last_name)',
+      )
+      .eq('id', id)
+      .maybeSingle(),
+    'engagement',
+  );
+  if (!e) notFound();
+  const people = must(
+    await supabase
+      .from('engagement_contact')
+      .select(
+        'id, role, contact:contact!engagement_contact_tenant_id_contact_id_fkey(id, first_name, last_name, job_title)',
+      )
+      .eq('engagement_id', id),
+    'people',
+  );
+  const options = session.canWrite ? await contactOptions() : [];
+  const linked = new Set(people.map((p) => p.contact?.id));
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-2 text-sm">
+        <Link className={linkClass} href="/engagements">
+          Engagements
+        </Link>
+      </nav>
+      <PageHeader
+        title={`${e.ref} ${e.title}`}
+        eyebrow={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge tone={e.status}>{label(e.status)}</Badge>
+            {e.organisation && (
+              <Link className={linkClass} href={`/organisations/${e.organisation.id}`}>
+                {e.organisation.name}
+              </Link>
+            )}
+            {e.archived_at && <Badge tone="on_hold">Archived</Badge>}
+          </span>
+        }
+        actions={
+          session.canWrite && (
+            <>
+              <ButtonLink href={`/engagements/${id}/edit`} quiet>
+                Edit
+              </ButtonLink>
+              <form action={setEngagementArchived}>
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="archive" value={e.archived_at ? 'false' : 'true'} />
+                <button type="submit" className={quietButton}>
+                  {e.archived_at ? 'Restore' : 'Archive'}
+                </button>
+              </form>
+            </>
+          )
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="space-y-6">
+          <Panel>
+            <Facts
+              items={[
+                [
+                  'Lead contact',
+                  e.lead && (
+                    <Link className={linkClass} href={`/contacts/${e.lead.id}`}>
+                      {e.lead.first_name} {e.lead.last_name}
+                    </Link>
+                  ),
+                ],
+                ['Start', e.start_date && formatPlainDate(e.start_date)],
+                ['End', e.end_date && formatPlainDate(e.end_date)],
+                ['Value', formatGbp(e.value_gbp)],
+                [
+                  'Client folder',
+                  e.folder_url && (
+                    <a
+                      className={linkClass}
+                      href={e.folder_url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Open folder
+                    </a>
+                  ),
+                ],
+              ]}
+            />
+            {e.summary && <p className="mt-4 whitespace-pre-wrap">{e.summary}</p>}
+          </Panel>
+          <Panel title="People">
+            {people.length === 0 ? (
+              <Empty>No people linked yet.</Empty>
+            ) : (
+              <ul className="divide-y divide-line">
+                {people.map(
+                  (p) =>
+                    p.contact && (
+                      <li
+                        key={p.id}
+                        className="flex flex-wrap items-center justify-between gap-2 py-2"
+                      >
+                        <span>
+                          <Link className={linkClass} href={`/contacts/${p.contact.id}`}>
+                            {p.contact.first_name} {p.contact.last_name}
+                          </Link>
+                          {p.role && <span className="text-sm text-muted"> · {p.role}</span>}
+                        </span>
+                        {session.canWrite && (
+                          <form action={removeEngagementContact}>
+                            <input type="hidden" name="id" value={p.id} />
+                            <input type="hidden" name="engagement_id" value={id} />
+                            <button
+                              type="submit"
+                              className="min-h-8 text-sm text-muted underline underline-offset-4"
+                            >
+                              Remove
+                            </button>
+                          </form>
+                        )}
+                      </li>
+                    ),
+                )}
+              </ul>
+            )}
+            {session.canWrite && (
+              <ActionForm
+                action={addEngagementContact}
+                className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end"
+              >
+                <input type="hidden" name="engagement_id" value={id} />
+                <Select
+                  name="contact_id"
+                  label="Add a person"
+                  blank="Choose…"
+                  required
+                  options={options.filter((o) => !linked.has(o.value))}
+                />
+                <TextInput name="role" label="Role" />
+                <SubmitButton>Add</SubmitButton>
+              </ActionForm>
+            )}
+          </Panel>
+          <NotesPanel target="engagement" recordId={id} canWrite={session.canWrite} />
+        </div>
+        <div className="space-y-6">
+          <DiaryPanel target="engagement" recordId={id} canWrite={session.canWrite} />
+          <ActivityPanel entityType="engagement" entityId={id} />
+        </div>
+      </div>
+    </>
+  );
+}

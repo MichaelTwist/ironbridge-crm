@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* IronBridge brand (05 Brand/05 Brand guidelines, logo specification v1.0), light version.
+   Network Blue is darkened for buttons and links so text on it meets WCAG AA contrast. */
+@theme {
+  --color-paper: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-charcoal: #2b3238;
+  --color-muted: #5b636b;
+  --color-line: #e3e0d9;
+  --color-network: #1565b8;
+  --color-network-bright: #1a7fe2;
+  --color-network-soft: #e8f1fb;
+  --color-violet: #584973;
+  --color-iron: #a5291a;
+  --color-iron-soft: #fbecea;
+  --color-ok: #1f7a4d;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --radius-tile: 10px;
+  --radius-panel: 14px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-network-bright);
+  outline-offset: 2px;
+}

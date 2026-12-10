@@ -1,0 +1,138 @@
+import Link from 'next/link';
+import { DIARY_SELECT, DiaryList, type DiaryRow } from '@/components/DiaryList';
+import { Badge, ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
+import { requireSession } from '@/lib/auth/session';
+import { must } from '@/lib/data/db';
+import { label } from '@/lib/schemas';
+import { supabaseServer } from '@/lib/supabase/server';
+import { addDays, londonDate, londonToUtc } from '@/lib/time';
+
+export const metadata = { title: 'Home · IronBridge CRM' };
+
+export default async function HomePage() {
+  const session = await requireSession('/home');
+  const today = londonDate(new Date().toISOString());
+  const supabase = await supabaseServer();
+  const [diary, overdue, active, enquiries, recent] = await Promise.all([
+    supabase
+      .from('diary_entry')
+      .select(DIARY_SELECT)
+      .gte('starts_at', londonToUtc(today)!)
+      .lt('starts_at', londonToUtc(addDays(today, 7))!)
+      .order('starts_at')
+      .limit(100),
+    supabase
+      .from('diary_entry')
+      .select(DIARY_SELECT)
+      .in('kind', ['task', 'deadline'])
+      .is('done_at', null)
+      .lt('starts_at', londonToUtc(today)!)
+      .order('starts_at')
+      .limit(50),
+    supabase
+      .from('engagement')
+      .select(
+        'id, ref, title, status, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name)',
+      )
+      .in('status', ['active', 'proposed'])
+      .is('archived_at', null)
+      .order('ref', { ascending: false })
+      .limit(20),
+    supabase.from('enquiry').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase
+      .from('contact')
+      .select('id, first_name, last_name, updated_at')
+      .is('archived_at', null)
+      .order('updated_at', { ascending: false })
+      .limit(6),
+  ]);
+  const week = must(diary, 'diary') as unknown as DiaryRow[];
+  const late = must(overdue, 'tasks') as unknown as DiaryRow[];
+  const work = must(active, 'engagements');
+  const people = must(recent, 'contacts');
+  if (enquiries.error) throw new Error('Could not load enquiries');
+  const newEnquiries = enquiries.count ?? 0;
+
+  return (
+    <>
+      <PageHeader
+        title={`Hello, ${session.displayName.split(' ')[0]}`}
+        actions={session.canWrite && <ButtonLink href="/diary/new">Add to diary</ButtonLink>}
+      />
+      {newEnquiries > 0 && (
+        <p className="mb-6 rounded-tile bg-network-soft px-4 py-3 text-network">
+          <Link className="font-semibold underline underline-offset-4" href="/enquiries">
+            {newEnquiries} new website {newEnquiries === 1 ? 'enquiry' : 'enquiries'}
+          </Link>{' '}
+          waiting.
+        </p>
+      )}
+      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+        <div className="space-y-6">
+          {late.length > 0 && (
+            <Panel title="Overdue">
+              <DiaryList rows={late} canWrite={session.canWrite} />
+            </Panel>
+          )}
+          <Panel
+            title="Next 7 days"
+            actions={
+              <Link className={`${linkClass} text-sm`} href="/diary">
+                Open diary
+              </Link>
+            }
+          >
+            <DiaryList
+              rows={week}
+              canWrite={session.canWrite}
+              empty="Nothing in the next 7 days."
+            />
+          </Panel>
+        </div>
+        <div className="space-y-6">
+          <Panel
+            title="Live engagements"
+            actions={
+              <Link className={`${linkClass} text-sm`} href="/engagements">
+                All
+              </Link>
+            }
+          >
+            {work.length === 0 ? (
+              <Empty>No active or proposed engagements.</Empty>
+            ) : (
+              <ul className="divide-y divide-line">
+                {work.map((e) => (
+                  <li key={e.id} className="py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link className={`${linkClass} font-medium`} href={`/engagements/${e.id}`}>
+                        {e.ref} {e.title}
+                      </Link>
+                      <Badge tone={e.status}>{label(e.status)}</Badge>
+                    </div>
+                    {e.organisation && <p className="text-sm text-muted">{e.organisation.name}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel title="Recently updated contacts">
+            {people.length === 0 ? (
+              <Empty>No contacts yet.</Empty>
+            ) : (
+              <ul className="divide-y divide-line">
+                {people.map((c) => (
+                  <li key={c.id} className="py-2">
+                    <Link className={linkClass} href={`/contacts/${c.id}`}>
+                      {c.first_name} {c.last_name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      </div>
+    </>
+  );
+}
