@@ -199,6 +199,7 @@ export const alertSettingSchema = z.object({
   }),
   email_on: checkbox,
   whatsapp_on: checkbox,
+  report_email_on: checkbox,
 });
 
 const wholeNumber = (label: string, min: number, max: number) =>

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "alert_setting": {
                   Row: {
-                    "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
+                    "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"report_email_on": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
                   }
                   Update: {
-                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
                   }
                   Relationships: [
                     {
@@ -331,14 +331,14 @@ isOneToOne: false
                   ]
                 },"programme_task": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "completed_on": string | null,"created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -413,6 +413,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"weekly_report": {
+                  Row: {
+                    "amber": number,"created_at": string,"created_by": string | null,"email_error": string | null,"emailed_at": string | null,"emailed_to": string | null,"green": number,"id": string,"red": number,"report": NonNullable<Json>,"report_date": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amber"?: number,"created_at"?: string,"created_by"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"emailed_to"?: string | null,"green"?: number,"id"?: string,"red"?: number,"report": NonNullable<Json>,"report_date": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"week_start": string
+                  }
+                  Update: {
+                    "amber"?: number,"created_at"?: string,"created_by"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"emailed_to"?: string | null,"green"?: number,"id"?: string,"red"?: number,"report"?: NonNullable<Json>,"report_date"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"week_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weekly_report_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -422,6 +442,9 @@ isOneToOne: false
             "check_enquiry_alert_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
+"check_weekly_report_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
 "my_access":
 { Args: Record<PropertyKey, never>; Returns: {
               "role": string,"tenant_id": string,"user_id": string
@@ -429,6 +452,12 @@ isOneToOne: false
                            },
 "record_enquiry_alert":
 { Args: { "p_email_at": string,"p_error": string,"p_id": string,"p_whatsapp_at": string }; Returns: undefined
+                           },
+"record_weekly_report":
+{ Args: { "p_amber": number,"p_green": number,"p_red": number,"p_report": Json,"p_report_date": string,"p_tenant": string,"p_week_start": string }; Returns: string
+                           },
+"record_weekly_report_email":
+{ Args: { "p_emailed_at": string,"p_emailed_to": string,"p_error": string,"p_id": string }; Returns: undefined
                            },
 "sign_in_throttle":
 { Args: { "p_keys": (string)[],"p_kind": string,"p_outcome": string,"p_token": string }; Returns: Json

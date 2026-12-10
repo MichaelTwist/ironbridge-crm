@@ -10,6 +10,7 @@ const LINKS = [
   ['/organisations', 'Organisations'],
   ['/engagements', 'Engagements'],
   ['/enquiries', 'Enquiries'],
+  ['/reports', 'Reports'],
 ] as const;
 
 export function NavLinks({ isAdmin = false }: { isAdmin?: boolean }) {

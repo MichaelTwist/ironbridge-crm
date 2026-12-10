@@ -19,7 +19,7 @@ export default async function SettingsPage({
   const supabase = await supabaseServer();
   const { data: s } = await supabase
     .from('alert_setting')
-    .select('alert_email, whatsapp_number, email_on, whatsapp_on')
+    .select('alert_email, whatsapp_number, email_on, whatsapp_on, report_email_on')
     .maybeSingle();
   const today = londonDate(new Date().toISOString());
   const { data: days } = await supabase
@@ -56,6 +56,11 @@ export default async function SettingsPage({
             name="email_on"
             label="Email me new enquiries"
             defaultChecked={s?.email_on ?? true}
+          />
+          <Checkbox
+            name="report_email_on"
+            label="Email me the progress report every Monday at 7am"
+            defaultChecked={s?.report_email_on ?? true}
           />
           <TextInput
             name="whatsapp_number"
