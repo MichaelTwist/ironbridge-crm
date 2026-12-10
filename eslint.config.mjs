@@ -31,10 +31,12 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['supabase/functions/**'], languageOptions: { globals: { Deno: 'readonly' } } },
   {
     files: ['**/*.{ts,tsx}'],
-    // Test files and the runtime guard itself may name the keys, to refuse them.
-    ignores: ['**/*.test.ts', 'lib/supabase/config.ts'],
+    // Test files and the runtime guard itself may name the keys, to refuse them. Edge Functions run
+    // on Supabase's servers, never in the app, and notify-enquiry needs the service role.
+    ignores: ['**/*.test.ts', 'lib/supabase/config.ts', 'supabase/functions/**'],
     rules: { 'no-restricted-syntax': ['error', ...SERVICE_ROLE_SYNTAX] },
   },
 );

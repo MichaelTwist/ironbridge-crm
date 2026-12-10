@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </button>
           </form>
         </div>
-        <NavLinks />
+        <NavLinks isAdmin={session.role === 'admin'} />
         <div className="hidden border-t border-line px-5 py-4 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
           <p className="font-medium">{session.displayName}</p>
           <p className="text-muted">{label(session.role) || 'No role yet'}</p>

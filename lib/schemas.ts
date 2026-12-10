@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { toInternational } from './phone';
 import { londonToUtc } from './time';
 
 /**
@@ -184,3 +185,18 @@ export function fieldErrors(error: z.ZodError, values?: Record<string, string>):
     ...(values ? { values } : {}),
   };
 }
+
+export const alertSettingSchema = z.object({
+  alert_email: optionalEmail,
+  whatsapp_number: optional(30).transform((v, ctx) => {
+    if (v === null) return null;
+    const number = toInternational(v);
+    if (!number) {
+      ctx.addIssue({ code: 'custom', message: 'Enter a mobile number, e.g. 07700 900123' });
+      return z.NEVER;
+    }
+    return number;
+  }),
+  email_on: checkbox,
+  whatsapp_on: checkbox,
+});
