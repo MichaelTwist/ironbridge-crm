@@ -201,3 +201,13 @@ export function SubmitButton({ children }: { children: ReactNode }) {
     </button>
   );
 }
+
+/** A field's error message, for inputs that aren't one of the components above. */
+export function FieldError({ name }: { name: string }) {
+  const error = useContext(ErrorsContext)[name];
+  return error ? (
+    <p id={`${name}-error`} role="alert" className="text-sm text-iron">
+      {error}
+    </p>
+  ) : null;
+}

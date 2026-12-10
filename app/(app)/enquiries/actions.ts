@@ -22,7 +22,7 @@ export async function setEnquiryStatus(formData: FormData) {
   const supabase = await supabaseServer();
   const { error } = await supabase.from('enquiry').update({ status }).eq('id', id);
   if (error) throw new Error(`Could not update the enquiry (${error.code})`);
-  revalidatePath('/enquiries');
+  revalidatePath('/enquiries', 'layout');
 }
 
 /** Turns an enquiry into a contact (and an organisation, if a company was given). */
@@ -84,6 +84,6 @@ export async function convertEnquiry(formData: FormData) {
     .from('enquiry')
     .update({ status: 'converted', contact_id: contact.id })
     .eq('id', id);
-  revalidatePath('/enquiries');
+  revalidatePath('/enquiries', 'layout');
   redirect(`/contacts/${contact.id}`);
 }

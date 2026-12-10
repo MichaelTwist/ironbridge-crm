@@ -38,7 +38,9 @@ export default async function EnquiriesPage({ searchParams }: Props) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">
-                    {e.name}
+                    <Link className={linkClass} href={`/enquiries/${e.id}`}>
+                      {e.name}
+                    </Link>
                     {e.company && <span className="font-normal text-muted"> · {e.company}</span>}
                   </p>
                   <p className="text-sm">

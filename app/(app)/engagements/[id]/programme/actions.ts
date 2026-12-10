@@ -1,0 +1,120 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { requireWriter } from '@/lib/auth/session';
+import { dbErrorState, isUuid, must } from '@/lib/data/db';
+import { ProgrammeError, topoOrder } from '@/lib/programme';
+import { fieldErrors, formObject, programmeTaskSchema, type FormState } from '@/lib/schemas';
+import { supabaseServer } from '@/lib/supabase/server';
+
+/** Adds or updates a task and replaces the list of tasks it follows. */
+export async function saveProgrammeTask(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireWriter();
+  const raw = formObject(formData);
+  const engagementId = raw.engagement_id;
+  if (!isUuid(engagementId)) return { error: 'That engagement no longer exists.' };
+  const parsed = programmeTaskSchema.safeParse(raw);
+  if (!parsed.success) return fieldErrors(parsed.error, raw);
+  const follows = formData.getAll('follows').filter(isUuid);
+  const supabase = await supabaseServer();
+
+  // Refuse a change that would make tasks depend on each other in a loop.
+  const existing = must(
+    await supabase
+      .from('programme_link')
+      .select('predecessor_id, successor_id')
+      .eq('engagement_id', engagementId),
+    'programme links',
+  );
+  const taskIds = must(
+    await supabase.from('programme_task').select('id').eq('engagement_id', engagementId),
+    'programme',
+  ).map((t) => t.id);
+
+  let id = raw.id;
+  if (id && !isUuid(id)) return { error: 'That task no longer exists.' };
+  const probeId = id || 'new-task';
+  try {
+    topoOrder(
+      [...taskIds.filter((t) => t !== probeId), probeId],
+      [
+        ...existing
+          .filter((l) => l.successor_id !== probeId)
+          .map((l) => ({ pred: l.predecessor_id, succ: l.successor_id })),
+        ...follows.map((f) => ({ pred: f, succ: probeId })),
+      ],
+    );
+  } catch (e) {
+    if (e instanceof ProgrammeError)
+      return {
+        fieldErrors: { follows: 'That would make tasks depend on each other in a loop' },
+        values: raw,
+      };
+    throw e;
+  }
+
+  if (id) {
+    const { error } = await supabase.from('programme_task').update(parsed.data).eq('id', id);
+    if (error) return { ...dbErrorState(error, 'task'), values: raw };
+  } else {
+    const nextOrder = taskIds.length + 1;
+    const { data, error } = await supabase
+      .from('programme_task')
+      .insert({
+        ...parsed.data,
+        tenant_id: session.tenantId,
+        engagement_id: engagementId,
+        sort_order: nextOrder,
+      })
+      .select('id')
+      .single();
+    if (error) return { ...dbErrorState(error, 'task'), values: raw };
+    id = data.id;
+  }
+
+  const { error: delError } = await supabase.from('programme_link').delete().eq('successor_id', id);
+  if (delError) return { ...dbErrorState(delError, 'task links'), values: raw };
+  if (follows.length) {
+    const { error } = await supabase.from('programme_link').insert(
+      follows.map((f) => ({
+        tenant_id: session.tenantId,
+        engagement_id: engagementId,
+        predecessor_id: f,
+        successor_id: id,
+      })),
+    );
+    if (error) return { ...dbErrorState(error, 'task links'), values: raw };
+  }
+  revalidatePath(`/engagements/${engagementId}`, 'layout');
+  redirect(`/engagements/${engagementId}/programme`);
+}
+
+export async function deleteProgrammeTask(formData: FormData) {
+  await requireWriter();
+  const id = formData.get('id');
+  const engagementId = formData.get('engagement_id');
+  if (!isUuid(id) || !isUuid(engagementId)) redirect('/engagements');
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from('programme_task').delete().eq('id', id);
+  if (error) throw new Error(`Could not delete the task (${error.code})`);
+  revalidatePath(`/engagements/${engagementId}`, 'layout');
+  redirect(`/engagements/${engagementId}/programme`);
+}
+
+/** Quick progress update from the programme table. */
+export async function setTaskProgress(formData: FormData) {
+  await requireWriter();
+  const id = formData.get('id');
+  const engagementId = formData.get('engagement_id');
+  const pct = Number(formData.get('percent_complete'));
+  if (!isUuid(id) || !isUuid(engagementId) || !Number.isInteger(pct) || pct < 0 || pct > 100)
+    return;
+  const supabase = await supabaseServer();
+  const { error } = await supabase
+    .from('programme_task')
+    .update({ percent_complete: pct })
+    .eq('id', id);
+  if (error) throw new Error(`Could not update the task (${error.code})`);
+  revalidatePath(`/engagements/${engagementId}`, 'layout');
+}

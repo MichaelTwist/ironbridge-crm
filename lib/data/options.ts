@@ -49,3 +49,14 @@ export async function engagementOptions() {
   );
   return rows.map((r) => ({ value: r.id, label: `${r.ref} ${r.title}` }));
 }
+
+/** People who can sign in, for task owners. */
+export async function userOptions() {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase
+    .from('app_user')
+    .select('id, display_name')
+    .order('display_name');
+  if (error) throw new Error(`Could not load users (${error.code})`);
+  return data.map((u) => ({ value: u.id, label: u.display_name }));
+}

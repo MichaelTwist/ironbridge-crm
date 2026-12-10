@@ -9,11 +9,12 @@ import {
   Panel,
   quietButton,
 } from '@/components/ui';
+import { ActivityPanel } from '@/components/RecordPanels';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
-import { formatDate, formatTime, londonDate, weekStart } from '@/lib/time';
+import { formatDate, formatTime, londonDate } from '@/lib/time';
 import { deleteDiaryEntry, setDiaryDone } from '../actions';
 import { DiaryForm } from '../DiaryForm';
 
@@ -39,7 +40,7 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
     'diary entry',
   );
   if (!e) notFound();
-  const week = weekStart(londonDate(e.starts_at));
+  const day = londonDate(e.starts_at);
 
   if (editing) {
     return (
@@ -57,7 +58,7 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
-        <Link className={linkClass} href={`/diary?week=${week}`}>
+        <Link className={linkClass} href={`/diary?date=${day}`}>
           Diary
         </Link>
       </nav>
@@ -125,6 +126,9 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
         />
         {e.details && <p className="mt-4 whitespace-pre-wrap">{e.details}</p>}
       </Panel>
+      <div className="mt-6">
+        <ActivityPanel entityType="diary_entry" entityId={id} />
+      </div>
     </>
   );
 }

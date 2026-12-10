@@ -15,10 +15,11 @@ import {
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { contactOptions } from '@/lib/data/options';
+import { loadProgramme } from '@/lib/data/programme';
 import { formatGbp } from '@/lib/money';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
-import { formatPlainDate } from '@/lib/time';
+import { formatPlainDate, londonDate } from '@/lib/time';
 import { addEngagementContact, removeEngagementContact, setEngagementArchived } from '../actions';
 
 type Props = { params: Promise<{ id: string }> };
@@ -50,6 +51,15 @@ export default async function EngagementPage({ params }: Props) {
   );
   const options = session.canWrite ? await contactOptions() : [];
   const linked = new Set(people.map((p) => p.contact?.id));
+  const programme = await loadProgramme(id, e.start_date);
+  const today = londonDate(new Date().toISOString());
+  const nextUp = programme.schedule
+    ? programme.tasks
+        .filter((t) => t.percent_complete < 100)
+        .map((t) => ({ t, s: programme.schedule!.tasks.get(t.id)! }))
+        .sort((a, b) => a.s.start.localeCompare(b.s.start))
+        .slice(0, 3)
+    : [];
 
   return (
     <>
@@ -120,6 +130,51 @@ export default async function EngagementPage({ params }: Props) {
               ]}
             />
             {e.summary && <p className="mt-4 whitespace-pre-wrap">{e.summary}</p>}
+          </Panel>
+          <Panel
+            title="Programme"
+            actions={
+              <Link className={`${linkClass} text-sm`} href={`/engagements/${id}/programme`}>
+                {programme.tasks.length ? 'Open Gantt chart' : 'Plan the programme'}
+              </Link>
+            }
+          >
+            {programme.tasks.length === 0 ? (
+              <Empty>No programme yet.</Empty>
+            ) : (
+              <>
+                <p className="text-sm">
+                  {programme.percent}% complete
+                  {programme.schedule?.finish &&
+                    ` · forecast finish ${formatPlainDate(programme.schedule.finish)}`}
+                  {e.end_date &&
+                    programme.schedule?.finish &&
+                    programme.schedule.finish > e.end_date && (
+                      <span className="text-iron"> (after the agreed end)</span>
+                    )}
+                </p>
+                <progress
+                  value={programme.percent}
+                  max={100}
+                  aria-label="Programme progress"
+                  className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-network [&::-webkit-progress-bar]:bg-paper [&::-webkit-progress-value]:bg-network"
+                />
+                {nextUp.length > 0 && (
+                  <ul className="mt-3 divide-y divide-line text-sm">
+                    {nextUp.map(({ t, s }) => (
+                      <li key={t.id} className="flex flex-wrap justify-between gap-2 py-1.5">
+                        <Link className={linkClass} href={`/engagements/${id}/programme/${t.id}`}>
+                          {t.name}
+                        </Link>
+                        <span className={s.finish < today ? 'text-iron' : 'text-muted'}>
+                          {t.percent_complete}% · due {formatPlainDate(s.finish)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
           </Panel>
           <Panel title="People">
             {people.length === 0 ? (

@@ -13,9 +13,11 @@ export default async function NewDiaryEntryPage({ searchParams }: Props) {
   if (!session.canWrite) redirect('/diary');
   const p = await searchParams;
   const pick = (k: string) => (isUuid(p[k]) ? (p[k] as string) : null);
+  const time =
+    typeof p.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time) ? p.time : '09:00';
   const date =
     typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date)
-      ? `${p.date}T09:00`
+      ? `${p.date}T${time}`
       : undefined;
   return (
     <>
