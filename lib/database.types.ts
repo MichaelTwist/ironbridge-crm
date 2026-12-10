@@ -45,6 +45,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"assistant_question": {
+                  Row: {
+                    "answer": string | null,"created_at": string,"created_by": string | null,"duration_ms": number | null,"id": string,"input_tokens": number | null,"model": string | null,"outcome": string,"output_tokens": number | null,"question": string,"tenant_id": string,"tools": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome": string,"output_tokens"?: number | null,"question": string,"tenant_id": string,"tools"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "answer"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome"?: string,"output_tokens"?: number | null,"question"?: string,"tenant_id"?: string,"tools"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_question_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_event": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"created_by": string | null,"entity_id": string,"entity_type": string,"id": string,"occurred_at": string,"reason": string | null,"source": string,"tenant_id": string

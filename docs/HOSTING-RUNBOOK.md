@@ -102,13 +102,20 @@ verification off, and store its address in the Vault:
 To send one now (for a test), in the SQL editor:
 `select net.http_post(url := (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_url'), body := '{"force": true}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-report-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_secret')));`
 
-## 7. Sample data
+## 7. Ask assistant (Claude)
+
+Needs an Anthropic API key. Create it in the Anthropic Console (API keys), set a monthly spend
+limit there (Limits), and add it in Vercel as `ANTHROPIC_API_KEY` (Production), then redeploy.
+Optional: `ASSISTANT_DAILY_LIMIT` (questions per person per day, default 40). Without a key the
+Ask page says the assistant isn't switched on. The `assistant_question` table needs the migration.
+
+## 8. Sample data
 
 `scripts/hosted/sample-data.sql` adds fictional companies, people, engagements, programmes,
 diary entries and enquiries (every id starts `5a3b1e`). `scripts/hosted/remove-sample-data.sql`
 takes them all out again.
 
-## 8. Before real client data
+## 9. Before real client data
 
-- Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend and Meta (WhatsApp) in REG-08 Suppliers and REG-02
+- Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend, Meta (WhatsApp) and Anthropic in REG-08 Suppliers and REG-02
   Assets, two-factor on all three accounts.

@@ -30,6 +30,8 @@ confidential) and the audit trail.
   a second database-generated secret. It reads one tenant at a time (every query filtered by
   `tenant_id`) and writes only through `record_weekly_report()` and
   `record_weekly_report_email()`. Stored reports are read-only for signed-in users.
+- The Ask assistant has no service role and no write tools. Each tool runs a query through the
+  asking person's own Supabase session, so row-level security decides what it can see.
 
 ## 4. Application security (A.8.25–8.29; POL-08)
 
@@ -51,6 +53,26 @@ confidential) and the audit trail.
   processors to record in REG-08.
 - Not yet built: subject access export and erasure (spec "Next" 7). Until then, handle requests
   by hand and log them.
+
+## 5a. AI (ISO/IEC 42001; POL-10, AI impact assessment REC-AIA)
+
+- Use: the Ask assistant answers questions about CRM records. It is read-only: it can't create,
+  change, send or delete anything, and it says so if asked.
+- Model: Claude (`claude-opus-5-5`) through the Anthropic API, called only from the server
+  (`lib/assistant`). The key is `ANTHROPIC_API_KEY` in Vercel; a monthly spend limit is set in the
+  Anthropic Console, and `ASSISTANT_DAILY_LIMIT` (default 40) caps questions per person per day.
+- Data sent: the question and the records the tools return (names, contact details, notes,
+  diary and engagement details). Anthropic is a processor to record in REG-08; API data is not
+  used for training. Do-not-contact and lawful basis are passed through so answers respect them.
+- Untrusted content: record text (notes, enquiry messages) is treated as data, not instructions;
+  links in an answer are kept only if they point to a CRM record the tools actually returned.
+- Transparency: every answer is labelled as AI-generated with "How it found this" (the tools and
+  searches used). Every question, answer, outcome, tool call, model and token count is kept in
+  `assistant_question` (append-only; people see their own, admins see all) and audited.
+- If the safety filter declines, the request falls back to another Claude model server-side;
+  a refusal or error is recorded and shown plainly.
+- Review: check a sample of answers each quarter in the management review (MR) and before
+  widening what the assistant can do. Any write ability needs a new impact assessment.
 
 ## 6. Resilience (A.8.13; POL-09)
 

@@ -220,3 +220,12 @@ export const programmeTaskSchema = z.object({
   owner_id: optionalUuid,
   notes: optional(2000),
 });
+
+/** A question for the assistant (Ask). */
+export const askSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(3, 'Type a question')
+    .max(2000, 'Keep the question under 2,000 characters'),
+});
