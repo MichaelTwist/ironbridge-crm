@@ -66,7 +66,7 @@ export default async function SignInPage({ searchParams }: Props) {
           <div className="mt-6 border-t border-line pt-6">
             <p role="status" className="text-sm text-iron">
               Check your email. If the address has an account, we&apos;ve sent a sign-in link and a
-              6-digit code.
+              code.
             </p>
             {error === 'locked' && (
               <p role="alert" className="mt-3 text-sm text-iron">
@@ -81,15 +81,15 @@ export default async function SignInPage({ searchParams }: Props) {
             <form action={verifyCode} className="mt-4">
               {next && <input type="hidden" name="next" value={next} />}
               <label htmlFor="code" className="text-sm text-muted">
-                6-digit code
+                Code from the email
               </label>
               <input
                 id="code"
                 name="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
+                pattern="[0-9]{6,10}"
+                maxLength={10}
                 required
                 className={field}
               />

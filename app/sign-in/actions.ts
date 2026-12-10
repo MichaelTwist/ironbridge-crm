@@ -22,10 +22,11 @@ const NEXT_COOKIE = 'signin_next';
 const SHORT_LIVED = { ...SESSION_COOKIE_OPTIONS, maxAge: 600 };
 
 const emailSchema = z.string().trim().toLowerCase().email().max(254);
+// Supabase lets each project choose a 6 to 10 digit email code (hosted projects send 8).
 const codeSchema = z
   .string()
   .trim()
-  .regex(/^\d{6}$/);
+  .regex(/^\d{6,10}$/);
 const tokenHashSchema = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
 
 /** The throttle keys, or null when they can't be made (no key configured): the caller says "busy". */
