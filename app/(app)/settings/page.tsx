@@ -3,7 +3,8 @@ import { ActionForm, Checkbox, SubmitButton, TextInput } from '@/components/Acti
 import { PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { supabaseServer } from '@/lib/supabase/server';
-import { saveAlertSettings } from './actions';
+import { addNonWorkingDay, deleteNonWorkingDay, saveAlertSettings } from './actions';
+import { formatPlainDate, londonDate } from '@/lib/time';
 
 export const metadata = { title: 'Settings · IronBridge CRM' };
 
@@ -20,6 +21,12 @@ export default async function SettingsPage({
     .from('alert_setting')
     .select('alert_email, whatsapp_number, email_on, whatsapp_on')
     .maybeSingle();
+  const today = londonDate(new Date().toISOString());
+  const { data: days } = await supabase
+    .from('non_working_day')
+    .select('id, day, name')
+    .gte('day', `${today.slice(0, 4)}-01-01`)
+    .order('day');
 
   return (
     <>
@@ -66,6 +73,38 @@ export default async function SettingsPage({
           <SubmitButton>Save alert settings</SubmitButton>
         </ActionForm>
       </Panel>
+      <div id="working-days" className="mt-6">
+        <Panel title="Bank holidays and closures">
+          <p className="mb-4 max-w-2xl text-sm text-muted">
+            Programmes skip weekends and these days when working out dates. England and Wales bank
+            holidays are filled in for you; add your own closures, such as a Christmas shutdown.
+          </p>
+          <ul className="mb-4 divide-y divide-line text-sm">
+            {(days ?? []).map((d) => (
+              <li key={d.id} className="flex items-center justify-between gap-3 py-1.5">
+                <span>
+                  <span className="inline-block w-32 tabular-nums">{formatPlainDate(d.day)}</span>
+                  {d.name}
+                </span>
+                <form action={deleteNonWorkingDay}>
+                  <input type="hidden" name="id" value={d.id} />
+                  <button type="submit" className="min-h-9 text-muted underline underline-offset-4">
+                    Remove
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <ActionForm
+            action={addNonWorkingDay}
+            className="grid max-w-2xl gap-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+          >
+            <TextInput name="day" label="Date" type="date" required />
+            <TextInput name="name" label="Name" required />
+            <SubmitButton>Add day</SubmitButton>
+          </ActionForm>
+        </Panel>
+      </div>
     </>
   );
 }

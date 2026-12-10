@@ -200,3 +200,22 @@ export const alertSettingSchema = z.object({
   email_on: checkbox,
   whatsapp_on: checkbox,
 });
+
+const wholeNumber = (label: string, min: number, max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim() : v),
+    z
+      .string({ error: `${label} is required` })
+      .regex(/^\d+$/, `${label} must be a whole number`)
+      .transform(Number)
+      .refine((n) => n >= min && n <= max, `${label} must be between ${min} and ${max}`),
+  );
+
+export const programmeTaskSchema = z.object({
+  name: required(200, 'Name'),
+  duration_days: wholeNumber('Duration', 0, 1000),
+  percent_complete: wholeNumber('Progress', 0, 100),
+  start_no_earlier_than: optionalDate,
+  owner_id: optionalUuid,
+  notes: optional(2000),
+});

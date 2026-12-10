@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { requireSession } from '@/lib/auth/session';
-import { dbErrorState } from '@/lib/data/db';
+import { dbErrorState, isUuid } from '@/lib/data/db';
 import { alertSettingSchema, fieldErrors, formObject, type FormState } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -18,4 +18,36 @@ export async function saveAlertSettings(_prev: FormState, formData: FormData): P
     .upsert({ ...parsed.data, tenant_id: session.tenantId }, { onConflict: 'tenant_id' });
   if (error) return { ...dbErrorState(error, 'alert settings'), values: formObject(formData) };
   redirect('/settings?saved=1');
+}
+
+const dayFields = (formData: FormData) => ({
+  day: String(formData.get('day') ?? ''),
+  name: String(formData.get('name') ?? '').trim(),
+});
+
+/** Adds a bank holiday or closure day. Admins only (the database refuses anyone else). */
+export async function addNonWorkingDay(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireSession('/settings');
+  if (session.role !== 'admin') return { error: 'Only an admin can change working days.' };
+  const { day, name } = dayFields(formData);
+  const errors: Record<string, string> = {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) errors.day = 'Choose a date';
+  if (name.length < 1 || name.length > 100) errors.name = 'Give it a name (up to 100 characters)';
+  if (Object.keys(errors).length) return { fieldErrors: errors, values: { day, name } };
+  const supabase = await supabaseServer();
+  const { error } = await supabase
+    .from('non_working_day')
+    .insert({ tenant_id: session.tenantId, day, name });
+  if (error) return { ...dbErrorState(error, 'day'), values: { day, name } };
+  redirect('/settings?saved=1#working-days');
+}
+
+export async function deleteNonWorkingDay(formData: FormData) {
+  const session = await requireSession('/settings');
+  const id = formData.get('id');
+  if (session.role !== 'admin' || !isUuid(id)) return;
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from('non_working_day').delete().eq('id', id);
+  if (error) throw new Error(`Could not remove the day (${error.code})`);
+  redirect('/settings#working-days');
 }

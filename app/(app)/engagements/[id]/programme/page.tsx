@@ -1,0 +1,228 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Gantt } from '@/components/Gantt';
+import { Badge, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
+import { requireSession } from '@/lib/auth/session';
+import { isUuid, must } from '@/lib/data/db';
+import { userOptions } from '@/lib/data/options';
+import { loadProgramme } from '@/lib/data/programme';
+import { supabaseServer } from '@/lib/supabase/server';
+import { formatPlainDate, londonDate } from '@/lib/time';
+import { setTaskProgress } from './actions';
+import { TaskForm } from './TaskForm';
+
+type Props = { params: Promise<{ id: string }> };
+
+export const metadata = { title: 'Programme · IronBridge CRM' };
+
+export default async function ProgrammePage({ params }: Props) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  const session = await requireSession(`/engagements/${id}/programme`);
+  const supabase = await supabaseServer();
+  const e = must(
+    await supabase
+      .from('engagement')
+      .select(
+        'id, ref, title, start_date, end_date, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name)',
+      )
+      .eq('id', id)
+      .maybeSingle(),
+    'engagement',
+  );
+  if (!e) notFound();
+  const p = await loadProgramme(id, e.start_date);
+  const owners = await userOptions();
+  const ownerName = new Map(owners.map((o) => [o.value, o.label]));
+  const number = new Map(p.tasks.map((t, i) => [t.id, i + 1]));
+  const followsOf = (taskId: string) =>
+    p.links.filter((l) => l.successor_id === taskId).map((l) => l.predecessor_id);
+  const today = londonDate(new Date().toISOString());
+  const late = p.schedule && e.end_date && p.schedule.finish && p.schedule.finish > e.end_date;
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-2 text-sm">
+        <Link className={linkClass} href="/engagements">
+          Engagements
+        </Link>{' '}
+        /{' '}
+        <Link className={linkClass} href={`/engagements/${id}`}>
+          {e.ref}
+        </Link>
+      </nav>
+      <PageHeader
+        title={`Programme: ${e.title}`}
+        eyebrow={
+          e.organisation && (
+            <Link className={linkClass} href={`/organisations/${e.organisation.id}`}>
+              {e.organisation.name}
+            </Link>
+          )
+        }
+      />
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-4">
+        {[
+          ['Starts', formatPlainDate(p.start)],
+          [
+            'Forecast finish',
+            p.schedule?.finish ? formatPlainDate(p.schedule.finish) : 'Not planned',
+          ],
+          ['Agreed end', e.end_date ? formatPlainDate(e.end_date) : 'Not set'],
+          ['Progress', `${p.percent}%`],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-panel border border-line bg-surface p-4">
+            <p className="text-xs font-medium tracking-wide text-muted uppercase">{k}</p>
+            <p className="mt-1 font-display text-xl font-semibold">{v}</p>
+          </div>
+        ))}
+      </div>
+      {late && (
+        <p role="status" className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm text-iron">
+          The forecast finish is after the agreed end date. Look at the red (critical) tasks.
+        </p>
+      )}
+      {p.error && (
+        <p role="alert" className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm text-iron">
+          {p.error}. Edit one of the tasks to remove the loop.
+        </p>
+      )}
+
+      {p.tasks.length === 0 ? (
+        <div className="mb-6 rounded-panel border border-line bg-surface">
+          <Empty>No programme yet. Add the first task or milestone below.</Empty>
+        </div>
+      ) : (
+        p.schedule && (
+          <div className="mb-6 space-y-6">
+            <Gantt
+              tasks={p.tasks}
+              links={p.links}
+              schedule={p.schedule}
+              today={today}
+              nonWorking={p.nonWorking}
+              hrefFor={(t) => `/engagements/${id}/programme/${t}`}
+            />
+            <p className="text-sm text-muted">
+              Red bars are critical: any delay moves the finish date. Blue bars have spare time
+              (float). Weekends and bank holidays are shaded.
+            </p>
+            <Panel title="Tasks">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[48rem] text-sm">
+                  <thead className="text-left text-xs text-muted uppercase">
+                    <tr>
+                      <th className="py-2 pr-2">#</th>
+                      <th className="py-2 pr-2">Task</th>
+                      <th className="py-2 pr-2">Days</th>
+                      <th className="py-2 pr-2">Start</th>
+                      <th className="py-2 pr-2">Finish</th>
+                      <th className="py-2 pr-2">Float</th>
+                      <th className="py-2 pr-2">After</th>
+                      <th className="py-2 pr-2">Owner</th>
+                      <th className="py-2">Progress</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {p.tasks.map((t) => {
+                      const s = p.schedule!.tasks.get(t.id)!;
+                      return (
+                        <tr key={t.id}>
+                          <td className="py-2 pr-2 text-muted tabular-nums">{number.get(t.id)}</td>
+                          <td className="py-2 pr-2">
+                            <Link
+                              className={`${linkClass} font-medium`}
+                              href={`/engagements/${id}/programme/${t.id}`}
+                            >
+                              {t.name}
+                            </Link>{' '}
+                            {t.duration_days === 0 && <Badge tone="proposed">Milestone</Badge>}{' '}
+                            {s.critical && <Badge tone="deadline">Critical</Badge>}
+                          </td>
+                          <td className="py-2 pr-2 tabular-nums">{t.duration_days}</td>
+                          <td className="py-2 pr-2 whitespace-nowrap">
+                            {formatPlainDate(s.start)}
+                          </td>
+                          <td className="py-2 pr-2 whitespace-nowrap">
+                            {formatPlainDate(s.finish)}
+                          </td>
+                          <td className="py-2 pr-2 tabular-nums">{s.floatDays}d</td>
+                          <td className="py-2 pr-2 tabular-nums">
+                            {followsOf(t.id)
+                              .map((f) => number.get(f))
+                              .sort((a, b) => a! - b!)
+                              .join(', ')}
+                          </td>
+                          <td className="py-2 pr-2">
+                            {t.owner_id ? ownerName.get(t.owner_id) : ''}
+                          </td>
+                          <td className="py-2">
+                            {session.canWrite ? (
+                              <form action={setTaskProgress} className="flex items-center gap-1">
+                                <input type="hidden" name="id" value={t.id} />
+                                <input type="hidden" name="engagement_id" value={id} />
+                                <label className="sr-only" htmlFor={`pct-${t.id}`}>
+                                  Progress for {t.name}
+                                </label>
+                                <select
+                                  id={`pct-${t.id}`}
+                                  name="percent_complete"
+                                  defaultValue={String(Math.round(t.percent_complete / 10) * 10)}
+                                  className="min-h-9 rounded-tile border border-line bg-surface px-1"
+                                >
+                                  {Array.from({ length: 11 }, (_, i) => i * 10).map((v) => (
+                                    <option key={v} value={v}>
+                                      {v}%
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="submit"
+                                  className="min-h-9 px-1 text-network underline underline-offset-4"
+                                >
+                                  Set
+                                </button>
+                              </form>
+                            ) : (
+                              `${t.percent_complete}%`
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          </div>
+        )
+      )}
+
+      {session.canWrite && (
+        <Panel title="Add a task or milestone">
+          <TaskForm
+            engagementId={id}
+            others={p.tasks.map((t) => ({ id: t.id, name: t.name, number: number.get(t.id)! }))}
+            follows={p.tasks.length ? [p.tasks[p.tasks.length - 1]!.id] : []}
+            owners={owners}
+          />
+        </Panel>
+      )}
+      <p className="mt-4 text-sm text-muted">
+        Working days are Monday to Friday, less bank holidays
+        {session.role === 'admin' && (
+          <>
+            {' '}
+            (change them in{' '}
+            <Link className={linkClass} href="/settings">
+              Settings
+            </Link>
+            )
+          </>
+        )}
+        . The programme starts on the engagement&apos;s start date.
+      </p>
+    </>
+  );
+}

@@ -219,6 +219,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"non_working_day": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"day": string,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"day": string,"id"?: string,"name": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"day"?: string,"id"?: string,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "non_working_day_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"note": {
                   Row: {
                     "body": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"engagement_id": string | null,"id": string,"organisation_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
@@ -275,6 +295,70 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"programme_link": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"engagement_id": string,"id": string,"lag_days": number,"predecessor_id": string,"successor_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id": string,"id"?: string,"lag_days"?: number,"predecessor_id": string,"successor_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id"?: string,"id"?: string,"lag_days"?: number,"predecessor_id"?: string,"successor_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "programme_link_tenant_id_engagement_id_predecessor_id_fkey"
+      columns: ["tenant_id","engagement_id","predecessor_id"]
+isOneToOne: false
+      referencedRelation: "programme_task"
+      referencedColumns: ["tenant_id","engagement_id","id"]
+    },{
+      foreignKeyName: "programme_link_tenant_id_engagement_id_successor_id_fkey"
+      columns: ["tenant_id","engagement_id","successor_id"]
+isOneToOne: false
+      referencedRelation: "programme_task"
+      referencedColumns: ["tenant_id","engagement_id","id"]
+    },{
+      foreignKeyName: "programme_link_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"programme_task": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "programme_task_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "programme_task_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "programme_task_tenant_id_owner_id_fkey"
+      columns: ["tenant_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"role_assignment": {
