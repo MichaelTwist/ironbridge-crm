@@ -88,7 +88,27 @@ Mike does, once, entering every key straight into Supabase â†’ Edge Functions â†
 the alert email and your WhatsApp number. Send a test enquiry from the website. The enquiry
 records when each alert went out; a failure shows its HTTP status (`alert_error`).
 
-## 6. Before real client data
+## 6. Monday progress report
+
+How it works: pg_cron fires at 06:00 and 07:00 UTC on Mondays and calls the `weekly-report`
+Edge Function, which goes ahead only when it is 7am in London. It stores the report (Reports in
+the CRM) and emails it to the alert email in Settings, if "Email me the progress report" is
+ticked. It uses the same `RESEND_API_KEY` and `CRM_URL` secrets as the enquiry alerts.
+
+Claude does (through the Supabase connector): apply the migration, deploy the function with JWT
+verification off, and store its address in the Vault:
+`select vault.create_secret('https://<ref>.supabase.co/functions/v1/weekly-report', 'weekly_report_url');`
+
+To send one now (for a test), in the SQL editor:
+`select net.http_post(url := (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_url'), body := '{"force": true}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-report-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_secret')));`
+
+## 7. Sample data
+
+`scripts/hosted/sample-data.sql` adds fictional companies, people, engagements, programmes,
+diary entries and enquiries (every id starts `5a3b1e`). `scripts/hosted/remove-sample-data.sql`
+takes them all out again.
+
+## 8. Before real client data
 
 - Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend and Meta (WhatsApp) in REG-08 Suppliers and REG-02
   Assets, two-factor on all three accounts.

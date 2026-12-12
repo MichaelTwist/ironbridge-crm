@@ -473,6 +473,7 @@
   // The enquiry trigger sends a shared secret, not a JWT (see the function's header comment).
   "functions": {
     "notify-enquiry": { "verify_jwt": false },
+    "weekly-report": { "verify_jwt": false },
   },
 
   "analytics": {

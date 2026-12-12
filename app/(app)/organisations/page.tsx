@@ -8,14 +8,19 @@ import {
   PageHeader,
   quietButton,
 } from '@/components/ui';
+import { SortHeader } from '@/components/SortHeader';
 import { requireSession } from '@/lib/auth/session';
 import { ilikeTerm, must } from '@/lib/data/db';
 import { label, ORGANISATION_KINDS } from '@/lib/schemas';
+import { parseSort, sortRows } from '@/lib/sort';
 import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export const metadata = { title: 'Organisations · IronBridge CRM' };
+
+const PATH = '/organisations';
+const COLUMNS = ['name', 'kind', 'sector'] as const;
 
 export default async function OrganisationsPage({ searchParams }: Props) {
   const session = await requireSession('/organisations');
@@ -37,7 +42,10 @@ export default async function OrganisationsPage({ searchParams }: Props) {
   query = archived ? query.not('archived_at', 'is', null) : query.is('archived_at', null);
   if (q) query = query.ilike('name', ilikeTerm(q));
   if (kind) query = query.eq('kind', kind);
-  const orgs = must(await query, 'organisations');
+  const sort = parseSort(params, COLUMNS, { key: 'name', dir: 'asc' });
+  const orgs = sortRows(must(await query, 'organisations'), sort, (o, key) =>
+    key === 'kind' ? label(o.kind) : o[key],
+  );
 
   return (
     <>
@@ -79,9 +87,15 @@ export default async function OrganisationsPage({ searchParams }: Props) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs tracking-wide text-muted uppercase">
               <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Sector</th>
+                <SortHeader label="Name" column="name" sort={sort} path={PATH} params={params} />
+                <SortHeader label="Type" column="kind" sort={sort} path={PATH} params={params} />
+                <SortHeader
+                  label="Sector"
+                  column="sector"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
               </tr>
             </thead>
             <tbody>

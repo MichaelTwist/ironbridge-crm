@@ -8,16 +8,21 @@ import {
   PageHeader,
   quietButton,
 } from '@/components/ui';
+import { SortHeader } from '@/components/SortHeader';
 import { requireSession } from '@/lib/auth/session';
 import { ilikeTerm, must } from '@/lib/data/db';
 import { formatGbp } from '@/lib/money';
 import { ENGAGEMENT_STATUSES, label } from '@/lib/schemas';
+import { parseSort, sortRows } from '@/lib/sort';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export const metadata = { title: 'Engagements · IronBridge CRM' };
+
+const PATH = '/engagements';
+const COLUMNS = ['ref', 'title', 'client', 'status', 'start_date', 'value_gbp'] as const;
 
 export default async function EngagementsPage({ searchParams }: Props) {
   const session = await requireSession('/engagements');
@@ -44,7 +49,18 @@ export default async function EngagementsPage({ searchParams }: Props) {
     query = query.or(`title.ilike.${t},ref.ilike.${t}`);
   }
   if (status) query = query.eq('status', status);
-  const rows = must(await query, 'engagements');
+  const sort = parseSort(params, COLUMNS, { key: 'ref', dir: 'desc' });
+  const rows = sortRows(must(await query, 'engagements'), sort, (e, key) =>
+    key === 'client'
+      ? e.organisation?.name
+      : key === 'status'
+        ? label(e.status)
+        : key === 'value_gbp'
+          ? e.value_gbp === null
+            ? null
+            : Number(e.value_gbp)
+          : e[key],
+  );
 
   return (
     <>
@@ -86,12 +102,37 @@ export default async function EngagementsPage({ searchParams }: Props) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs tracking-wide text-muted uppercase">
               <tr>
-                <th className="px-4 py-3">Number</th>
-                <th className="px-4 py-3">Title</th>
-                <th className="px-4 py-3">Client</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Start</th>
-                <th className="px-4 py-3 text-right">Value</th>
+                <SortHeader label="Number" column="ref" sort={sort} path={PATH} params={params} />
+                <SortHeader label="Title" column="title" sort={sort} path={PATH} params={params} />
+                <SortHeader
+                  label="Client"
+                  column="client"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
+                <SortHeader
+                  label="Status"
+                  column="status"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
+                <SortHeader
+                  label="Start"
+                  column="start_date"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                />
+                <SortHeader
+                  label="Value"
+                  column="value_gbp"
+                  sort={sort}
+                  path={PATH}
+                  params={params}
+                  align="right"
+                />
               </tr>
             </thead>
             <tbody>

@@ -26,6 +26,10 @@ confidential) and the audit trail.
 - The one exception to "no service role" is the `notify-enquiry` Edge Function, which runs on
   Supabase's servers, is reachable only with a secret generated inside the database, reads one
   enquiry and the alert settings, and writes only through `record_enquiry_alert()`.
+- The `weekly-report` Edge Function is the second exception. pg_cron calls it on Mondays with
+  a second database-generated secret. It reads one tenant at a time (every query filtered by
+  `tenant_id`) and writes only through `record_weekly_report()` and
+  `record_weekly_report_email()`. Stored reports are read-only for signed-in users.
 
 ## 4. Application security (A.8.25–8.29; POL-08)
 

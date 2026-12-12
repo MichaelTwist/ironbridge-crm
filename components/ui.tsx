@@ -63,6 +63,9 @@ const BADGE_TONES: Record<string, string> = {
   on_hold: 'bg-iron-soft text-iron',
   deadline: 'bg-iron-soft text-iron',
   do_not_contact: 'bg-iron-soft text-iron',
+  red: 'bg-iron-soft text-iron',
+  amber: 'bg-[#fdf3e1] text-[#8a5200]',
+  green: 'bg-[#e6f4ec] text-ok',
 };
 
 export function Badge({ tone, children }: { tone: string; children: ReactNode }) {
