@@ -31,8 +31,8 @@ Tailwind CSS · Zod · Vitest · pgTAP · Vercel. Single app at the repo root; p
 6. **No real personal data** in seeds, tests or logs. Use fictional `example` data.
 7. **Secrets** only in environment variables. Never commit `.env*` files.
 8. **UK English**, UK time (`lib/time.ts`; store UTC), pounds sterling.
-9. **Brand:** the logo files in `public/brand` are exactly as supplied; never redraw, recolour or
-   shrink below 240 px. Montserrat for text. Colours in `app/globals.css`.
+9. **Brand:** the logo files in `public/brand` (light and dark artworks) are exactly as supplied; never redraw, recolour or
+   shrink below 240 px. Montserrat for text. Colours in `app/globals.css` (light and dark); use the colour tokens, never hex, so dark mode works.
 
 ## Workflow for every change
 

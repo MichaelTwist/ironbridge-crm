@@ -136,7 +136,7 @@ export default async function SearchPage({ searchParams }: Props) {
         />
         <button
           type="submit"
-          className="min-h-11 rounded-full bg-network px-5 font-semibold text-white"
+          className="min-h-11 rounded-full bg-network px-5 font-semibold text-on-accent"
         >
           Search
         </button>

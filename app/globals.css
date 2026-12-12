@@ -15,6 +15,17 @@
   --color-iron: #a5291a;
   --color-iron-soft: #fbecea;
   --color-ok: #1f7a4d;
+  --color-ok-soft: #e6f4ec;
+  --color-violet-soft: #efeaf6;
+  --color-amber: #8a5200;
+  --color-amber-soft: #fdf3e1;
+  --color-on-accent: #ffffff;
+  /* Gantt chart */
+  --color-shade: #f4f2ed;
+  --color-stripe: #efece6;
+  --color-link-line: #8a9198;
+  --color-bar: #d6e6f8;
+  --color-bar-critical: #f6d9d5;
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --radius-tile: 10px;
@@ -23,6 +34,62 @@
 
 html {
   color-scheme: light;
+}
+
+/* Dark mode: the brand's dark palette (Deep Navy background, Warm White text; logo
+   specification v1.0, section 3). Chosen in the sidebar: Light, Dark or Auto (follows the device).
+   Every pair used for text meets WCAG AA contrast. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #030812;
+  --color-surface: #0c1422;
+  --color-charcoal: #f2f0ed;
+  --color-muted: #a4adb8;
+  --color-line: #243044;
+  --color-network: #6cb2ff;
+  --color-network-bright: #8cc4ff;
+  --color-network-soft: #10243d;
+  --color-violet: #c2b3e6;
+  --color-violet-soft: #211b33;
+  --color-iron: #ff8a76;
+  --color-iron-soft: #2e1412;
+  --color-ok: #5fd39a;
+  --color-ok-soft: #0f2a1e;
+  --color-amber: #f0b45a;
+  --color-amber-soft: #2b2010;
+  --color-on-accent: #030812;
+  --color-shade: #0f1a2b;
+  --color-stripe: #162033;
+  --color-link-line: #6b7686;
+  --color-bar: #173556;
+  --color-bar-critical: #3d1a16;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme='auto'] {
+    color-scheme: dark;
+    --color-paper: #030812;
+    --color-surface: #0c1422;
+    --color-charcoal: #f2f0ed;
+    --color-muted: #a4adb8;
+    --color-line: #243044;
+    --color-network: #6cb2ff;
+    --color-network-bright: #8cc4ff;
+    --color-network-soft: #10243d;
+    --color-violet: #c2b3e6;
+    --color-violet-soft: #211b33;
+    --color-iron: #ff8a76;
+    --color-iron-soft: #2e1412;
+    --color-ok: #5fd39a;
+    --color-ok-soft: #0f2a1e;
+    --color-amber: #f0b45a;
+    --color-amber-soft: #2b2010;
+    --color-on-accent: #030812;
+    --color-shade: #0f1a2b;
+    --color-stripe: #162033;
+    --color-link-line: #6b7686;
+    --color-bar: #173556;
+    --color-bar-critical: #3d1a16;
+  }
 }
 
 body {
@@ -34,4 +101,23 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-network-bright);
   outline-offset: 2px;
+}
+
+/* The logo files are separate approved artworks for light and dark backgrounds. */
+.logo-dark {
+  display: none;
+}
+html[data-theme='dark'] .logo-light {
+  display: none;
+}
+html[data-theme='dark'] .logo-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme='auto'] .logo-light {
+    display: none;
+  }
+  html[data-theme='auto'] .logo-dark {
+    display: block;
+  }
 }

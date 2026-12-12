@@ -65,7 +65,7 @@ export function Gantt({
             markerHeight="7"
             orient="auto"
           >
-            <path d="M0,0 L8,4 L0,8 z" fill="#5b636b" />
+            <path d="M0,0 L8,4 L0,8 z" className="fill-muted" />
           </marker>
         </defs>
         {/* Weekends and holidays */}
@@ -76,7 +76,7 @@ export function Gantt({
             y={HEAD}
             width={sc.dayPx}
             height={height - HEAD}
-            fill="#f4f2ed"
+            className="fill-shade"
           />
         ))}
         {/* Row stripes and labels */}
@@ -87,31 +87,37 @@ export function Gantt({
               x2={width}
               y1={HEAD + (i + 1) * ROW}
               y2={HEAD + (i + 1) * ROW}
-              stroke="#efece6"
+              className="stroke-stripe"
             />
             <a href={hrefFor(r.t.id)}>
-              <text x={10} y={yMid(i) + 4} fill="#1565b8">
+              <text x={10} y={yMid(i) + 4} className="fill-network">
                 {r.t.name.length > 30 ? `${r.t.name.slice(0, 29)}…` : r.t.name}
               </text>
             </a>
           </g>
         ))}
         {/* Month and week scale */}
-        <line x1={LABEL} x2={LABEL} y1={0} y2={height} stroke="#e3e0d9" />
+        <line x1={LABEL} x2={LABEL} y1={0} y2={height} className="stroke-line" />
         {sc.months.map((m) => (
-          <text key={`m${m.x}`} x={LABEL + m.x + 4} y={16} fill="#2b3238" fontWeight={600}>
+          <text
+            key={`m${m.x}`}
+            x={LABEL + m.x + 4}
+            y={16}
+            className="fill-charcoal"
+            fontWeight={600}
+          >
             {m.label}
           </text>
         ))}
         {sc.weeks.map((w) => (
           <g key={`w${w.x}`}>
-            <line x1={LABEL + w.x} x2={LABEL + w.x} y1={22} y2={height} stroke="#e3e0d9" />
-            <text x={LABEL + w.x + 3} y={36} fill="#5b636b" fontSize={11}>
+            <line x1={LABEL + w.x} x2={LABEL + w.x} y1={22} y2={height} className="stroke-line" />
+            <text x={LABEL + w.x + 3} y={36} className="fill-muted" fontSize={11}>
               {w.label}
             </text>
           </g>
         ))}
-        <line x1={0} x2={width} y1={HEAD} y2={HEAD} stroke="#e3e0d9" />
+        <line x1={0} x2={width} y1={HEAD} y2={HEAD} className="stroke-line" />
         {/* Links */}
         {links.map((l) => {
           const a = rowOf.get(l.predecessor_id);
@@ -127,7 +133,7 @@ export function Gantt({
               key={`${l.predecessor_id}-${l.successor_id}`}
               d={`M${x1},${yMid(a)} H${mid} V${yMid(b)} H${x2}`}
               fill="none"
-              stroke="#8a9198"
+              className="stroke-link-line"
               strokeWidth={1.2}
               markerEnd="url(#arrow)"
             />
@@ -135,8 +141,10 @@ export function Gantt({
         })}
         {/* Bars and milestones */}
         {rows.map((r, i) => {
-          const colour = r.s.critical ? '#a5291a' : '#1565b8';
-          const soft = r.s.critical ? '#f6d9d5' : '#d6e6f8';
+          const colour = r.s.critical ? 'iron' : 'network';
+          const soft = r.s.critical ? 'fill-bar-critical' : 'fill-bar';
+          const strokeCls = colour === 'iron' ? 'stroke-iron' : 'stroke-network';
+          const fillCls = colour === 'iron' ? 'fill-iron' : 'fill-network';
           const title = `${r.t.name}: ${formatPlainDate(r.s.start)}${
             r.t.duration_days > 0 ? ` to ${formatPlainDate(r.s.finish)}` : ''
           }, ${r.t.percent_complete}% done${r.s.critical ? ', critical' : `, ${r.s.floatDays} days float`}`;
@@ -148,8 +156,7 @@ export function Gantt({
                 <title>{title}</title>
                 <path
                   d={`M${cx},${cy - 8} L${cx + 8},${cy} L${cx},${cy + 8} L${cx - 8},${cy} z`}
-                  fill={r.t.percent_complete >= 100 ? colour : '#ffffff'}
-                  stroke={colour}
+                  className={`${r.t.percent_complete >= 100 ? fillCls : 'fill-surface'} ${strokeCls}`}
                   strokeWidth={2}
                 />
               </a>
@@ -166,8 +173,7 @@ export function Gantt({
                 width={bw}
                 height={16}
                 rx={4}
-                fill={soft}
-                stroke={colour}
+                className={`${soft} ${strokeCls}`}
               />
               <rect
                 x={bx}
@@ -175,7 +181,7 @@ export function Gantt({
                 width={(bw * r.t.percent_complete) / 100}
                 height={16}
                 rx={4}
-                fill={colour}
+                className={fillCls}
               />
             </a>
           );
@@ -187,10 +193,10 @@ export function Gantt({
               x2={x(today) + sc.dayPx / 2}
               y1={HEAD - 4}
               y2={height}
-              stroke="#a5291a"
+              className="stroke-iron"
               strokeDasharray="4 3"
             />
-            <text x={x(today) + sc.dayPx / 2 + 3} y={HEAD - 6} fill="#a5291a" fontSize={11}>
+            <text x={x(today) + sc.dayPx / 2 + 3} y={HEAD - 6} className="fill-iron" fontSize={11}>
               Today
             </text>
           </g>

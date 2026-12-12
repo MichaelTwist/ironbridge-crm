@@ -10,8 +10,8 @@ const MIN_ENTRY_MIN = 25;
 
 const KIND_STYLE: Record<string, string> = {
   meeting: 'border-network bg-network-soft text-network',
-  call: 'border-ok bg-[#e7f3ec] text-ok',
-  task: 'border-violet bg-[#efeaf6] text-violet',
+  call: 'border-ok bg-ok-soft text-ok',
+  task: 'border-violet bg-violet-soft text-violet',
   deadline: 'border-iron bg-iron-soft text-iron',
 };
 
@@ -225,7 +225,7 @@ export function MonthGrid({
                 href={viewHref('day', d)}
                 className={`mb-1 inline-flex size-7 items-center justify-center rounded-full text-sm ${
                   d === today
-                    ? 'bg-network font-semibold text-white'
+                    ? 'bg-network font-semibold text-on-accent'
                     : inMonth
                       ? 'text-charcoal hover:bg-paper'
                       : 'text-muted hover:bg-paper'

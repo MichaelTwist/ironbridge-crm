@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export const fieldClass =
   'mt-1 w-full rounded-tile border border-line bg-surface px-3 py-2.5 text-base text-charcoal aria-[invalid=true]:border-iron';
 export const primaryButton =
-  'inline-flex min-h-11 items-center justify-center rounded-full bg-network px-5 py-2 font-semibold text-white hover:bg-network-bright disabled:opacity-60';
+  'inline-flex min-h-11 items-center justify-center rounded-full bg-network px-5 py-2 font-semibold text-on-accent hover:bg-network-bright disabled:opacity-60';
 export const quietButton =
   'inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium text-charcoal hover:border-muted';
 export const dangerButton =
@@ -57,15 +57,15 @@ const BADGE_TONES: Record<string, string> = {
   client: 'bg-network-soft text-network',
   active: 'bg-network-soft text-network',
   new: 'bg-network-soft text-network',
-  prospect: 'bg-[#efeaf6] text-violet',
-  proposed: 'bg-[#efeaf6] text-violet',
-  contacted: 'bg-[#efeaf6] text-violet',
+  prospect: 'bg-violet-soft text-violet',
+  proposed: 'bg-violet-soft text-violet',
+  contacted: 'bg-violet-soft text-violet',
   on_hold: 'bg-iron-soft text-iron',
   deadline: 'bg-iron-soft text-iron',
   do_not_contact: 'bg-iron-soft text-iron',
   red: 'bg-iron-soft text-iron',
-  amber: 'bg-[#fdf3e1] text-[#8a5200]',
-  green: 'bg-[#e6f4ec] text-ok',
+  amber: 'bg-amber-soft text-amber',
+  green: 'bg-ok-soft text-ok',
 };
 
 export function Badge({ tone, children }: { tone: string; children: ReactNode }) {

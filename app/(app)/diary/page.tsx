@@ -95,7 +95,7 @@ export default async function DiaryPage({ searchParams }: Props) {
               href={href(v, date)}
               aria-current={v === view ? 'page' : undefined}
               className={`min-h-9 rounded-full px-3 py-1.5 text-sm font-medium ${
-                v === view ? 'bg-network text-white' : 'text-charcoal hover:bg-paper'
+                v === view ? 'bg-network text-on-accent' : 'text-charcoal hover:bg-paper'
               }`}
             >
               {VIEW_LABELS[v]}
