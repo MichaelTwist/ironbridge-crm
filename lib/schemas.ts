@@ -83,6 +83,25 @@ export const LABELS: Record<string, string> = {
   embed: 'Embed',
   change: 'Change and re-run',
   stop: 'Stop',
+  quote: 'Quote',
+  order: 'Sales order',
+  invoice: 'Invoice',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  draft: 'Draft',
+  sent: 'Sent',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  issued: 'Issued',
+  paid: 'Paid',
+  void: 'Void',
+  overdue: 'Overdue',
+  company: 'Company',
+  personal: 'Personally (to reclaim)',
+  none: 'Not chosen yet',
+  xero: 'Xero',
+  quickbooks: 'QuickBooks',
 };
 export const PROCESS_STATUSES = ['mapped', 'improving', 'improved'] as const;
 export const RAGS = ['red', 'amber', 'green'] as const;
@@ -385,3 +404,103 @@ export const trialResultSchema = z.object({
   decision: z.enum(TRIAL_DECISIONS).default('pending'),
   note: optional(2000),
 });
+
+// ------------------------------------------------------------------------------------ books
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date');
+const pounds = (label: string, min: number, max: number) => decimal(label, min, max, 2);
+
+/** A quote or invoice's heading details. Lines are added on the document page. */
+export const salesDocumentSchema = z.object({
+  kind: z.enum(['quote', 'order', 'invoice']),
+  organisation_id: z.uuid('Choose the client'),
+  contact_id: optionalUuid,
+  engagement_id: optionalUuid,
+  title: required(120, 'Title'),
+  issue_date: optionalDate,
+  due_date: optionalDate,
+  valid_until: optionalDate,
+  customer_reference: optional(60),
+  notes: optional(2000),
+});
+
+export const salesLineSchema = z.object({
+  description: required(500, 'Description'),
+  quantity: decimal('Quantity', 0.01, 100000),
+  unit_price: pounds('Price', -1000000, 1000000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+/** A prepaid credit pack added to an invoice: the number of credits. */
+export const creditPackSchema = z.object({
+  credits: wholeNumber('Credits', 1, 100000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+export const issueInvoiceSchema = z.object({ issue_date: isoDate });
+export const paidInvoiceSchema = z.object({ paid_on: isoDate });
+export const voidInvoiceSchema = z.object({ void_reason: required(300, 'Reason') });
+
+export const PAID_BY = ['company', 'personal'] as const;
+
+export const expenseSchema = z
+  .object({
+    spent_on: isoDate,
+    supplier: required(120, 'Supplier'),
+    description: required(300, 'What it was for'),
+    category_id: z.uuid('Choose a category'),
+    net: pounds('Amount', 0, 1000000),
+    vat: z.preprocess((v) => (v === '' || v === undefined ? '0' : v), pounds('VAT', 0, 1000000)),
+    paid_by: z.enum(PAID_BY).default('company'),
+    engagement_id: optionalUuid,
+    rechargeable: checkbox,
+    receipt_url: optionalUrl(/^https:\/\//, 'Paste a link starting https://'),
+  })
+  .refine((e) => e.vat <= e.net, { message: "VAT can't be more than the amount", path: ['vat'] })
+  .refine((e) => !e.rechargeable || e.engagement_id !== null, {
+    message: 'Choose the engagement to recharge',
+    path: ['engagement_id'],
+  });
+
+const optionalPattern = (max: number, pattern: RegExp, message: string, tidy = (v: string) => v) =>
+  optional(max)
+    .transform((v) => (v === null ? null : tidy(v)))
+    .refine((v) => v === null || pattern.test(v), message);
+
+export const booksSettingSchema = z
+  .object({
+    legal_name: required(120, 'Company name'),
+    address: optional(400),
+    company_number: optionalPattern(20, /^[A-Z0-9]{8}$/, 'A company number is 8 characters', (v) =>
+      v.toUpperCase().replace(/\s/g, ''),
+    ),
+    email: optionalEmail,
+    vat_registered: checkbox,
+    vat_number: optionalPattern(
+      20,
+      /^GB[0-9]{9}([0-9]{3})?$/,
+      'Enter the VAT number, e.g. GB123456789',
+      (v) => v.toUpperCase().replace(/\s/g, ''),
+    ),
+    payment_terms_days: wholeNumber('Payment terms', 0, 120),
+    quote_valid_days: wholeNumber('Quotes valid for', 1, 365),
+    bank_name: optional(80),
+    bank_account_name: optional(120),
+    bank_sort_code: optionalPattern(
+      12,
+      /^[0-9]{2}-[0-9]{2}-[0-9]{2}$/,
+      'Enter the sort code, e.g. 12-34-56',
+      (v) => v.replace(/\D/g, '').replace(/^(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3'),
+    ),
+    bank_account_number: optionalPattern(12, /^[0-9]{8}$/, 'An account number is 8 digits', (v) =>
+      v.replace(/\s/g, ''),
+    ),
+    invoice_note: optional(600),
+    accounting_system: z.enum(['none', 'xero', 'quickbooks']),
+    sales_account_code: required(100, 'Where invoiced work goes'),
+    credits_account_code: required(100, 'Where Ingot packs go'),
+  })
+  .refine((s) => !s.vat_registered || s.vat_number !== null, {
+    message: 'Add the VAT number to turn VAT on',
+    path: ['vat_number'],
+  });

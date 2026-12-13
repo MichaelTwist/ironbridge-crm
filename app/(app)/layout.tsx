@@ -9,8 +9,8 @@ import { signOut } from '@/app/sign-in/actions';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr] print:block">
+      <aside className="border-b border-line print:hidden bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
         <div className="hidden shrink-0 px-5 pt-6 pb-4 lg:block">
           <Link href="/home" aria-label="Home">
             <Logo />
@@ -59,9 +59,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </form>
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10 print:max-w-none print:p-0">
         {!session.canWrite && (
-          <p className="mb-4 rounded-tile bg-network-soft px-3 py-2 text-sm text-network">
+          <p className="mb-4 rounded-tile bg-network-soft px-3 py-2 text-sm text-network print:hidden">
             You can view records but not change them.
           </p>
         )}
