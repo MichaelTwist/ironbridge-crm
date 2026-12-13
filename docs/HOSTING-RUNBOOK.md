@@ -108,6 +108,8 @@ Needs an Anthropic API key. Create it in the Anthropic Console (API keys), set a
 limit there (Limits), and add it in Vercel as `ANTHROPIC_API_KEY` (Production), then redeploy.
 Optional: `ASSISTANT_DAILY_LIMIT` (questions per person per day, default 40). Without a key the
 Ask page says the assistant isn't switched on. The `assistant_question` table needs the migration.
+Conversations and proposed changes (Confirm / Dismiss) need migration
+`20261213180000_assistant_conversation` as well; nothing else to set up.
 
 ## 8. Sample data
 

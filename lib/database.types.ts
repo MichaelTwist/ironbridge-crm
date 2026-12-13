@@ -83,16 +83,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"assistant_question": {
+                },"assistant_action": {
                   Row: {
-                    "answer": string | null,"created_at": string,"created_by": string | null,"duration_ms": number | null,"id": string,"input_tokens": number | null,"model": string | null,"outcome": string,"output_tokens": number | null,"question": string,"tenant_id": string,"tools": NonNullable<Json>
+                    "after": Json | null,"before": Json | null,"contact_id": string | null,"conversation_id": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"diary_entry_id": string | null,"email": Json | null,"id": string,"kind": string,"question_id": string,"reason": string | null,"status": string,"summary": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "answer"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome": string,"output_tokens"?: number | null,"question": string,"tenant_id": string,"tools"?: NonNullable<Json>
+                    "after"?: Json | null,"before"?: Json | null,"contact_id"?: string | null,"conversation_id": string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"diary_entry_id"?: string | null,"email"?: Json | null,"id"?: string,"kind": string,"question_id": string,"reason"?: string | null,"status": string,"summary": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "answer"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome"?: string,"output_tokens"?: number | null,"question"?: string,"tenant_id"?: string,"tools"?: NonNullable<Json>
+                    "after"?: Json | null,"before"?: Json | null,"contact_id"?: string | null,"conversation_id"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"diary_entry_id"?: string | null,"email"?: Json | null,"id"?: string,"kind"?: string,"question_id"?: string,"reason"?: string | null,"status"?: string,"summary"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: []
+                },"assistant_conversation": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"tenant_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"tenant_id": string,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"tenant_id"?: string,"title"?: string
+                  }
+                  Relationships: []
+                },"assistant_question": {
+                  Row: {
+                    "answer": string | null,"conversation_id": string | null,"created_at": string,"created_by": string | null,"duration_ms": number | null,"id": string,"input_tokens": number | null,"model": string | null,"outcome": string,"output_tokens": number | null,"question": string,"tenant_id": string,"tools": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome": string,"output_tokens"?: number | null,"question": string,"tenant_id": string,"tools"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "answer"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_ms"?: number | null,"id"?: string,"input_tokens"?: number | null,"model"?: string | null,"outcome"?: string,"output_tokens"?: number | null,"question"?: string,"tenant_id"?: string,"tools"?: NonNullable<Json>
                   }
                   Relationships: [
                     {
@@ -889,7 +913,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_enquiry_alert_secret":
+            "assistant_apply":
+{ Args: { "p_action": string }; Returns: string
+                           },
+"check_enquiry_alert_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
 "check_weekly_report_secret":

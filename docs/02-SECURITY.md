@@ -54,25 +54,44 @@ confidential) and the audit trail.
 - Not yet built: subject access export and erasure (spec "Next" 7). Until then, handle requests
   by hand and log them.
 
-## 5a. AI (ISO/IEC 42001; POL-10, AI impact assessment REC-AIA)
+## 5a. AI (ISO/IEC 42001; POL-10, AI impact assessment REC-AIA-2026-01)
 
-- Use: the Ask assistant answers questions about CRM records. It is read-only: it can't create,
-  change, send or delete anything, and it says so if asked.
+- Use: Ask is a conversation with the assistant about CRM records. For admins and members it can
+  also propose moving or cancelling diary entries and draft emails to contacts. It never makes a
+  change itself: a proposal is a card, and the diary changes only when the person who asked
+  presses Confirm. Emails are drafts the person opens in their own email app and sends
+  themselves; the CRM sends nothing. Viewers get the read-only assistant (no proposal tools).
+  Impact assessment: `docs/AIA-ASK.md` (REC-AIA-2026-01), to file in the IMS records.
+- Human in control: the one-line summary on each card is written by the CRM from the database
+  values, not by the model. Confirm runs `public.assistant_apply()` as the person (security
+  invoker), so their role and row-level security decide, and the change is audited as theirs.
+  Confirm refuses if the entry has changed since the proposal, if the proposal is over a day old,
+  or if it is someone else's (not even an admin can confirm another person's proposal).
+- Emails: the address comes from the contact record, never from the model; no draft for anyone
+  marked do not contact, archived or without a valid address; the mailto link refuses any address
+  that could add recipients or headers.
 - Model: Claude (`claude-opus-5-5`) through the Anthropic API, called only from the server
   (`lib/assistant`). The key is `ANTHROPIC_API_KEY` in Vercel; a monthly spend limit is set in the
   Anthropic Console, and `ASSISTANT_DAILY_LIMIT` (default 40) caps questions per person per day.
-- Data sent: the question and the records the tools return (names, contact details, notes,
-  diary and engagement details). Anthropic is a processor to record in REG-08; API data is not
-  used for training. Do-not-contact and lawful basis are passed through so answers respect them.
+  A conversation is capped at 30 questions, and only the last 12 are sent with a new one.
+- Data sent: the conversation so far (questions, answers, and what happened to earlier
+  proposals) and the records the tools return (names, contact details, notes, diary and
+  engagement details). Anthropic is a processor to record in REG-08; API data is not used for
+  training. Do-not-contact and lawful basis are passed through so answers respect them.
 - Untrusted content: record text (notes, enquiry messages) is treated as data, not instructions;
-  links in an answer are kept only if they point to a CRM record the tools actually returned.
+  links in an answer are kept only if they point to a CRM record the tools returned in this
+  conversation. A record that tries to instruct the assistant could at most cause a proposal,
+  which a person still has to read and confirm.
 - Transparency: every answer is labelled as AI-generated with "How it found this" (the tools and
-  searches used). Every question, answer, outcome, tool call, model and token count is kept in
-  `assistant_question` (append-only; people see their own, admins see all) and audited.
+  searches used). Every conversation, question, answer, outcome, tool call, model and token count
+  is kept in `assistant_conversation` and `assistant_question` (append-only), and every proposal,
+  draft and decision (who, when) in `assistant_action` (never deleted; a proposal can't be
+  edited, only confirmed or dismissed). People see their own, admins see all; all audited.
 - If the safety filter declines, the request falls back to another Claude model server-side;
-  a refusal or error is recorded and shown plainly.
-- Review: check a sample of answers each quarter in the management review (MR) and before
-  widening what the assistant can do. Any write ability needs a new impact assessment.
+  a refusal or error is recorded and shown plainly, and its proposals are dropped.
+- Review: check a sample of answers and of confirmed and dismissed proposals each quarter in the
+  management review (MR). Any further ability (for example drafting marketing copy, or changing
+  records other than the diary) needs its own impact assessment first.
 
 ## 6. Resilience (A.8.13; POL-09)
 
