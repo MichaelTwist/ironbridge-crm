@@ -4,6 +4,33 @@
  * amounts the same way (sales_line.net and .vat), and lineAmounts() mirrors it for previews.
  */
 
+/** Headings for running costs in the management P&L, in the chart of accounts' order. */
+export const PL_GROUPS = [
+  'direct',
+  'staff',
+  'premises',
+  'travel',
+  'it',
+  'marketing',
+  'professional',
+  'office',
+  'finance',
+  'other',
+] as const;
+export type PlGroup = (typeof PL_GROUPS)[number];
+export const PL_GROUP_LABEL: Record<PlGroup, string> = {
+  direct: 'Direct costs',
+  staff: 'Staff',
+  premises: 'Premises',
+  travel: 'Travel and subsistence',
+  it: 'IT and communications',
+  marketing: 'Sales and marketing',
+  professional: 'Professional and compliance',
+  office: 'Office',
+  finance: 'Finance',
+  other: 'Other',
+};
+
 export const VAT_CODES = ['standard', 'reduced', 'zero', 'exempt', 'none'] as const;
 export type VatCode = (typeof VAT_CODES)[number];
 
@@ -59,6 +86,21 @@ export function lineAmounts(quantity: number, unitPrice: number, vatCode: VatCod
 
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void';
 export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'declined';
+export type OrderStatus = 'draft' | 'confirmed' | 'completed' | 'cancelled';
+export type DocStatus = InvoiceStatus | QuoteStatus | OrderStatus;
+export type DocKind = 'quote' | 'order' | 'invoice';
+
+/** The statuses a person can move a quote or sales order to (invoices have their own steps). */
+export const DOC_STATUSES = {
+  quote: ['draft', 'sent', 'accepted', 'declined'],
+  order: ['draft', 'confirmed', 'completed', 'cancelled'],
+  invoice: ['draft', 'issued', 'paid', 'void'],
+} as const satisfies Record<DocKind, readonly DocStatus[]>;
+
+/** Whether a document's lines can still change (the database enforces the same rule). */
+export function linesEditable(kind: DocKind, status: string): boolean {
+  return kind === 'quote' ? status === 'draft' || status === 'sent' : status === 'draft';
+}
 
 /** What to show for an invoice: an issued invoice past its due date is overdue. */
 export function invoiceState(
@@ -258,14 +300,18 @@ export function xeroBillsCsv(expenses: ExportExpense[]): string {
   return toCsv(header, rows);
 }
 
-/** QuickBooks Online: Settings > Import data > Invoices. Amounts exclude VAT. */
-export function quickbooksInvoicesCsv(invoices: ExportInvoice[]): string {
+/**
+ * QuickBooks Online: Settings > Import data > Invoices. Amounts exclude VAT. Each line names the
+ * product or service it is for, which decides the account in QuickBooks.
+ */
+export function quickbooksInvoicesCsv(invoices: ExportInvoice[], items: AccountCodes): string {
   const header = [
     'InvoiceNo',
     'Customer',
     'InvoiceDate',
     'DueDate',
     'Memo',
+    'Item(Product/Service)',
     'ItemDescription',
     'ItemQuantity',
     'ItemRate',
@@ -280,6 +326,7 @@ export function quickbooksInvoicesCsv(invoices: ExportInvoice[]): string {
       ukDate(i.issue_date),
       ukDate(i.due_date),
       i.customer_reference,
+      l.is_credits ? items.credits : items.sales,
       l.description,
       l.quantity,
       money(l.unit_price),
@@ -329,4 +376,117 @@ export function expenseVatCode(net: number, vat: number, vatRegistered: boolean)
 /** A stable reference for an expense in the accounting system, e.g. EXP-20261203-1a2b3c. */
 export function expenseRef(id: string, spentOn: string): string {
   return `EXP-${spentOn.replace(/-/g, '')}-${id.slice(0, 6)}`;
+}
+
+// ---------------------------------------------------------------- management profit and loss
+
+export type PnlInvoiceLine = { issue_date: string; net: number; is_credits: boolean };
+export type PnlExpense = {
+  spent_on: string;
+  net: number;
+  vat: number;
+  category: string;
+  pl_group: string;
+};
+export type PnlRow = { label: string; values: number[]; total: number; kind: 'line' | 'subtotal' };
+export type Pnl = {
+  months: string[];
+  income: PnlRow[];
+  incomeTotal: PnlRow;
+  costGroups: { label: string; rows: PnlRow[]; subtotal: PnlRow }[];
+  costTotal: PnlRow;
+  profit: PnlRow;
+};
+
+function row(
+  label: string,
+  months: string[],
+  pennies: Map<string, number>,
+  kind: PnlRow['kind'] = 'line',
+): PnlRow {
+  const values = months.map((m) => (pennies.get(m) ?? 0) / 100);
+  const total = months.reduce((s, m) => s + (pennies.get(m) ?? 0), 0) / 100;
+  return { label, values, total, kind };
+}
+
+function addRows(
+  label: string,
+  rows: PnlRow[],
+  sign = 1,
+  kind: PnlRow['kind'] = 'subtotal',
+): PnlRow {
+  const n = rows[0]?.values.length ?? 0;
+  const values = Array.from(
+    { length: n },
+    (_, i) => rows.reduce((s, r) => s + sign * Math.round(r.values[i]! * 100), 0) / 100,
+  );
+  const total = rows.reduce((s, r) => s + sign * Math.round(r.total * 100), 0) / 100;
+  return { label, values, total, kind };
+}
+
+/**
+ * A management profit and loss by calendar month. Income is invoiced work by invoice date (issued
+ * or paid invoices only, before VAT) plus Ingot income released from deferred income (work done
+ * and expiries). Ingot packs themselves are not income when invoiced. Costs are expenses by date,
+ * before VAT when the company is VAT registered (VAT is then reclaimed), otherwise the full amount.
+ */
+export function profitAndLoss(input: {
+  months: string[];
+  invoiceLines: PnlInvoiceLine[];
+  ingotReleased: Map<string, number>;
+  expenses: PnlExpense[];
+  vatRegistered: boolean;
+}): Pnl {
+  const { months } = input;
+  const inMonths = new Set(months);
+  const bump = (map: Map<string, number>, month: string, p: number) =>
+    map.set(month, (map.get(month) ?? 0) + p);
+
+  const work = new Map<string, number>();
+  for (const l of input.invoiceLines) {
+    const m = l.issue_date.slice(0, 7);
+    if (!l.is_credits && inMonths.has(m)) bump(work, m, Math.round(l.net * 100));
+  }
+  const ingots = new Map<string, number>();
+  for (const [m, v] of input.ingotReleased) if (inMonths.has(m)) ingots.set(m, Math.round(v * 100));
+  const income = [
+    row('Consultancy and other work invoiced', months, work),
+    row('Ingot work delivered and expired', months, ingots),
+  ];
+  const incomeTotal = addRows('Total income', income);
+
+  const byCategory = new Map<string, { group: string; pennies: Map<string, number> }>();
+  for (const e of input.expenses) {
+    const m = e.spent_on.slice(0, 7);
+    if (!inMonths.has(m)) continue;
+    const cost = Math.round((input.vatRegistered ? e.net : e.net + e.vat) * 100);
+    const entry = byCategory.get(e.category) ?? { group: e.pl_group, pennies: new Map() };
+    bump(entry.pennies, m, cost);
+    byCategory.set(e.category, entry);
+  }
+  const costGroups = PL_GROUPS.map((g) => {
+    const rows = [...byCategory.entries()]
+      .filter(([, v]) =>
+        (PL_GROUPS as readonly string[]).includes(v.group) ? v.group === g : g === 'other',
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, v]) => row(name, months, v.pennies));
+    return {
+      label: PL_GROUP_LABEL[g],
+      rows,
+      subtotal: addRows(`Total ${PL_GROUP_LABEL[g].toLowerCase()}`, rows),
+    };
+  }).filter((g) => g.rows.length > 0);
+  const costTotal = addRows(
+    'Total costs',
+    costGroups.map((g) => g.subtotal),
+  );
+  const profit = {
+    ...addRows('Profit before payroll, depreciation and tax', [incomeTotal]),
+    values: incomeTotal.values.map(
+      (v, i) => (Math.round(v * 100) - Math.round((costTotal.values[i] ?? 0) * 100)) / 100,
+    ),
+    total: (Math.round(incomeTotal.total * 100) - Math.round(costTotal.total * 100)) / 100,
+  };
+  return { months, income, incomeTotal, costGroups, costTotal, profit };
 }

@@ -6,6 +6,7 @@ import {
   expenseVatCode,
   invoiceState,
   lineAmounts,
+  profitAndLoss,
   quickbooksBillsCsv,
   quickbooksInvoicesCsv,
   roundPounds,
@@ -159,9 +160,14 @@ describe('Xero files', () => {
 
 describe('QuickBooks files', () => {
   it('writes invoices and bills with UK VAT codes', () => {
-    expect(quickbooksInvoicesCsv([invoice]).split('\r\n')[1]).toBe(
-      'INV-2026-001,Example Client Ltd,05/12/2026,04/01/2027,PO 123,Process mapping,2,450.00,900.00,20.0% S,180.00',
+    const rows = quickbooksInvoicesCsv([invoice], {
+      sales: 'Consultancy services',
+      credits: 'Ingot packs',
+    }).split('\r\n');
+    expect(rows[1]).toBe(
+      'INV-2026-001,Example Client Ltd,05/12/2026,04/01/2027,PO 123,Consultancy services,Process mapping,2,450.00,900.00,20.0% S,180.00',
     );
+    expect(rows[2]).toContain(',Ingot packs,20 Ingots,');
     expect(
       quickbooksBillsCsv([
         {
@@ -190,5 +196,48 @@ describe('expenses', () => {
     expect(expenseRef('1a2b3c4d-0000-4000-8000-000000000000', '2026-12-03')).toBe(
       'EXP-20261203-1a2b3c',
     );
+  });
+});
+
+describe('profitAndLoss', () => {
+  it('counts invoiced work and released Ingots as income, groups costs, and leaves Ingot packs out', () => {
+    const p = profitAndLoss({
+      months: ['2026-11', '2026-12'],
+      invoiceLines: [
+        { issue_date: '2026-11-03', net: 1000, is_credits: false },
+        { issue_date: '2026-12-01', net: 2000, is_credits: true },
+        { issue_date: '2026-10-01', net: 999, is_credits: false },
+      ],
+      ingotReleased: new Map([['2026-12', 450]]),
+      expenses: [
+        {
+          spent_on: '2026-11-05',
+          net: 20,
+          vat: 4,
+          category: 'Software and subscriptions',
+          pl_group: 'it',
+        },
+        { spent_on: '2026-12-05', net: 50, vat: 0, category: 'Travel', pl_group: 'travel' },
+      ],
+      vatRegistered: false,
+    });
+    expect(p.incomeTotal.values).toEqual([1000, 450]);
+    expect(p.costGroups.map((g) => g.label)).toEqual([
+      'Travel and subsistence',
+      'IT and communications',
+    ]);
+    expect(p.costTotal.values).toEqual([24, 50]);
+    expect(p.profit.values).toEqual([976, 400]);
+    expect(p.profit.total).toBe(1376);
+  });
+  it('counts costs before VAT once VAT registered', () => {
+    const p = profitAndLoss({
+      months: ['2026-11'],
+      invoiceLines: [],
+      ingotReleased: new Map(),
+      expenses: [{ spent_on: '2026-11-05', net: 20, vat: 4, category: 'Software', pl_group: 'it' }],
+      vatRegistered: true,
+    });
+    expect(p.costTotal.total).toBe(20);
   });
 });

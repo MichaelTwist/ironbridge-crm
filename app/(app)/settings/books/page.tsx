@@ -10,6 +10,7 @@ import {
 } from '@/components/ActionForm';
 import { linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
+import { PL_GROUP_LABEL, PL_GROUPS, type PlGroup } from '@/lib/books';
 import { loadBooksSetting, loadExpenseCategories } from '@/lib/data/books';
 import { saveBooksSetting, saveCategory } from './actions';
 
@@ -121,17 +122,17 @@ export default async function BooksSettingsPage({ searchParams }: Props) {
             <div className="grid gap-4 sm:grid-cols-2">
               <TextInput
                 name="sales_account_code"
-                label="Sales account code"
+                label="Invoiced work goes to"
                 required
                 defaultValue={s.sales_account_code}
-                hint="Xero's standard is 200 (Sales)"
+                hint="QuickBooks: the product or service name (set to post to 4000 Consultancy fees). Xero: an account code."
               />
               <TextInput
                 name="credits_account_code"
-                label="Credit pack account code"
+                label="Ingot packs go to"
                 required
                 defaultValue={s.credits_account_code}
-                hint="Ask your accountant: prepaid credits may belong in a deferred income account"
+                hint="QuickBooks: the product or service name (set to post to 2300 Deferred income). Xero: an account code."
               />
             </div>
             <SubmitButton>Save settings</SubmitButton>
@@ -140,15 +141,16 @@ export default async function BooksSettingsPage({ searchParams }: Props) {
 
         <Panel title="Expense categories">
           <p className="mb-4 max-w-2xl text-sm text-muted">
-            Each category carries the account code it goes to in the accounting system. The codes
-            start as Xero&apos;s standard UK ones: check them against your own chart of accounts
-            once it is set up. Hide a category rather than delete it, so older expenses keep it.
+            Each category carries the QuickBooks account it goes to, from the draft chart of
+            accounts, and the profit and loss heading it sits under. Hide a category rather than
+            delete it, so older expenses keep it.
           </p>
           <table className="mb-6 w-full max-w-2xl text-sm">
             <thead className="text-left text-xs text-muted uppercase">
               <tr>
                 <th className="py-2 pr-2">Category</th>
-                <th className="py-2 pr-2">Code</th>
+                <th className="py-2 pr-2">Account</th>
+                <th className="py-2 pr-2">Heading</th>
                 <th className="py-2" />
               </tr>
             </thead>
@@ -159,7 +161,8 @@ export default async function BooksSettingsPage({ searchParams }: Props) {
                     {c.name}
                     {c.archived ? ' (hidden)' : ''}
                   </td>
-                  <td className="py-2 pr-2 tabular-nums">{c.account_code}</td>
+                  <td className="py-2 pr-2">{c.account_code}</td>
+                  <td className="py-2 pr-2">{PL_GROUP_LABEL[c.pl_group as PlGroup]}</td>
                   <td className="py-2 text-right">
                     <Link
                       className={linkClass}
@@ -186,11 +189,17 @@ export default async function BooksSettingsPage({ searchParams }: Props) {
                 <TextInput name="name" label="Name" required defaultValue={editing?.name} />
                 <TextInput
                   name="account_code"
-                  label="Account code"
+                  label="Account"
                   required
                   defaultValue={editing?.account_code}
                 />
               </div>
+              <Select
+                name="pl_group"
+                label="Profit and loss heading"
+                options={PL_GROUPS.map((g) => ({ value: g, label: PL_GROUP_LABEL[g] }))}
+                defaultValue={editing?.pl_group ?? 'other'}
+              />
               {editing && (
                 <Checkbox
                   name="archived"

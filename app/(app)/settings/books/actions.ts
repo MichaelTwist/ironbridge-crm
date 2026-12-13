@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireWriter } from '@/lib/auth/session';
+import { PL_GROUPS } from '@/lib/books';
 import { dbErrorState, isUuid } from '@/lib/data/db';
 import { booksSettingSchema, fieldErrors, formObject, type FormState } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -32,7 +33,8 @@ const categorySchema = z.object({
     .string()
     .trim()
     .min(1, 'Account code is required')
-    .max(20, 'Keep this under 20 characters'),
+    .max(100, 'Keep this under 100 characters'),
+  pl_group: z.enum(PL_GROUPS),
   archived: z.preprocess((v) => v === 'on', z.boolean()),
 });
 

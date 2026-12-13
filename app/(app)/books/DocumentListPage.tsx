@@ -11,6 +11,7 @@ import { DocumentTable } from './DocumentTable';
 
 const FILTERS = {
   quote: ['draft', 'sent', 'accepted', 'declined'],
+  order: ['draft', 'confirmed', 'completed', 'cancelled'],
   invoice: ['draft', 'issued', 'overdue', 'paid', 'void'],
 } as const;
 
@@ -19,10 +20,15 @@ export async function DocumentListPage({
   kind,
   params,
 }: {
-  kind: 'quote' | 'invoice';
+  kind: 'quote' | 'order' | 'invoice';
   params: Record<string, string | string[] | undefined>;
 }) {
-  const path = kind === 'quote' ? '/books/quotes' : '/books/invoices';
+  const path = `/books/${kind}s`;
+  const NAMES = {
+    quote: ['Quotes', 'New quote'],
+    order: ['Sales orders', 'New sales order'],
+    invoice: ['Invoices', 'New invoice'],
+  } as const;
   const session = await requireSession(path);
   const today = londonDate(new Date().toISOString());
   const org = isUuid(params.organisation_id) ? params.organisation_id : undefined;
@@ -67,12 +73,12 @@ export async function DocumentListPage({
         </Link>
       </nav>
       <PageHeader
-        title={kind === 'quote' ? 'Quotes' : 'Invoices'}
+        title={NAMES[kind][0]}
         eyebrow={orgName ? `For ${orgName}` : undefined}
         actions={
           session.canWrite && (
             <ButtonLink href={`/books/new?kind=${kind}${org ? `&organisation_id=${org}` : ''}`}>
-              {kind === 'quote' ? 'New quote' : 'New invoice'}
+              {NAMES[kind][1]}
             </ButtonLink>
           )
         }

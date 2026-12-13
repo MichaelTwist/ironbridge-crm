@@ -10,14 +10,19 @@ export const metadata = { title: 'New quote or invoice · IronBridge CRM' };
 
 export default async function NewDocumentPage({ searchParams }: Props) {
   const params = await searchParams;
-  const kind = params.kind === 'invoice' ? 'invoice' : 'quote';
+  const kind = params.kind === 'invoice' ? 'invoice' : params.kind === 'order' ? 'order' : 'quote';
   const session = await requireSession(`/books/new`);
   if (!session.canWrite) redirect('/books');
   const org = params.organisation_id;
   const eng = params.engagement_id;
   return (
     <>
-      <PageHeader title={kind === 'quote' ? 'New quote' : 'New invoice'} eyebrow="Books" />
+      <PageHeader
+        title={
+          kind === 'quote' ? 'New quote' : kind === 'order' ? 'New sales order' : 'New invoice'
+        }
+        eyebrow="Books"
+      />
       <DocumentForm
         kind={kind}
         organisationId={isUuid(org) ? org : null}

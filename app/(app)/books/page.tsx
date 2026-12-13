@@ -26,9 +26,10 @@ export default async function BooksPage({ searchParams }: Props) {
       : period === 'year'
         ? addDays(today, -364)
         : '0000-01-01';
-  const [invoices, quotes, expenses, settings] = await Promise.all([
+  const [invoices, quotes, orders, expenses, settings] = await Promise.all([
     loadDocuments('invoice'),
     loadDocuments('quote'),
+    loadDocuments('order'),
     loadExpenses(),
     loadBooksSetting(),
   ]);
@@ -39,6 +40,7 @@ export default async function BooksPage({ searchParams }: Props) {
     today,
   );
   const openQuotes = quotes.filter((q) => q.status === 'sent' || q.status === 'draft');
+  const openOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'draft');
   const owed = invoices.filter((i) => i.status === 'issued');
   const recharge = expenses.filter((e) => e.rechargeable);
 
@@ -52,6 +54,9 @@ export default async function BooksPage({ searchParams }: Props) {
             <>
               <ButtonLink href="/books/new?kind=quote" quiet>
                 New quote
+              </ButtonLink>
+              <ButtonLink href="/books/new?kind=order" quiet>
+                New sales order
               </ButtonLink>
               <ButtonLink href="/books/new?kind=invoice" quiet>
                 New invoice
@@ -67,8 +72,17 @@ export default async function BooksPage({ searchParams }: Props) {
         <ButtonLink href="/books/quotes" quiet>
           Quotes
         </ButtonLink>
+        <ButtonLink href="/books/orders" quiet>
+          Sales orders
+        </ButtonLink>
         <ButtonLink href="/books/invoices" quiet>
           Invoices
+        </ButtonLink>
+        <ButtonLink href="/books/ingots" quiet>
+          Ingots
+        </ButtonLink>
+        <ButtonLink href="/books/profit-and-loss" quiet>
+          Profit and loss
         </ButtonLink>
         <ButtonLink href="/books/expenses" quiet>
           Expenses
@@ -164,6 +178,16 @@ export default async function BooksPage({ searchParams }: Props) {
           }
         >
           <DocumentTable docs={openQuotes} today={today} />
+        </Panel>
+        <Panel
+          title="Open sales orders"
+          actions={
+            <Link className={`${linkClass} text-sm`} href="/books/orders">
+              All sales orders
+            </Link>
+          }
+        >
+          <DocumentTable docs={openOrders} today={today} />
         </Panel>
         {recharge.length > 0 && (
           <Panel title="Expenses marked to recharge">

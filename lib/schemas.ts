@@ -84,7 +84,11 @@ export const LABELS: Record<string, string> = {
   change: 'Change and re-run',
   stop: 'Stop',
   quote: 'Quote',
+  order: 'Sales order',
   invoice: 'Invoice',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
   draft: 'Draft',
   sent: 'Sent',
   accepted: 'Accepted',
@@ -408,7 +412,7 @@ const pounds = (label: string, min: number, max: number) => decimal(label, min, 
 
 /** A quote or invoice's heading details. Lines are added on the document page. */
 export const salesDocumentSchema = z.object({
-  kind: z.enum(['quote', 'invoice']),
+  kind: z.enum(['quote', 'order', 'invoice']),
   organisation_id: z.uuid('Choose the client'),
   contact_id: optionalUuid,
   engagement_id: optionalUuid,
@@ -493,8 +497,8 @@ export const booksSettingSchema = z
     ),
     invoice_note: optional(600),
     accounting_system: z.enum(['none', 'xero', 'quickbooks']),
-    sales_account_code: required(20, 'Sales account code'),
-    credits_account_code: required(20, 'Credit pack account code'),
+    sales_account_code: required(100, 'Where invoiced work goes'),
+    credits_account_code: required(100, 'Where Ingot packs go'),
   })
   .refine((s) => !s.vat_registered || s.vat_number !== null, {
     message: 'Add the VAT number to turn VAT on',

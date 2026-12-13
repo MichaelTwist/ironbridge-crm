@@ -149,7 +149,7 @@ export async function exportFiles(batchId: string) {
     invoiceCount: invoices.length,
     expenseCount: expenses.length,
     invoicesCsv:
-      system === 'xero' ? xeroInvoicesCsv(invoices, codes) : quickbooksInvoicesCsv(invoices),
+      system === 'xero' ? xeroInvoicesCsv(invoices, codes) : quickbooksInvoicesCsv(invoices, codes),
     expensesCsv: system === 'xero' ? xeroBillsCsv(expenses) : quickbooksBillsCsv(expenses),
   };
 }

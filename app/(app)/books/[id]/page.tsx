@@ -13,22 +13,23 @@ import {
   quietButton,
 } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
-import { invoiceState, VAT_CODES, VAT_LABEL, type InvoiceStatus } from '@/lib/books';
-import { loadBooksSetting, loadDocument } from '@/lib/data/books';
+import { invoiceState, linesEditable, VAT_CODES, VAT_LABEL, type InvoiceStatus } from '@/lib/books';
+import { loadBooksSetting, loadDocument, loadDocuments } from '@/lib/data/books';
 import { isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
 import { formatGbp } from '@/lib/money';
+import { DocumentTable } from '../DocumentTable';
 import { label } from '@/lib/schemas';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import {
   addCreditPack,
   deleteDocument,
   deleteLine,
-  invoiceFromQuote,
+  makeFromDocument,
   issueInvoice,
   markInvoicePaid,
   saveLine,
-  setQuoteStatus,
+  setDocumentStatus,
   voidInvoice,
 } from '../actions';
 
@@ -48,13 +49,19 @@ const SAVED: Record<string, string> = {
   accepted: 'Quote accepted. Turn it into an invoice when you are ready to bill.',
   declined: 'Marked as declined.',
   draft: 'Back to draft.',
-  'from-quote': 'Draft invoice made from the quote. Check the lines, then issue it.',
+  'from-quote': 'Made from the quote. Check the lines before going further.',
+  'from-order':
+    'Draft invoice made from the sales order. Change the lines to bill part of it, then issue it.',
+  confirmed: 'Sales order confirmed. Its lines are now fixed.',
+  completed: 'Sales order marked completed.',
+  cancelled: 'Sales order cancelled.',
 };
 const PROBLEM: Record<string, string> = {
   locked: "This can't be changed any more.",
   delete: 'Only a draft can be deleted.',
   status: "That status change wasn't accepted.",
   invoice: "We couldn't make the invoice. Try again.",
+  order: "We couldn't make the sales order. Try again.",
   lines: 'The invoice was made but its lines were not copied. Add them by hand.',
 };
 
@@ -72,17 +79,31 @@ export default async function DocumentPage({ params, searchParams }: Props) {
   ]);
   if (!doc) notFound();
   const today = londonDate(new Date().toISOString());
-  const isQuote = doc.kind === 'quote';
+  const kind = doc.kind as 'quote' | 'order' | 'invoice';
+  const isQuote = kind === 'quote';
+  const isOrder = kind === 'order';
+  const isInvoice = kind === 'invoice';
+  // Orders and invoices made from this document, and for an order how much has been billed.
+  const derived = isInvoice
+    ? []
+    : [
+        ...(isQuote ? await loadDocuments('order', { sourceId: id }) : []),
+        ...(await loadDocuments('invoice', { sourceId: id })),
+      ];
+  const invoicedSoFar =
+    derived
+      .filter((d) => d.kind === 'invoice' && (d.status === 'issued' || d.status === 'paid'))
+      .reduce((t, d) => t + Math.round(d.total * 100), 0) / 100;
   const state = isQuote
     ? doc.status
     : invoiceState(doc.status as InvoiceStatus, doc.due_date, today);
-  const editable = isQuote ? ['draft', 'sent'].includes(doc.status) : doc.status === 'draft';
+  const editable = linesEditable(kind, doc.status);
   const canWrite = session.canWrite;
   const isAdmin = session.role === 'admin';
   const vatOn = settings.vat_registered;
   const showVat = vatOn || doc.vat !== 0;
   const editLine = doc.lines.find((l) => l.id === editLineId);
-  const listPath = isQuote ? '/books/quotes' : '/books/invoices';
+  const listPath = `/books/${kind}s`;
   const heading = doc.ref ?? 'Draft invoice';
   const unit = framework.credits.credit_name;
   const vatOptions = VAT_CODES.map((c) => ({ value: c, label: VAT_LABEL[c] }));
@@ -95,7 +116,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         </Link>{' '}
         /{' '}
         <Link className={linkClass} href={listPath}>
-          {isQuote ? 'Quotes' : 'Invoices'}
+          {isQuote ? 'Quotes' : isOrder ? 'Sales orders' : 'Invoices'}
         </Link>
       </nav>
       <div className="print:hidden">
@@ -105,7 +126,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
           actions={
             <>
               <PrintButton />
-              {canWrite && (isQuote || doc.status === 'draft') && (
+              {canWrite && (!isInvoice || doc.status === 'draft') && (
                 <ButtonLink href={`/books/${id}/edit`} quiet>
                   Edit details
                 </ButtonLink>
@@ -126,7 +147,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             {PROBLEM[problem]}
           </p>
         )}
-        {!isQuote && doc.status === 'draft' && (
+        {isInvoice && doc.status === 'draft' && (
           <p className="mb-4 text-sm text-muted">
             This is a draft: it gets its invoice number when an admin issues it. After that it
             can&apos;t be changed, only marked paid or voided.
@@ -145,12 +166,18 @@ export default async function DocumentPage({ params, searchParams }: Props) {
           <Logo width={240} />
           <div className="text-right text-sm">
             <p className="font-display text-2xl font-semibold uppercase">
-              {isQuote ? 'Quote' : doc.status === 'draft' ? 'Draft invoice' : 'Invoice'}
+              {isQuote
+                ? 'Quote'
+                : isOrder
+                  ? 'Sales order'
+                  : doc.status === 'draft'
+                    ? 'Draft invoice'
+                    : 'Invoice'}
             </p>
             {doc.ref && <p className="mt-1 font-semibold">{doc.ref}</p>}
             {doc.issue_date && <p>Date: {formatPlainDate(doc.issue_date)}</p>}
             {isQuote && doc.valid_until && <p>Valid until: {formatPlainDate(doc.valid_until)}</p>}
-            {!isQuote && doc.due_date && <p>Payment due: {formatPlainDate(doc.due_date)}</p>}
+            {isInvoice && doc.due_date && <p>Payment due: {formatPlainDate(doc.due_date)}</p>}
             {doc.customer_reference && <p>Your reference: {doc.customer_reference}</p>}
             {doc.status === 'paid' && doc.paid_on && (
               <p className="mt-1 font-semibold text-ok">Paid {formatPlainDate(doc.paid_on)}</p>
@@ -161,7 +188,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         <div className="mt-8 grid gap-6 text-sm sm:grid-cols-2">
           <div>
             <p className="text-xs font-medium tracking-wide text-muted uppercase">
-              {isQuote ? 'Prepared for' : 'Bill to'}
+              {isQuote ? 'Prepared for' : isOrder ? 'Client' : 'Bill to'}
             </p>
             <p className="mt-1 font-semibold">{doc.organisation?.name}</p>
             {doc.contact && (
@@ -253,14 +280,14 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             </>
           )}
           <div className="flex justify-between border-t border-line pt-2 font-semibold">
-            <dt>{isQuote ? 'Total' : 'Total due'}</dt>
+            <dt>{isInvoice ? 'Total due' : 'Total'}</dt>
             <dd className="tabular-nums">{formatGbp(doc.total)}</dd>
           </div>
         </dl>
 
         {doc.notes && <p className="mt-8 text-sm whitespace-pre-line">{doc.notes}</p>}
 
-        {!isQuote &&
+        {isInvoice &&
           doc.status !== 'paid' &&
           doc.status !== 'void' &&
           (settings.bank_sort_code || settings.invoice_note) && (
@@ -350,7 +377,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             <Panel title={`Add a ${unit} pack`}>
               <p className="mb-3 text-sm text-muted">
                 Prepaid credits at {formatGbp(framework.credits.credit_value_gbp)} each.
-                {isQuote
+                {!isInvoice
                   ? ' When the invoice for this is paid, they go onto the client’s balance.'
                   : ' When this invoice is marked paid, they go onto the client’s balance automatically.'}
               </p>
@@ -376,31 +403,66 @@ export default async function DocumentPage({ params, searchParams }: Props) {
           </div>
         )}
 
-        {canWrite && isQuote && (
-          <Panel title="Quote progress">
+        {canWrite && !isInvoice && (
+          <Panel title={isQuote ? 'Quote progress' : 'Sales order progress'}>
             <div className="flex flex-wrap gap-2">
-              {(['sent', 'accepted', 'declined', 'draft'] as const)
-                .filter((s) => s !== doc.status)
-                .map((s) => (
-                  <form key={s} action={setQuoteStatus}>
+              {(isQuote
+                ? (['sent', 'accepted', 'declined', 'draft'] as const)
+                : (['confirmed', 'completed', 'cancelled', 'draft'] as const)
+              )
+                .filter((st) => st !== doc.status)
+                .map((st) => (
+                  <form key={st} action={setDocumentStatus}>
                     <input type="hidden" name="id" value={id} />
-                    <input type="hidden" name="status" value={s} />
+                    <input type="hidden" name="kind" value={kind} />
+                    <input type="hidden" name="status" value={st} />
                     <button type="submit" className={quietButton}>
-                      {s === 'draft' ? 'Back to draft' : `Mark ${label(s).toLowerCase()}`}
+                      {st === 'draft' ? 'Back to draft' : `Mark ${label(st).toLowerCase()}`}
                     </button>
                   </form>
                 ))}
-              <form action={invoiceFromQuote}>
+              {isQuote && (
+                <form action={makeFromDocument}>
+                  <input type="hidden" name="id" value={id} />
+                  <input type="hidden" name="target" value="order" />
+                  <button type="submit" className={quietButton}>
+                    Make a sales order from this quote
+                  </button>
+                </form>
+              )}
+              <form action={makeFromDocument}>
                 <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="target" value="invoice" />
                 <button type="submit" className={quietButton}>
-                  Make an invoice from this quote
+                  Make an invoice from this {isQuote ? 'quote' : 'order'}
                 </button>
               </form>
             </div>
+            {!editable && (
+              <p className="mt-3 text-sm text-muted">
+                The lines are fixed now. An invoice made from it starts as a draft you can change,
+                for example to bill one stage.
+              </p>
+            )}
           </Panel>
         )}
 
-        {!isQuote && canWrite && doc.status !== 'paid' && doc.status !== 'void' && (
+        {!isInvoice && derived.length > 0 && (
+          <Panel title={`Made from this ${isQuote ? 'quote' : 'order'}`}>
+            {isOrder && (
+              <p className="mb-3 text-sm">
+                Invoiced so far: <strong>{formatGbp(invoicedSoFar)}</strong> of{' '}
+                {formatGbp(doc.total)}
+                {doc.total - invoicedSoFar > 0.005 &&
+                  `, leaving ${formatGbp(Math.round((doc.total - invoicedSoFar) * 100) / 100)} to bill`}
+                .
+              </p>
+            )}
+            <DocumentTable docs={derived} today={today} showClient={false} />
+          </Panel>
+        )}
+
+        {isInvoice && canWrite && doc.status !== 'paid' && doc.status !== 'void' && (
           <Panel title={doc.status === 'draft' ? 'Issue the invoice' : 'Payment'}>
             {!isAdmin ? (
               <p className="text-sm text-muted">An admin issues invoices and records payments.</p>

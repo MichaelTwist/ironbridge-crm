@@ -1,5 +1,5 @@
 import 'server-only';
-import type { InvoiceStatus, QuoteStatus, VatCode } from '@/lib/books';
+import type { DocKind, DocStatus, VatCode } from '@/lib/books';
 import type { Database } from '@/lib/database.types';
 import { supabaseServer } from '@/lib/supabase/server';
 import { must } from './db';
@@ -25,7 +25,7 @@ export async function loadExpenseCategories(includeArchived = false) {
   const supabase = await supabaseServer();
   let q = supabase
     .from('expense_category')
-    .select('id, name, account_code, archived, sort_order')
+    .select('id, name, account_code, pl_group, archived, sort_order')
     .order('sort_order')
     .order('name');
   if (!includeArchived) q = q.eq('archived', false);
@@ -33,14 +33,14 @@ export async function loadExpenseCategories(includeArchived = false) {
 }
 
 const DOC_FIELDS =
-  'id, kind, ref, status, title, issue_date, due_date, valid_until, paid_on, void_reason, customer_reference, notes, organisation_id, contact_id, engagement_id, quote_id, created_at, organisation:organisation!sales_document_tenant_id_organisation_id_fkey(id, name, email, address, postcode), contact:contact!sales_document_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!sales_document_tenant_id_engagement_id_fkey(id, ref, title)';
+  'id, kind, ref, status, title, issue_date, due_date, valid_until, paid_on, void_reason, customer_reference, notes, organisation_id, contact_id, engagement_id, source_id, created_at, organisation:organisation!sales_document_tenant_id_organisation_id_fkey(id, name, email, address, postcode), contact:contact!sales_document_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!sales_document_tenant_id_engagement_id_fkey(id, ref, title)';
 
 export type DocumentRow = Awaited<ReturnType<typeof loadDocuments>>[number];
 
 /** Quotes or invoices with their totals, newest first. */
 export async function loadDocuments(
-  kind: 'quote' | 'invoice',
-  filter: { organisationId?: string; engagementId?: string } = {},
+  kind: DocKind,
+  filter: { organisationId?: string; engagementId?: string; sourceId?: string } = {},
 ) {
   const supabase = await supabaseServer();
   let q = supabase
@@ -51,11 +51,12 @@ export async function loadDocuments(
     .limit(1000);
   if (filter.organisationId) q = q.eq('organisation_id', filter.organisationId);
   if (filter.engagementId) q = q.eq('engagement_id', filter.engagementId);
-  const docs = must(await q, kind === 'quote' ? 'quotes' : 'invoices');
+  if (filter.sourceId) q = q.eq('source_id', filter.sourceId);
+  const docs = must(await q, `${kind}s`);
   const totals = await loadTotals(docs.map((d) => d.id));
   return docs.map((d) => ({
     ...d,
-    status: d.status as InvoiceStatus | QuoteStatus,
+    status: d.status as DocStatus,
     ...(totals.get(d.id) ?? { net: 0, vat: 0, total: 0, credits: 0 }),
   }));
 }
@@ -114,7 +115,7 @@ export async function loadDocument(id: string) {
   const credits = lines.filter((l) => l.is_credits).reduce((s, l) => s + l.quantity, 0);
   return {
     ...doc,
-    status: doc.status as InvoiceStatus | QuoteStatus,
+    status: doc.status as DocStatus,
     lines,
     net,
     vat,
@@ -130,7 +131,7 @@ export async function loadExpenses(filter: { engagementId?: string; from?: strin
   let q = supabase
     .from('expense')
     .select(
-      'id, spent_on, supplier, description, net, vat, total, paid_by, rechargeable, receipt_url, category_id, engagement_id, category:expense_category!expense_tenant_id_category_id_fkey(name, account_code), engagement:engagement!expense_tenant_id_engagement_id_fkey(id, ref, title)',
+      'id, spent_on, supplier, description, net, vat, total, paid_by, rechargeable, receipt_url, category_id, engagement_id, category:expense_category!expense_tenant_id_category_id_fkey(name, account_code, pl_group), engagement:engagement!expense_tenant_id_engagement_id_fkey(id, ref, title)',
     )
     .order('spent_on', { ascending: false })
     .order('created_at', { ascending: false })
@@ -160,4 +161,39 @@ export async function loadSyncedIds(system: 'xero' | 'quickbooks') {
     invoices: new Set(rows.filter((r) => r.record_type === 'invoice').map((r) => r.record_id)),
     expenses: new Set(rows.filter((r) => r.record_type === 'expense').map((r) => r.record_id)),
   };
+}
+
+/** Lines of issued and paid invoices dated between two days, for the profit and loss. */
+export async function loadInvoiceLines(from: string, to: string) {
+  const supabase = await supabaseServer();
+  const docs = must(
+    await supabase
+      .from('sales_document')
+      .select('id, issue_date')
+      .eq('kind', 'invoice')
+      .in('status', ['issued', 'paid'])
+      .gte('issue_date', from)
+      .lte('issue_date', to)
+      .limit(5000),
+    'invoices',
+  );
+  const dates = new Map(docs.map((d) => [d.id, d.issue_date!]));
+  const out: { issue_date: string; net: number; is_credits: boolean }[] = [];
+  const ids = [...dates.keys()];
+  for (let i = 0; i < ids.length; i += 200) {
+    const lines = must(
+      await supabase
+        .from('sales_line')
+        .select('document_id, net, is_credits')
+        .in('document_id', ids.slice(i, i + 200)),
+      'invoice lines',
+    );
+    for (const l of lines)
+      out.push({
+        issue_date: dates.get(l.document_id)!,
+        net: num(l.net),
+        is_credits: l.is_credits,
+      });
+  }
+  return out;
 }

@@ -22,7 +22,7 @@ export async function DocumentForm({
   organisationId,
   engagementId,
 }: {
-  kind: 'quote' | 'invoice';
+  kind: 'quote' | 'order' | 'invoice';
   doc?: Doc;
   organisationId?: string | null;
   engagementId?: string | null;
@@ -42,7 +42,7 @@ export async function DocumentForm({
         defaultValue={doc?.title}
         required
         hint={
-          kind === 'quote'
+          kind !== 'invoice'
             ? 'A short name the client will recognise, e.g. "Discovery and process mapping"'
             : 'What the invoice is for, e.g. "Order stage, December"'
         }
@@ -71,6 +71,15 @@ export async function DocumentForm({
           defaultValue={doc?.engagement_id ?? engagementId ?? ''}
         />
       </div>
+      {kind === 'order' && (
+        <TextInput
+          name="issue_date"
+          label="Order date"
+          type="date"
+          defaultValue={doc?.issue_date}
+          hint="Today if left empty"
+        />
+      )}
       {kind === 'quote' && (
         <div className="grid gap-4 sm:grid-cols-2">
           <TextInput
@@ -105,11 +114,19 @@ export async function DocumentForm({
         <p className="text-sm text-muted">
           {kind === 'quote'
             ? 'The quote is numbered QUO-YYYY-NNN straight away. Add its lines on the next page.'
-            : 'The invoice stays a draft (no number) until an admin issues it. Add its lines on the next page.'}
+            : kind === 'order'
+              ? 'The sales order is numbered SO-YYYY-NNN straight away. Add its lines on the next page; they are fixed once it is confirmed.'
+              : 'The invoice stays a draft (no number) until an admin issues it. Add its lines on the next page.'}
         </p>
       )}
       <SubmitButton>
-        {doc ? 'Save changes' : kind === 'quote' ? 'Create quote' : 'Create draft invoice'}
+        {doc
+          ? 'Save changes'
+          : kind === 'quote'
+            ? 'Create quote'
+            : kind === 'order'
+              ? 'Create sales order'
+              : 'Create draft invoice'}
       </SubmitButton>
     </ActionForm>
   );

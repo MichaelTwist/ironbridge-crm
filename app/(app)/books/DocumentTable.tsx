@@ -15,6 +15,9 @@ const TONE: Record<string, string> = {
   overdue: 'red',
   paid: 'green',
   void: 'other',
+  confirmed: 'active',
+  completed: 'green',
+  cancelled: 'other',
 };
 
 /** A list of quotes or invoices, with status, dates and totals. */

@@ -581,14 +581,14 @@ isOneToOne: false
                   ]
                 },"expense_category": {
                   Row: {
-                    "account_code": string,"archived": boolean,"created_at": string,"created_by": string | null,"id": string,"name": string,"sort_order": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "account_code": string,"archived": boolean,"created_at": string,"created_by": string | null,"id": string,"name": string,"pl_group": string,"sort_order": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_code": string,"archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "account_code": string,"archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"pl_group"?: string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "account_code"?: string,"archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "account_code"?: string,"archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"pl_group"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -879,14 +879,14 @@ isOneToOne: false
                   ]
                 },"sales_document": {
                   Row: {
-                    "contact_id": string | null,"created_at": string,"created_by": string | null,"customer_reference": string | null,"due_date": string | null,"engagement_id": string | null,"id": string,"issue_date": string | null,"kind": string,"notes": string | null,"organisation_id": string,"paid_on": string | null,"quote_id": string | null,"ref": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"valid_until": string | null,"void_reason": string | null
+                    "contact_id": string | null,"created_at": string,"created_by": string | null,"customer_reference": string | null,"due_date": string | null,"engagement_id": string | null,"id": string,"issue_date": string | null,"kind": string,"notes": string | null,"organisation_id": string,"paid_on": string | null,"ref": string | null,"source_id": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"valid_until": string | null,"void_reason": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_reference"?: string | null,"due_date"?: string | null,"engagement_id"?: string | null,"id"?: string,"issue_date"?: string | null,"kind": string,"notes"?: string | null,"organisation_id": string,"paid_on"?: string | null,"quote_id"?: string | null,"ref"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"void_reason"?: string | null
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_reference"?: string | null,"due_date"?: string | null,"engagement_id"?: string | null,"id"?: string,"issue_date"?: string | null,"kind": string,"notes"?: string | null,"organisation_id": string,"paid_on"?: string | null,"ref"?: string | null,"source_id"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"void_reason"?: string | null
                   }
                   Update: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_reference"?: string | null,"due_date"?: string | null,"engagement_id"?: string | null,"id"?: string,"issue_date"?: string | null,"kind"?: string,"notes"?: string | null,"organisation_id"?: string,"paid_on"?: string | null,"quote_id"?: string | null,"ref"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"void_reason"?: string | null
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_reference"?: string | null,"due_date"?: string | null,"engagement_id"?: string | null,"id"?: string,"issue_date"?: string | null,"kind"?: string,"notes"?: string | null,"organisation_id"?: string,"paid_on"?: string | null,"ref"?: string | null,"source_id"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"valid_until"?: string | null,"void_reason"?: string | null
                   }
                   Relationships: [
                     {
@@ -914,14 +914,14 @@ isOneToOne: false
       referencedRelation: "organisation"
       referencedColumns: ["tenant_id","id"]
     },{
-      foreignKeyName: "sales_document_tenant_id_quote_id_fkey"
-      columns: ["tenant_id","quote_id"]
+      foreignKeyName: "sales_document_tenant_id_source_id_fkey"
+      columns: ["tenant_id","source_id"]
 isOneToOne: false
       referencedRelation: "sales_document"
       referencedColumns: ["tenant_id","id"]
     },{
-      foreignKeyName: "sales_document_tenant_id_quote_id_fkey"
-      columns: ["tenant_id","quote_id"]
+      foreignKeyName: "sales_document_tenant_id_source_id_fkey"
+      columns: ["tenant_id","source_id"]
 isOneToOne: false
       referencedRelation: "sales_document_total"
       referencedColumns: ["tenant_id","document_id"]

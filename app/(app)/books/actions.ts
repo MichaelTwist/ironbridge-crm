@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireWriter } from '@/lib/auth/session';
+import { DOC_STATUSES } from '@/lib/books';
 import { loadBooksSetting } from '@/lib/data/books';
 import { dbErrorState, isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
@@ -58,7 +59,8 @@ export async function saveDocument(_prev: FormState, formData: FormData): Promis
 export async function deleteDocument(formData: FormData) {
   await requireWriter();
   const id = formData.get('id');
-  const kind = formData.get('kind') === 'quote' ? 'quotes' : 'invoices';
+  const k = formData.get('kind');
+  const kind = k === 'quote' ? 'quotes' : k === 'order' ? 'orders' : 'invoices';
   if (!isUuid(id)) redirect('/books');
   const supabase = await supabaseServer();
   const { error } = await supabase.from('sales_document').delete().eq('id', id);
@@ -142,64 +144,71 @@ export async function deleteLine(formData: FormData) {
   done(documentId);
 }
 
-/** Quote status: sent, accepted, declined (or back to draft). */
-export async function setQuoteStatus(formData: FormData) {
+/** Status of a quote (sent, accepted, declined) or sales order (confirmed, completed, cancelled). */
+export async function setDocumentStatus(formData: FormData) {
   await requireWriter();
   const id = formData.get('id');
-  const status = formData.get('status');
-  if (!isUuid(id) || !['draft', 'sent', 'accepted', 'declined'].includes(String(status)))
-    redirect('/books/quotes');
+  const kind = formData.get('kind');
+  const status = String(formData.get('status'));
+  if (!isUuid(id) || (kind !== 'quote' && kind !== 'order')) redirect('/books');
+  if (!(DOC_STATUSES[kind] as readonly string[]).includes(status)) redirect(`/books/${id}`);
   const supabase = await supabaseServer();
   const { error } = await supabase
     .from('sales_document')
-    .update({ status: String(status) })
+    .update({ status })
     .eq('id', id)
-    .eq('kind', 'quote');
+    .eq('kind', kind);
   if (error) redirect(`/books/${id}?problem=status`);
-  done(id, String(status));
+  done(id, status);
 }
 
-/** A new draft invoice with the quote's client, engagement and lines. */
-export async function invoiceFromQuote(formData: FormData) {
+/**
+ * A new draft sales order or invoice made from a quote or order: same client, engagement and
+ * lines, linked back to where it came from.
+ */
+export async function makeFromDocument(formData: FormData) {
   const session = await requireWriter();
   const id = formData.get('id');
-  if (!isUuid(id)) redirect('/books/quotes');
+  const target = formData.get('target');
+  if (!isUuid(id) || (target !== 'order' && target !== 'invoice')) redirect('/books');
   const supabase = await supabaseServer();
-  const { data: quote } = await supabase
+  const { data: source } = await supabase
     .from('sales_document')
-    .select('id, ref, organisation_id, contact_id, engagement_id, title, customer_reference, notes')
+    .select(
+      'id, kind, ref, organisation_id, contact_id, engagement_id, title, customer_reference, notes',
+    )
     .eq('id', id)
-    .eq('kind', 'quote')
+    .in('kind', target === 'order' ? ['quote'] : ['quote', 'order'])
     .maybeSingle();
-  if (!quote) redirect('/books/quotes');
+  if (!source) redirect(`/books/${id}?problem=status`);
   const { data: lines } = await supabase
     .from('sales_line')
     .select('position, description, quantity, unit_price, vat_code, is_credits')
     .eq('document_id', id)
     .order('position');
-  const { data: invoice, error } = await supabase
+  const { data: made, error } = await supabase
     .from('sales_document')
     .insert({
       tenant_id: session.tenantId,
-      kind: 'invoice',
-      quote_id: quote.id,
-      organisation_id: quote.organisation_id,
-      contact_id: quote.contact_id,
-      engagement_id: quote.engagement_id,
-      title: quote.title,
-      customer_reference: quote.customer_reference ?? quote.ref,
-      notes: quote.notes,
+      kind: target,
+      source_id: source.id,
+      organisation_id: source.organisation_id,
+      contact_id: source.contact_id,
+      engagement_id: source.engagement_id,
+      title: source.title,
+      customer_reference: source.customer_reference ?? source.ref,
+      notes: source.notes,
     })
     .select('id')
     .single();
-  if (error) redirect(`/books/${id}?problem=invoice`);
+  if (error) redirect(`/books/${id}?problem=${target}`);
   if (lines && lines.length > 0) {
     const { error: lineError } = await supabase
       .from('sales_line')
-      .insert(lines.map((l) => ({ ...l, tenant_id: session.tenantId, document_id: invoice.id })));
-    if (lineError) redirect(`/books/${invoice.id}?problem=lines`);
+      .insert(lines.map((l) => ({ ...l, tenant_id: session.tenantId, document_id: made.id })));
+    if (lineError) redirect(`/books/${made.id}?problem=lines`);
   }
-  done(invoice.id, 'from-quote');
+  done(made.id, `from-${source.kind}`);
 }
 
 async function setInvoice(

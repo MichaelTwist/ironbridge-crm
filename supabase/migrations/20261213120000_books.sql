@@ -1,4 +1,4 @@
--- Books: quotes, invoices and expenses, and a record of what has gone to the accounting system.
+-- Books: quotes, sales orders, invoices and expenses, and a record of what has gone to the accounting system.
 --
 -- The accounting system (Xero or QuickBooks, not yet chosen) stays the company's real books. The
 -- CRM is where work is quoted, invoiced and costed; issued invoices and expenses are sent across
@@ -31,9 +31,9 @@ create table public.books_setting (
   bank_sort_code text check (bank_sort_code ~ '^[0-9]{2}-[0-9]{2}-[0-9]{2}$'),
   bank_account_number text check (bank_account_number ~ '^[0-9]{8}$'),
   invoice_note text check (char_length(invoice_note) <= 600),
-  accounting_system text not null default 'none' check (accounting_system in ('none', 'xero', 'quickbooks')),
-  sales_account_code text not null default '200' check (char_length(sales_account_code) between 1 and 20),
-  credits_account_code text not null default '200' check (char_length(credits_account_code) between 1 and 20),
+  accounting_system text not null default 'quickbooks' check (accounting_system in ('none', 'xero', 'quickbooks')),
+  sales_account_code text not null default 'Consultancy services' check (char_length(sales_account_code) between 1 and 100),
+  credits_account_code text not null default 'Ingot packs' check (char_length(credits_account_code) between 1 and 100),
   created_at timestamptz not null default now(),
   created_by uuid default auth.uid(),
   updated_at timestamptz not null default now(),
@@ -43,8 +43,10 @@ create table public.books_setting (
   check (not vat_registered or vat_number is not null)
 );
 comment on table public.books_setting is 'Company details for quotes and invoices, VAT status and accounting codes.';
+comment on column public.books_setting.sales_account_code is
+  'Where invoiced work goes: a QuickBooks product or service name, or a Xero account code.';
 comment on column public.books_setting.credits_account_code is
-  'Account for prepaid credit packs. The accountant may prefer a deferred income account.';
+  'Where prepaid credit packs go: a QuickBooks product or service (posting to deferred income), or a Xero account code.';
 select app.apply_spine_rules('public.books_setting', 'admin');
 
 -- Expense categories, each with the accounting system's account code. Admins edit them.
@@ -52,7 +54,9 @@ create table public.expense_category (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenant (id),
   name text not null check (char_length(name) between 1 and 60),
-  account_code text not null check (char_length(account_code) between 1 and 20),
+  account_code text not null check (char_length(account_code) between 1 and 100),
+  pl_group text not null default 'other' check (pl_group in
+    ('direct', 'staff', 'premises', 'travel', 'it', 'marketing', 'professional', 'office', 'finance', 'other')),
   sort_order integer not null default 0,
   archived boolean not null default false,
   created_at timestamptz not null default now(),
@@ -62,20 +66,21 @@ create table public.expense_category (
   unique (tenant_id, id),
   unique (tenant_id, name)
 );
-comment on table public.expense_category is 'Expense categories mapped to account codes.';
+comment on table public.expense_category is 'Expense categories mapped to the accounting system''s account (QuickBooks account name or Xero code).';
 select app.apply_spine_rules('public.expense_category', 'admin');
 
--- Quotes and invoices share one shape. A quote is numbered when created; an invoice when issued.
+-- Quotes, sales orders and invoices share one shape. Quotes and orders are numbered when created;
+-- an invoice when issued. source_id links an order or invoice to the document it was made from.
 create table public.sales_document (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenant (id),
-  kind text not null check (kind in ('quote', 'invoice')),
+  kind text not null check (kind in ('quote', 'order', 'invoice')),
   ref text,
   status text not null default 'draft',
   organisation_id uuid not null,
   contact_id uuid,
   engagement_id uuid,
-  quote_id uuid,
+  source_id uuid,
   title text not null check (char_length(title) between 1 and 120),
   issue_date date,
   due_date date,
@@ -91,23 +96,28 @@ create table public.sales_document (
   unique (tenant_id, id),
   unique (tenant_id, ref),
   check ((kind = 'quote' and status in ('draft', 'sent', 'accepted', 'declined'))
+      or (kind = 'order' and status in ('draft', 'confirmed', 'completed', 'cancelled'))
       or (kind = 'invoice' and status in ('draft', 'issued', 'paid', 'void'))),
   check ((kind = 'quote' and ref ~ '^QUO-[0-9]{4}-[0-9]{3}$')
+      or (kind = 'order' and ref ~ '^SO-[0-9]{4}-[0-9]{3}$')
       or (kind = 'invoice' and status = 'draft' and ref is null)
       or (kind = 'invoice' and status <> 'draft' and ref ~ '^INV-[0-9]{4}-[0-9]{3}$')),
-  check (kind = 'invoice' or (paid_on is null and void_reason is null and quote_id is null)),
+  check (kind = 'invoice' or (paid_on is null and void_reason is null)),
+  check (kind <> 'quote' or source_id is null),
+  check (kind = 'quote' or valid_until is null),
   check (status <> 'paid' or paid_on is not null),
   check (status <> 'void' or char_length(void_reason) > 0),
   check (due_date is null or issue_date is null or due_date >= issue_date),
   foreign key (tenant_id, organisation_id) references public.organisation (tenant_id, id),
   foreign key (tenant_id, contact_id) references public.contact (tenant_id, id) on delete set null (contact_id),
   foreign key (tenant_id, engagement_id) references public.engagement (tenant_id, id) on delete set null (engagement_id),
-  foreign key (tenant_id, quote_id) references public.sales_document (tenant_id, id) on delete set null (quote_id)
+  foreign key (tenant_id, source_id) references public.sales_document (tenant_id, id) on delete set null (source_id)
 );
 create index sales_document_org_idx on public.sales_document (tenant_id, organisation_id);
 create index sales_document_kind_idx on public.sales_document (tenant_id, kind, status, issue_date);
+create index sales_document_source_idx on public.sales_document (tenant_id, source_id);
 create index sales_document_engagement_idx on public.sales_document (tenant_id, engagement_id);
-comment on table public.sales_document is 'Quotes (QUO-YYYY-NNN) and invoices (INV-YYYY-NNN, numbered at issue).';
+comment on table public.sales_document is 'Quotes (QUO-YYYY-NNN), sales orders (SO-YYYY-NNN) and invoices (INV-YYYY-NNN, numbered at issue).';
 select app.apply_spine_rules('public.sales_document', 'standard');
 
 create table public.sales_line (
@@ -171,18 +181,21 @@ begin
     if new.kind = 'invoice' and new.status <> 'draft' then
       raise exception 'an invoice starts as a draft' using errcode = '23514';
     end if;
-    if new.kind = 'quote' then
+    if new.kind in ('quote', 'order') then
+      prefix := case new.kind when 'quote' then 'QUO' else 'SO' end;
       new.issue_date := coalesce(new.issue_date, current_date);
-      new.valid_until := coalesce(new.valid_until, new.issue_date + valid_days);
-      yr := to_char(new.issue_date, 'YYYY');
-      perform pg_advisory_xact_lock(hashtext('quote_ref:' || new.tenant_id::text || ':' || yr));
-      select coalesce(max(substring(d.ref from 10 for 3)::int), 0) + 1 into next_no
-        from public.sales_document d
-        where d.tenant_id = new.tenant_id and d.ref like 'QUO-' || yr || '-%';
-      if next_no > 999 then
-        raise exception 'no quote numbers left for %', yr using errcode = '23514';
+      if new.kind = 'quote' then
+        new.valid_until := coalesce(new.valid_until, new.issue_date + valid_days);
       end if;
-      new.ref := 'QUO-' || yr || '-' || lpad(next_no::text, 3, '0');
+      yr := to_char(new.issue_date, 'YYYY');
+      perform pg_advisory_xact_lock(hashtext(prefix || '_ref:' || new.tenant_id::text || ':' || yr));
+      select coalesce(max(substring(d.ref from char_length(prefix) + 7 for 3)::int), 0) + 1 into next_no
+        from public.sales_document d
+        where d.tenant_id = new.tenant_id and d.ref like prefix || '-' || yr || '-%';
+      if next_no > 999 then
+        raise exception 'no % numbers left for %', new.kind, yr using errcode = '23514';
+      end if;
+      new.ref := prefix || '-' || yr || '-' || lpad(next_no::text, 3, '0');
     else
       new.ref := null;
     end if;
@@ -191,13 +204,13 @@ begin
 
   -- UPDATE
   if new.kind is distinct from old.kind then
-    raise exception 'a quote can''t become an invoice: create the invoice from the quote' using errcode = 'P0001';
+    raise exception 'a document can''t change kind: make the order or invoice from it instead' using errcode = 'P0001';
   end if;
   if new.ref is distinct from old.ref and not (old.kind = 'invoice' and old.status = 'draft') then
-    raise exception 'a quote or invoice number can''t be changed' using errcode = 'P0001';
+    raise exception 'a document number can''t be changed' using errcode = 'P0001';
   end if;
 
-  if old.kind = 'quote' then
+  if old.kind in ('quote', 'order') then
     return new;
   end if;
 
@@ -234,10 +247,10 @@ begin
 
   -- Issued, paid or void: only the status moves on, with its date or reason.
   if (new.organisation_id, new.contact_id, new.engagement_id, new.title, new.issue_date, new.due_date,
-      new.customer_reference, new.notes, new.quote_id)
+      new.customer_reference, new.notes, new.source_id)
      is distinct from
      (old.organisation_id, old.contact_id, old.engagement_id, old.title, old.issue_date, old.due_date,
-      old.customer_reference, old.notes, old.quote_id) then
+      old.customer_reference, old.notes, old.source_id) then
     raise exception 'an issued invoice can''t be changed: void it and raise a new one' using errcode = 'P0001';
   end if;
   if new.status = old.status then
@@ -275,7 +288,7 @@ revoke all on function app.guard_sales_document_delete() from public, anon, auth
 create trigger guard_sales_document_delete before delete on public.sales_document
   for each row execute function app.guard_sales_document_delete();
 
--- Lines change only while their quote or invoice is still open for editing.
+-- Lines change only while the document is open: a draft invoice or order, or a draft or sent quote.
 create function app.guard_sales_line()
 returns trigger
 language plpgsql
@@ -293,7 +306,7 @@ begin
   if not found then
     return case when tg_op = 'DELETE' then old else new end;
   end if;
-  if (d.kind = 'invoice' and d.status <> 'draft')
+  if (d.kind in ('invoice', 'order') and d.status <> 'draft')
      or (d.kind = 'quote' and d.status not in ('draft', 'sent')) then
     raise exception 'this % is closed for editing', d.kind using errcode = 'P0001';
   end if;
@@ -397,8 +410,8 @@ select app.apply_spine_rules('public.books_sync', 'append_only');
 create policy books_sync_insert_admin on public.books_sync for insert to authenticated
   with check (tenant_id = (select app.tenant_id()) and (select app.is_admin()));
 
--- Starting settings and categories. Account codes follow Xero's standard UK chart; check them
--- against the real chart of accounts once the accounting system is set up.
+-- Starting settings and categories. Accounts are the QuickBooks account names from the draft chart
+-- of accounts (Mike chose QuickBooks on 13 Dec 2026); pl_group orders the management P&L.
 create function app.seed_books(tenant uuid)
 returns void
 language plpgsql
@@ -406,22 +419,38 @@ set search_path = ''
 as $$
 begin
   insert into public.books_setting (tenant_id) values (tenant) on conflict (tenant_id) do nothing;
-  insert into public.expense_category (tenant_id, name, account_code, sort_order) values
-    (tenant, 'Software and subscriptions', '485', 10),
-    (tenant, 'Computer equipment', '720', 20),
-    (tenant, 'Phone and internet', '489', 30),
-    (tenant, 'Advertising and marketing', '400', 40),
-    (tenant, 'Travel (UK)', '493', 50),
-    (tenant, 'Travel (abroad)', '494', 60),
-    (tenant, 'Motor and mileage', '449', 70),
-    (tenant, 'Office costs', '453', 80),
-    (tenant, 'Printing and stationery', '461', 90),
-    (tenant, 'Professional fees (accountant, legal)', '412', 100),
-    (tenant, 'Insurance', '433', 110),
-    (tenant, 'Training and certification', '429', 120),
-    (tenant, 'Bank charges', '404', 130),
-    (tenant, 'Client entertaining', '420', 140),
-    (tenant, 'Other', '429', 150)
+  insert into public.expense_category (tenant_id, name, account_code, pl_group, sort_order) values
+    (tenant, 'Associates and subcontractors', 'Associates and subcontractors', 'direct', 10),
+    (tenant, 'Client project software', 'Client project software', 'direct', 20),
+    (tenant, 'Training and certification', 'Staff training', 'staff', 30),
+    (tenant, 'Staff welfare', 'Staff welfare', 'staff', 40),
+    (tenant, 'Rent and desk hire', 'Rent and desk hire', 'premises', 50),
+    (tenant, 'Travel', 'Travel', 'travel', 60),
+    (tenant, 'Accommodation', 'Accommodation', 'travel', 70),
+    (tenant, 'Subsistence', 'Subsistence', 'travel', 80),
+    (tenant, 'Mileage (own vehicle)', 'Mileage allowance', 'travel', 90),
+    (tenant, 'Fuel (company vehicle only)', 'Fuel', 'travel', 100),
+    (tenant, 'Parking and tolls', 'Parking and tolls', 'travel', 110),
+    (tenant, 'Motor running costs (company vehicle)', 'Motor running costs', 'travel', 120),
+    (tenant, 'Software and subscriptions', 'Software and subscriptions', 'it', 130),
+    (tenant, 'AI services', 'AI services', 'it', 140),
+    (tenant, 'Hosting and domains', 'Hosting and domains', 'it', 150),
+    (tenant, 'Phone and internet', 'Phone and internet', 'it', 160),
+    (tenant, 'Small IT equipment', 'Small IT equipment', 'it', 170),
+    (tenant, 'Advertising and marketing', 'Advertising and marketing', 'marketing', 180),
+    (tenant, 'Website', 'Website', 'marketing', 190),
+    (tenant, 'Networking and events', 'Networking and events', 'marketing', 200),
+    (tenant, 'Client entertaining', 'Client entertaining', 'marketing', 210),
+    (tenant, 'Accountancy', 'Accountancy', 'professional', 220),
+    (tenant, 'Legal fees', 'Legal fees', 'professional', 230),
+    (tenant, 'Certification and audit', 'Certification and audit', 'professional', 240),
+    (tenant, 'Insurance', 'Insurance', 'professional', 250),
+    (tenant, 'Professional memberships', 'Professional memberships', 'professional', 260),
+    (tenant, 'Company admin (Companies House, ICO)', 'Company admin', 'professional', 270),
+    (tenant, 'Stationery and postage', 'Stationery, printing and postage', 'office', 280),
+    (tenant, 'Books and research', 'Books and research', 'office', 290),
+    (tenant, 'Bank and payment fees', 'Bank charges', 'finance', 300),
+    (tenant, 'Other', 'Sundry expenses', 'other', 310)
   on conflict (tenant_id, name) do nothing;
 end
 $$;

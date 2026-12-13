@@ -28,7 +28,7 @@ export default async function EditDocumentPage({ params }: Props) {
   );
   if (!doc) notFound();
   if (doc.kind === 'invoice' && doc.status !== 'draft') redirect(`/books/${id}`);
-  const kind = doc.kind === 'invoice' ? 'invoice' : 'quote';
+  const kind = doc.kind as 'quote' | 'order' | 'invoice';
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">

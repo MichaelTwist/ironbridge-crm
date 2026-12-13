@@ -1,6 +1,6 @@
 -- Books tests (run with: supabase test db). Rolled back at the end. Fictional data only.
 begin;
-select plan(24);
+select plan(29);
 
 -- Fixtures: tenant A (admin, member, viewer) and tenant B (admin).
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data) values
@@ -67,7 +67,7 @@ select is((select net || ' ' || vat from public.sales_line where document_id = '
   '249.98 50.00', 'line net and VAT are worked out to the penny');
 
 -- 3. A member drafts an invoice with a credit pack, but cannot issue it.
-insert into public.sales_document (id, tenant_id, kind, organisation_id, engagement_id, quote_id, title)
+insert into public.sales_document (id, tenant_id, kind, organisation_id, engagement_id, source_id, title)
   values ('a5000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000000', 'invoice',
     'a2000000-0000-4000-8000-000000000001', 'a4000000-0000-4000-8000-000000000001',
     'a5000000-0000-4000-8000-000000000001', 'Ingot pack');
@@ -81,13 +81,33 @@ select throws_ok($$insert into public.sales_document (tenant_id, kind, status, o
   values ('a0000000-0000-4000-8000-000000000000', 'invoice', 'paid', 'a2000000-0000-4000-8000-000000000001', 'Sneaky')$$,
   '23514', null, 'an invoice cannot be created already issued or paid');
 
+-- 3b. Sales orders: numbered SO-YYYY-NNN, locked once confirmed, and an invoice can come from one.
+insert into public.sales_document (id, tenant_id, kind, organisation_id, source_id, title, issue_date)
+  values ('a5000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000000', 'order',
+    'a2000000-0000-4000-8000-000000000001', 'a5000000-0000-4000-8000-000000000001', 'Order', '2026-12-02');
+select is((select ref || ' ' || coalesce(valid_until::text, '-') from public.sales_document where id = 'a5000000-0000-4000-8000-000000000004'),
+  'SO-2026-001 -', 'an order is numbered SO-YYYY-NNN and has no valid-until date');
+insert into public.sales_line (tenant_id, document_id, description, unit_price)
+  values ('a0000000-0000-4000-8000-000000000000', 'a5000000-0000-4000-8000-000000000004', 'Order stage', 500);
+update public.sales_document set status = 'confirmed' where id = 'a5000000-0000-4000-8000-000000000004';
+select throws_ok($$update public.sales_line set unit_price = 1 where document_id = 'a5000000-0000-4000-8000-000000000004'$$,
+  'P0001', null, 'a confirmed order''s lines cannot be changed');
+select throws_ok($$delete from public.sales_document where id = 'a5000000-0000-4000-8000-000000000004'$$,
+  'P0001', null, 'a confirmed order cannot be deleted');
+select throws_ok($$update public.sales_document set status = 'issued' where id = 'a5000000-0000-4000-8000-000000000004'$$,
+  '23514', null, 'an order cannot take an invoice status');
+select throws_ok($$insert into public.sales_document (tenant_id, kind, organisation_id, source_id, title)
+  values ('a0000000-0000-4000-8000-000000000000', 'quote', 'a2000000-0000-4000-8000-000000000001',
+    'a5000000-0000-4000-8000-000000000004', 'Backwards')$$,
+  '23514', null, 'a quote is not made from another document');
+
 -- 4. A viewer cannot draft anything.
 reset role;
 select pg_temp.sign_in('aaaaaaaa-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000000');
 select throws_ok($$insert into public.sales_document (tenant_id, kind, organisation_id, title)
   values ('a0000000-0000-4000-8000-000000000000', 'quote', 'a2000000-0000-4000-8000-000000000001', 'No')$$,
   '42501', null, 'a viewer cannot draft a quote');
-select is((select count(*)::int from public.sales_document), 2, 'a viewer can read quotes and invoices');
+select is((select count(*)::int from public.sales_document), 3, 'a viewer can read quotes, orders and invoices');
 
 -- 5. An admin issues it: numbered, dated, then locked.
 reset role;
@@ -134,7 +154,7 @@ select lives_ok($$insert into public.expense (tenant_id, spent_on, supplier, des
   from public.expense_category where name = 'Software and subscriptions'$$, 'a member can record an expense');
 select throws_ok($$insert into public.expense (tenant_id, spent_on, supplier, description, category_id, net, rechargeable)
   select 'a0000000-0000-4000-8000-000000000000', '2026-12-03', 'Example Rail', 'Train', id, 50, true
-  from public.expense_category where name = 'Travel (UK)'$$,
+  from public.expense_category where name = 'Travel'$$,
   '23514', null, 'a rechargeable expense needs an engagement');
 
 -- 8. Only an admin records what went to the accounting system, and it can't be changed.
