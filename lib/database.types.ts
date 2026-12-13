@@ -94,7 +94,39 @@ isOneToOne: false
                   Update: {
                     "after"?: Json | null,"before"?: Json | null,"contact_id"?: string | null,"conversation_id"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"diary_entry_id"?: string | null,"email"?: Json | null,"id"?: string,"kind"?: string,"question_id"?: string,"reason"?: string | null,"status"?: string,"summary"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
-                  Relationships: []
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_action_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "assistant_action_tenant_id_conversation_id_fkey"
+      columns: ["tenant_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "assistant_conversation"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "assistant_action_tenant_id_diary_entry_id_fkey"
+      columns: ["tenant_id","diary_entry_id"]
+isOneToOne: false
+      referencedRelation: "diary_entry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "assistant_action_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assistant_action_tenant_id_question_id_fkey"
+      columns: ["tenant_id","question_id"]
+isOneToOne: false
+      referencedRelation: "assistant_question"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"assistant_conversation": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"tenant_id": string,"title": string
@@ -106,7 +138,15 @@ isOneToOne: false
                   Update: {
                     "created_at"?: string,"created_by"?: string | null,"id"?: string,"tenant_id"?: string,"title"?: string
                   }
-                  Relationships: []
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_conversation_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assistant_question": {
                   Row: {
                     "answer": string | null,"conversation_id": string | null,"created_at": string,"created_by": string | null,"duration_ms": number | null,"id": string,"input_tokens": number | null,"model": string | null,"outcome": string,"output_tokens": number | null,"question": string,"tenant_id": string,"tools": NonNullable<Json>
@@ -120,6 +160,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "assistant_question_tenant_id_conversation_id_fkey"
+      columns: ["tenant_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "assistant_conversation"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "assistant_question_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
