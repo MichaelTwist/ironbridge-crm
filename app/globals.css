@@ -121,3 +121,24 @@ html[data-theme='dark'] .logo-dark {
     display: block;
   }
 }
+
+/* Printing (quotes and invoices are saved as PDF from the browser): always the light palette and
+   the light logo, whatever the screen setting, so a dark-mode print isn't light text on paper. */
+@media print {
+  html[data-theme] {
+    color-scheme: light;
+    --color-paper: #ffffff;
+    --color-surface: #ffffff;
+    --color-charcoal: #2b3238;
+    --color-muted: #5b636b;
+    --color-line: #e3e0d9;
+    --color-network: #1565b8;
+    --color-network-soft: #e8f1fb;
+  }
+  html[data-theme] .logo-light {
+    display: block !important;
+  }
+  html[data-theme] .logo-dark {
+    display: none !important;
+  }
+}

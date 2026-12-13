@@ -55,6 +55,13 @@ export default async function SettingsPage({
               Change the discovery questions
             </Link>
           </p>
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            Company and bank details for quotes and invoices, VAT, the accounting system and expense
+            categories.{' '}
+            <Link className={linkClass} href="/settings/books">
+              Change the book settings
+            </Link>
+          </p>
         </Panel>
       </div>
       <Panel title="New enquiry alerts">
