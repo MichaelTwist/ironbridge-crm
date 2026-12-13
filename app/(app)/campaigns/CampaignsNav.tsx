@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
-/** Tabs at the top of the Campaigns area. */
-export function CampaignsNav({ current }: { current: 'campaigns' | 'lists' }) {
+/** Tabs at the top of the Marketing area: the plan, campaigns and mailing lists. */
+export function CampaignsNav({ current }: { current: 'plan' | 'campaigns' | 'lists' }) {
   const tab = (href: string, text: string, on: boolean) => (
     <Link
       href={href}
@@ -14,7 +14,8 @@ export function CampaignsNav({ current }: { current: 'campaigns' | 'lists' }) {
     </Link>
   );
   return (
-    <nav aria-label="Campaigns" className="mb-4 flex gap-2">
+    <nav aria-label="Marketing" className="mb-4 flex flex-wrap gap-2">
+      {tab('/marketing', 'Plan and schedule', current === 'plan')}
       {tab('/campaigns', 'Campaigns', current === 'campaigns')}
       {tab('/campaigns/lists', 'Mailing lists', current === 'lists')}
     </nav>

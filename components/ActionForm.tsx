@@ -31,7 +31,10 @@ export function ActionForm({
   return (
     <form action={act} noValidate>
       {state?.error && (
-        <p role="alert" className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm text-iron">
+        <p
+          role="alert"
+          className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm whitespace-pre-line text-iron"
+        >
           {state.error}
         </p>
       )}

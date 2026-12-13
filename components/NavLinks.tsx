@@ -11,7 +11,7 @@ const LINKS = [
   ['/organisations', 'Organisations'],
   ['/engagements', 'Engagements'],
   ['/enquiries', 'Enquiries'],
-  ['/campaigns', 'Campaigns'],
+  ['/marketing', 'Marketing'],
   ['/reports', 'Reports'],
 ] as const;
 
@@ -22,7 +22,10 @@ export function NavLinks({ isAdmin = false }: { isAdmin?: boolean }) {
     <nav aria-label="Main" className="overflow-x-auto px-2 pb-2 lg:px-3">
       <ul className="flex gap-1 lg:flex-col">
         {links.map(([href, text]) => {
-          const current = path === href || path.startsWith(`${href}/`);
+          const current =
+            path === href ||
+            path.startsWith(`${href}/`) ||
+            (href === '/marketing' && (path === '/campaigns' || path.startsWith('/campaigns/')));
           return (
             <li key={href}>
               <Link

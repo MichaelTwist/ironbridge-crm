@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { toInternational } from './phone';
 import { londonToUtc } from './time';
 import { MERGE_FIELDS, unknownMergeFields } from './campaign-email';
+import { ITEM_CHANNELS, ITEM_KINDS, ITEM_STATUSES } from './marketing-plan';
 
 /**
  * Form shapes for every CRM record. The database enforces the same limits; these give people a
@@ -66,6 +67,22 @@ export const LABELS: Record<string, string> = {
   new: 'New',
   contacted: 'Contacted',
   converted: 'Converted',
+  content: 'Content',
+  campaign: 'Campaign',
+  event: 'Event',
+  milestone: 'Milestone',
+  build: 'Build',
+  website: 'Website',
+  linkedin: 'LinkedIn',
+  email: 'Email',
+  events: 'Events',
+  pr: 'PR',
+  partners: 'Partners',
+  print: 'Print',
+  planned: 'Planned',
+  in_progress: 'In progress',
+  done: 'Done',
+  blocked: 'Blocked',
   draft: 'Draft',
   sending: 'Sending',
   sent: 'Sent',
@@ -451,3 +468,40 @@ export const trialResultSchema = z.object({
   decision: z.enum(TRIAL_DECISIONS).default('pending'),
   note: optional(2000),
 });
+
+/** A marketing plan. */
+export const marketingPlanSchema = z
+  .object({
+    name: required(200, 'Name'),
+    summary: optional(4000),
+    starts_on: optionalDate,
+    ends_on: optionalDate,
+  })
+  .refine((p) => !p.starts_on || !p.ends_on || p.ends_on >= p.starts_on, {
+    message: 'The end must be on or after the start',
+    path: ['ends_on'],
+  });
+
+/** An activity or build task in a marketing plan. */
+export const marketingItemSchema = z
+  .object({
+    ref: z
+      .string({ error: 'Ref is required' })
+      .trim()
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$/, 'Letters, numbers, dots or dashes, e.g. MKT-050'),
+    workstream: optional(60),
+    title: required(200, 'Title'),
+    kind: z.enum(ITEM_KINDS),
+    channel: z.preprocess((v) => (v === '' ? null : v), z.enum(ITEM_CHANNELS).nullable()),
+    start_on: optionalDate,
+    due_on: optionalDate,
+    owner_id: optionalUuid,
+    status: z.enum(ITEM_STATUSES),
+    notes: optional(2000),
+    link_url: optionalUrl(/^https:\/\//, 'Paste the full link (https://...)'),
+    campaign_id: optionalUuid,
+  })
+  .refine((i) => !i.start_on || !i.due_on || i.due_on >= i.start_on, {
+    message: 'The due date must be on or after the start',
+    path: ['due_on'],
+  });

@@ -5,7 +5,7 @@ import { requireSession } from '@/lib/auth/session';
 import { must } from '@/lib/data/db';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
-import { addDays, londonDate, londonToUtc } from '@/lib/time';
+import { addDays, formatPlainDate, londonDate, londonToUtc } from '@/lib/time';
 
 export const metadata = { title: 'Home · IronBridge CRM' };
 
@@ -13,7 +13,7 @@ export default async function HomePage() {
   const session = await requireSession('/home');
   const today = londonDate(new Date().toISOString());
   const supabase = await supabaseServer();
-  const [diary, overdue, active, enquiries, recent] = await Promise.all([
+  const [diary, overdue, active, enquiries, recent, marketing] = await Promise.all([
     supabase
       .from('diary_entry')
       .select(DIARY_SELECT)
@@ -45,7 +45,17 @@ export default async function HomePage() {
       .is('archived_at', null)
       .order('updated_at', { ascending: false })
       .limit(6),
+    supabase
+      .from('marketing_item')
+      .select(
+        'id, ref, title, due_on, status, plan:marketing_plan!marketing_item_tenant_id_plan_id_fkey(archived_at)',
+      )
+      .not('status', 'in', '(done,dropped)')
+      .lte('due_on', addDays(today, 6))
+      .order('due_on')
+      .limit(30),
   ]);
+  const marketingDue = must(marketing, 'marketing').filter((m) => !m.plan?.archived_at);
   const week = must(diary, 'diary') as unknown as DiaryRow[];
   const late = must(overdue, 'tasks') as unknown as DiaryRow[];
   const work = must(active, 'engagements');
@@ -90,6 +100,31 @@ export default async function HomePage() {
           </Panel>
         </div>
         <div className="space-y-6">
+          {marketingDue.length > 0 && (
+            <Panel
+              title="Marketing this week"
+              actions={
+                <Link className={`${linkClass} text-sm`} href="/marketing">
+                  Plan
+                </Link>
+              }
+            >
+              <ul className="divide-y divide-line text-sm">
+                {marketingDue.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between gap-2 py-2">
+                    <Link className={linkClass} href={`/marketing/items/${m.id}`}>
+                      {m.ref} {m.title}
+                    </Link>
+                    <span
+                      className={`whitespace-nowrap ${m.due_on! < today ? 'font-semibold text-iron' : 'text-muted'}`}
+                    >
+                      {m.due_on! < today ? 'Late' : formatPlainDate(m.due_on!)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           <Panel
             title="Live engagements"
             actions={

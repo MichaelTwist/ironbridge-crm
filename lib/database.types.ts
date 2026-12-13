@@ -793,6 +793,64 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"marketing_item": {
+                  Row: {
+                    "campaign_id": string | null,"channel": string | null,"created_at": string,"created_by": string | null,"depends_on": (string)[],"done_on": string | null,"due_on": string | null,"id": string,"kind": string,"link_url": string | null,"notes": string | null,"owner_id": string | null,"owner_name": string | null,"plan_id": string,"ref": string,"start_on": string | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"workstream": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id"?: string | null,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"depends_on"?: (string)[],"done_on"?: string | null,"due_on"?: string | null,"id"?: string,"kind"?: string,"link_url"?: string | null,"notes"?: string | null,"owner_id"?: string | null,"owner_name"?: string | null,"plan_id": string,"ref": string,"start_on"?: string | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"workstream"?: string | null
+                  }
+                  Update: {
+                    "campaign_id"?: string | null,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"depends_on"?: (string)[],"done_on"?: string | null,"due_on"?: string | null,"id"?: string,"kind"?: string,"link_url"?: string | null,"notes"?: string | null,"owner_id"?: string | null,"owner_name"?: string | null,"plan_id"?: string,"ref"?: string,"start_on"?: string | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"workstream"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marketing_item_tenant_id_campaign_id_fkey"
+      columns: ["tenant_id","campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaign"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "marketing_item_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "marketing_item_tenant_id_owner_id_fkey"
+      columns: ["tenant_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "marketing_item_tenant_id_plan_id_fkey"
+      columns: ["tenant_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "marketing_plan"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"marketing_plan": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"ends_on": string | null,"id": string,"name": string,"starts_on": string | null,"summary": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"id"?: string,"name": string,"starts_on"?: string | null,"summary"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"id"?: string,"name"?: string,"starts_on"?: string | null,"summary"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marketing_plan_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"non_working_day": {
                   Row: {
                     "created_at": string,"created_by": string | null,"day": string,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
