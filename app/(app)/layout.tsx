@@ -10,8 +10,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await requireSession();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
-        <div className="hidden px-5 pt-6 pb-4 lg:block">
+      <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+        <div className="hidden shrink-0 px-5 pt-6 pb-4 lg:block">
           <Link href="/home" aria-label="Home">
             <Logo />
           </Link>
@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
         </div>
-        <form action="/search" role="search" className="px-4 pb-3 lg:px-5">
+        <form action="/search" role="search" className="shrink-0 px-4 pb-3 lg:px-5">
           <label htmlFor="global-search" className="sr-only">
             Search everything
           </label>
@@ -45,7 +45,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           />
         </form>
         <NavLinks isAdmin={session.role === 'admin'} />
-        <div className="hidden border-t border-line px-5 py-4 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
+        {/* Pinned under the menu, never over it: the menu scrolls if the screen is short. */}
+        <div className="hidden shrink-0 border-t border-line px-5 py-4 text-sm lg:block">
           <p className="font-medium">{session.displayName}</p>
           <p className="text-muted">{label(session.role) || 'No role yet'}</p>
           <div className="mt-3">
