@@ -1,11 +1,19 @@
 import 'server-only';
 import { must } from '@/lib/data/db';
-import type { FrameworkStage, TaskTemplate } from '@/lib/framework';
+import type { FrameworkStage, GateTemplate, TaskTemplate } from '@/lib/framework';
 import { supabaseServer } from '@/lib/supabase/server';
 
-export type GateItem = { id: string; stage_id: string; body: string; sort_order: number };
+export type GateItem = GateTemplate;
+export type CreditSettings = {
+  credit_name: string;
+  credit_value_gbp: number;
+  credits_per_hour: number;
+  credit_expiry_months: number;
+  low_balance_percent: number;
+};
 export type Framework = {
   name: string;
+  credits: CreditSettings;
   stages: FrameworkStage[];
   gateItems: GateItem[];
   templates: (TaskTemplate & { id: string })[];
@@ -15,27 +23,40 @@ export type Framework = {
 export async function loadFramework(): Promise<Framework> {
   const supabase = await supabaseServer();
   const [setting, stages, gates, templates] = await Promise.all([
-    supabase.from('framework_setting').select('name').maybeSingle(),
+    supabase
+      .from('framework_setting')
+      .select(
+        'name, credit_name, credit_value_gbp, credits_per_hour, credit_expiry_months, low_balance_percent',
+      )
+      .maybeSingle(),
     supabase
       .from('framework_stage')
       .select('id, position, name, summary, starts_with_previous')
       .order('position'),
     supabase
       .from('framework_gate_item')
-      .select('id, stage_id, body, sort_order')
+      .select('id, stage_id, body, sort_order, duration_days, credits')
       .order('sort_order')
       .order('created_at'),
     supabase
       .from('framework_task_template')
-      .select('id, stage_id, name, duration_days, sort_order')
+      .select('id, stage_id, name, duration_days, sort_order, credits')
       .order('sort_order')
       .order('created_at'),
   ]);
+  const set = must(setting, 'framework');
   return {
-    name: must(setting, 'framework')?.name ?? 'Framework',
+    name: set?.name ?? 'Framework',
+    credits: {
+      credit_name: set?.credit_name ?? 'Credits',
+      credit_value_gbp: Number(set?.credit_value_gbp ?? 100),
+      credits_per_hour: Number(set?.credits_per_hour ?? 1),
+      credit_expiry_months: set?.credit_expiry_months ?? 12,
+      low_balance_percent: set?.low_balance_percent ?? 25,
+    },
     stages: must(stages, 'framework stages'),
-    gateItems: must(gates, 'gate checklists'),
-    templates: must(templates, 'standard tasks'),
+    gateItems: must(gates, 'gate checklists').map((g) => ({ ...g, credits: Number(g.credits) })),
+    templates: must(templates, 'standard tasks').map((t) => ({ ...t, credits: Number(t.credits) })),
   };
 }
 

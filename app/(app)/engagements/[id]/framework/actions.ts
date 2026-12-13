@@ -45,6 +45,7 @@ export async function applyFramework(formData: FormData) {
       existing.map((t) => t.id),
       links,
     ),
+    f.gateItems,
   );
   if (plan.length === 0) redirect(back);
 
@@ -58,6 +59,8 @@ export async function applyFramework(formData: FormData) {
         stage_id: t.stageId,
         name: t.name,
         duration_days: t.durationDays,
+        credits: t.credits,
+        gate_item_id: t.gateItemId,
         sort_order: ++order,
       })),
     )

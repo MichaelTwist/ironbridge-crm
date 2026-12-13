@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CreditSummary } from '@/components/CreditSummary';
 import { ActivityPanel, DiaryPanel, NotesPanel } from '@/components/RecordPanels';
 import {
   Badge,
@@ -12,7 +13,9 @@ import {
   quietButton,
 } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
+import { loadClientCredits } from '@/lib/data/credits';
 import { isUuid, must } from '@/lib/data/db';
+import { loadFramework } from '@/lib/data/framework';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { setOrganisationArchived } from '../actions';
@@ -43,6 +46,8 @@ export default async function OrganisationPage({ params }: Props) {
       .is('archived_at', null)
       .order('ref', { ascending: false }),
   ]);
+  const framework = await loadFramework();
+  const credits = await loadClientCredits(id, framework.credits);
   const people = must(contacts, 'contacts');
   const work = must(engagements, 'engagements');
 
@@ -78,6 +83,18 @@ export default async function OrganisationPage({ params }: Props) {
           )
         }
       />
+      <nav aria-label="Client workspace" className="mb-6 flex flex-wrap gap-2">
+        {[
+          ['Client summary', 'summary'],
+          ['Discovery and Bridge Score', 'discovery'],
+          ['Registers', 'registers'],
+          [framework.credits.credit_name, 'credits'],
+        ].map(([text, path]) => (
+          <ButtonLink key={path} href={`/organisations/${id}/${path}`} quiet>
+            {text}
+          </ButtonLink>
+        ))}
+      </nav>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           <Panel>
@@ -116,6 +133,19 @@ export default async function OrganisationPage({ params }: Props) {
                   ),
                 ],
                 ['Companies House', org.company_number],
+                [
+                  'Client folder',
+                  org.folder_url && (
+                    <a
+                      className={linkClass}
+                      href={org.folder_url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Open folder
+                    </a>
+                  ),
+                ],
               ]}
             />
             {!org.website &&
@@ -123,7 +153,8 @@ export default async function OrganisationPage({ params }: Props) {
               !org.phone &&
               !org.sector &&
               !org.address &&
-              !org.company_number && <Empty>No details yet.</Empty>}
+              !org.company_number &&
+              !org.folder_url && <Empty>No details yet.</Empty>}
           </Panel>
           <Panel
             title="People"
@@ -187,6 +218,7 @@ export default async function OrganisationPage({ params }: Props) {
           <NotesPanel target="organisation" recordId={id} canWrite={session.canWrite} />
         </div>
         <div className="space-y-6">
+          <CreditSummary organisationId={id} credits={credits} settings={framework.credits} />
           <DiaryPanel target="organisation" recordId={id} canWrite={session.canWrite} />
           <ActivityPanel entityType="organisation" entityId={id} />
         </div>

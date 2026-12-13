@@ -5,6 +5,7 @@ import { dangerButton, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
+import { formatTemplateLines } from '@/lib/framework';
 import { deleteFrameworkStage, saveFrameworkStage } from '../actions';
 
 type Props = { params: Promise<{ stageId: string }> };
@@ -19,14 +20,12 @@ export default async function FrameworkStagePage({ params }: Props) {
   const f = await loadFramework();
   const stage = f.stages.find((s) => s.id === stageId);
   if (!stage) notFound();
-  const gates = f.gateItems
-    .filter((g) => g.stage_id === stageId)
-    .map((g) => g.body)
-    .join('\n');
-  const tasks = f.templates
-    .filter((t) => t.stage_id === stageId)
-    .map((t) => `${t.name} | ${t.duration_days}`)
-    .join('\n');
+  const gates = formatTemplateLines(
+    f.gateItems
+      .filter((g) => g.stage_id === stageId)
+      .map((g) => ({ name: g.body, duration_days: g.duration_days, credits: g.credits })),
+  );
+  const tasks = formatTemplateLines(f.templates.filter((t) => t.stage_id === stageId));
 
   return (
     <>
@@ -60,13 +59,13 @@ export default async function FrameworkStagePage({ params }: Props) {
               name="gates"
               label="Gate checklist"
               defaultValue={gates}
-              hint="One item per line. All must be ticked to pass the gate. Ticks already made on engagements stay when the wording is unchanged."
+              hint={`One per line, as: item | working days | ${f.credits.credit_name.toLowerCase()}. Each item becomes a sub-task on the Gantt, and all must be done to pass the gate. Ticks already made stay when the wording is unchanged.`}
             />
             <TextArea
               name="tasks"
               label="Standard tasks"
               defaultValue={tasks}
-              hint="One per line, as: task name | working days. A gate milestone is added after the last one."
+              hint={`One per line, as: task name | working days | ${f.credits.credit_name.toLowerCase()}. The checklist sub-tasks follow the last one.`}
             />
             <SubmitButton>Save stage</SubmitButton>
           </ActionForm>

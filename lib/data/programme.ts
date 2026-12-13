@@ -12,6 +12,8 @@ export type ProgrammeTaskRow = {
   percent_complete: number;
   owner_id: string | null;
   stage_id: string | null;
+  gate_item_id: string | null;
+  credits: number;
   sort_order: number;
   notes: string | null;
 };
@@ -43,7 +45,7 @@ export async function loadProgramme(
     supabase
       .from('programme_task')
       .select(
-        'id, name, duration_days, start_no_earlier_than, percent_complete, owner_id, stage_id, sort_order, notes',
+        'id, name, duration_days, start_no_earlier_than, percent_complete, owner_id, stage_id, gate_item_id, credits, sort_order, notes',
       )
       .eq('engagement_id', engagementId)
       .order('sort_order')
@@ -54,7 +56,9 @@ export async function loadProgramme(
       .eq('engagement_id', engagementId),
     supabase.from('non_working_day').select('day'),
   ]);
-  const taskRows = must(tasks, 'programme') as ProgrammeTaskRow[];
+  const taskRows = (
+    must(tasks, 'programme') as (Omit<ProgrammeTaskRow, 'credits'> & { credits: number | string })[]
+  ).map((t) => ({ ...t, credits: Number(t.credits) }));
   const linkRows = must(links, 'programme links') as ProgrammeLinkRow[];
   const nonWorking = must(days, 'non-working days').map((d) => d.day);
   const start = startDate ?? londonDate(new Date().toISOString());

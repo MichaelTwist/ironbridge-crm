@@ -37,6 +37,13 @@ export function OrganisationForm({ org }: { org?: Org }) {
           defaultValue={org?.company_number}
         />
       </div>
+      <TextInput
+        name="folder_url"
+        label="Client folder"
+        type="url"
+        defaultValue={org?.folder_url}
+        hint="The client's folder in Google Drive (or another store): paste the full https:// link"
+      />
       <SubmitButton>{org ? 'Save changes' : 'Add organisation'}</SubmitButton>
     </ActionForm>
   );

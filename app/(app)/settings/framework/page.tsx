@@ -5,7 +5,12 @@ import { Badge, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { loadFramework } from '@/lib/data/framework';
 import { acronym } from '@/lib/framework';
-import { addFrameworkStage, moveFrameworkStage, saveFrameworkName } from './actions';
+import {
+  addFrameworkStage,
+  moveFrameworkStage,
+  saveCreditSettings,
+  saveFrameworkName,
+} from './actions';
 
 export const metadata = { title: 'Framework · Settings · IronBridge CRM' };
 
@@ -21,7 +26,11 @@ export default async function FrameworkSettingsPage({
   const count = (stageId: string) => ({
     gates: f.gateItems.filter((g) => g.stage_id === stageId).length,
     tasks: f.templates.filter((t) => t.stage_id === stageId).length,
+    credits:
+      f.templates.filter((t) => t.stage_id === stageId).reduce((s, t) => s + t.credits, 0) +
+      f.gateItems.filter((g) => g.stage_id === stageId).reduce((s, g) => s + g.credits, 0),
   });
+  const cr = f.credits;
 
   return (
     <>
@@ -79,7 +88,8 @@ export default async function FrameworkSettingsPage({
                     {s.summary && <p className="text-sm text-muted">{s.summary}</p>}
                     <p className="text-xs text-muted">
                       {c.gates} gate {c.gates === 1 ? 'item' : 'items'} · {c.tasks} standard{' '}
-                      {c.tasks === 1 ? 'task' : 'tasks'}
+                      {c.tasks === 1 ? 'task' : 'tasks'} · {Math.round(c.credits * 10) / 10}{' '}
+                      {cr.credit_name} by default
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -116,6 +126,51 @@ export default async function FrameworkSettingsPage({
             })}
           </ol>
         </Panel>
+        <section id="credits">
+          <Panel title="Prepaid credits">
+            <p className="mb-4 max-w-2xl text-sm text-muted">
+              Clients buy credits up front. Fixed-price engagements draw each task&apos;s credits
+              when the task starts; time-based engagements draw billable time at the hourly rate.
+            </p>
+            <ActionForm action={saveCreditSettings} className="max-w-2xl space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextInput
+                  name="credit_name"
+                  label="What the credits are called"
+                  defaultValue={cr.credit_name}
+                  required
+                  hint="Plural, e.g. Ingots"
+                />
+                <TextInput
+                  name="credit_value_gbp"
+                  label="Value of one credit (£)"
+                  defaultValue={String(cr.credit_value_gbp)}
+                  required
+                />
+                <TextInput
+                  name="credits_per_hour"
+                  label="Credits per hour of time"
+                  defaultValue={String(cr.credits_per_hour)}
+                  required
+                />
+                <TextInput
+                  name="credit_expiry_months"
+                  label="Purchases expire after (months)"
+                  defaultValue={String(cr.credit_expiry_months)}
+                  required
+                />
+                <TextInput
+                  name="low_balance_percent"
+                  label="Warn when the balance falls to (%)"
+                  defaultValue={String(cr.low_balance_percent)}
+                  required
+                  hint="Of everything the client has bought"
+                />
+              </div>
+              <SubmitButton>Save credit settings</SubmitButton>
+            </ActionForm>
+          </Panel>
+        </section>
         <Panel title="Add a stage">
           <ActionForm action={addFrameworkStage} className="max-w-2xl space-y-4">
             <TextInput name="name" label="Stage name" required />

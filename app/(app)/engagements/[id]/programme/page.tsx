@@ -119,6 +119,7 @@ export default async function ProgrammePage({ params }: Props) {
               today={today}
               nonWorking={p.nonWorking}
               hrefFor={(t) => `/engagements/${id}/programme/${t}`}
+              drag={session.canWrite ? { engagementId: id } : undefined}
               stageOf={
                 framework.stages.length
                   ? (taskId) => {
@@ -141,6 +142,7 @@ export default async function ProgrammePage({ params }: Props) {
                       <th className="py-2 pr-2">Task</th>
                       <th className="py-2 pr-2">Stage</th>
                       <th className="py-2 pr-2">Days</th>
+                      <th className="py-2 pr-2">{framework.credits.credit_name}</th>
                       <th className="py-2 pr-2">Start</th>
                       <th className="py-2 pr-2">Finish</th>
                       <th className="py-2 pr-2">Float</th>
@@ -162,13 +164,18 @@ export default async function ProgrammePage({ params }: Props) {
                             >
                               {t.name}
                             </Link>{' '}
-                            {t.duration_days === 0 && <Badge tone="proposed">Milestone</Badge>}{' '}
+                            {t.gate_item_id ? (
+                              <Badge tone="other">Checklist</Badge>
+                            ) : (
+                              t.duration_days === 0 && <Badge tone="proposed">Milestone</Badge>
+                            )}{' '}
                             {s.critical && <Badge tone="deadline">Critical</Badge>}
                           </td>
                           <td className="py-2 pr-2">
                             {framework.stages.find((st) => st.id === t.stage_id)?.name ?? ''}
                           </td>
                           <td className="py-2 pr-2 tabular-nums">{t.duration_days}</td>
+                          <td className="py-2 pr-2 tabular-nums">{t.credits || ''}</td>
                           <td className="py-2 pr-2 whitespace-nowrap">
                             {formatPlainDate(s.start)}
                           </td>
@@ -231,6 +238,7 @@ export default async function ProgrammePage({ params }: Props) {
         <Panel title="Add a task or milestone">
           <TaskForm
             stages={stageOptions}
+            creditName={framework.credits.credit_name}
             engagementId={id}
             others={p.tasks.map((t) => ({ id: t.id, name: t.name, number: number.get(t.id)! }))}
             follows={p.tasks.length ? [p.tasks[p.tasks.length - 1]!.id] : []}

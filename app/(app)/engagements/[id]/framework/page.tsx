@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge, Empty, linkClass, PageHeader, Panel, primaryButton } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
+import { formatMinutes, stageBurn } from '@/lib/credits';
 import { isUuid, must } from '@/lib/data/db';
 import { loadFramework, loadGateChecks } from '@/lib/data/framework';
 import { userOptions } from '@/lib/data/options';
@@ -35,19 +36,23 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
     await supabase
       .from('engagement')
       .select(
-        'id, ref, title, start_date, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name)',
+        'id, ref, title, start_date, folder_url, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name, folder_url)',
       )
       .eq('id', id)
       .maybeSingle(),
     'engagement',
   );
   if (!e) notFound();
-  const [f, checks, programme, users] = await Promise.all([
+  const [f, checks, programme, users, timeRes] = await Promise.all([
     loadFramework(),
     loadGateChecks(id),
     loadProgramme(id, e.start_date),
     userOptions(),
+    supabase.from('time_entry').select('task_id, minutes').eq('engagement_id', id),
   ]);
+  const minutesOf = new Map<string, number>();
+  for (const t of must(timeRes, 'time'))
+    if (t.task_id) minutesOf.set(t.task_id, (minutesOf.get(t.task_id) ?? 0) + t.minutes);
   const who = new Map(users.map((u) => [u.value, u.label]));
   const today = londonDate(new Date().toISOString());
   const tickOf = new Map(checks.filter((c) => c.gate_item_id).map((c) => [c.gate_item_id!, c]));
@@ -62,8 +67,13 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
       ? tasks.flatMap((t) => programme.schedule!.tasks.get(t.id)?.finish ?? [])
       : [];
     const due = finishes.sort().at(-1) ?? null;
+    const weight = tasks.reduce((sum, t) => sum + t.credits, 0);
+    const minutes = tasks.reduce((sum, t) => sum + (minutesOf.get(t.id) ?? 0), 0);
     return {
       s,
+      weight,
+      minutes,
+      burn: stageBurn(weight, minutes, f.credits.credits_per_hour),
       tasks,
       items,
       ticked,
@@ -80,6 +90,7 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
   });
   // For a second round, start after the foundation: the stages after the last one that runs
   // alongside its predecessor (FORGE: Reimagine, Gauge and Embed).
+  const folder = e.folder_url ?? e.organisation?.folder_url ?? null;
   const lastAlongside = f.stages.reduce((m, s, i) => (s.starts_with_previous ? i : m), -1);
   const unstaged = programme.tasks.filter((t) => !t.stage_id || !stageIds.has(t.stage_id));
   const hasStagedTasks = programme.tasks.length > unstaged.length;
@@ -136,7 +147,7 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
         </Panel>
       ) : (
         <ol className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {board.map(({ s, tasks, items, ticked, due, percent, status }) => (
+          {board.map(({ s, tasks, items, ticked, due, percent, status, weight, minutes, burn }) => (
             <li key={s.id} className="rounded-panel border border-line bg-surface p-4">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-display text-lg font-semibold">
@@ -163,6 +174,27 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
                   aria-label={`${s.name} progress`}
                   className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-network [&::-webkit-progress-bar]:bg-paper [&::-webkit-progress-value]:bg-network"
                 />
+              )}
+              {(weight > 0 || minutes > 0) && (
+                <p className="mt-2 text-sm text-muted">
+                  {Math.round(weight * 10) / 10} {f.credits.credit_name}
+                  {minutes > 0 && (
+                    <span className={burn.over ? 'text-iron' : ''}>
+                      {' '}
+                      · {formatMinutes(minutes)} logged ({burn.percent}% of the weight)
+                    </span>
+                  )}
+                </p>
+              )}
+              {folder && (
+                <p className="mt-2 text-sm">
+                  <a className={linkClass} href={folder} target="_blank" rel="noopener noreferrer">
+                    Files
+                  </a>{' '}
+                  <span className="text-muted">
+                    (folder {String(s.position).padStart(2, '0')} {s.name})
+                  </span>
+                </p>
               )}
               <h3 className="mt-4 text-xs font-semibold tracking-wide text-muted uppercase">
                 Gate checklist ({ticked} of {items.length})

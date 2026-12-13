@@ -15,7 +15,9 @@ import {
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { contactOptions } from '@/lib/data/options';
+import { loadClientCredits } from '@/lib/data/credits';
 import { loadFramework, loadGateChecks } from '@/lib/data/framework';
+import { CreditSummary } from '@/components/CreditSummary';
 import { loadProgramme } from '@/lib/data/programme';
 import { stageStatus } from '@/lib/framework';
 import { formatGbp } from '@/lib/money';
@@ -58,6 +60,9 @@ export default async function EngagementPage({ params }: Props) {
     loadFramework(),
     loadGateChecks(id),
   ]);
+  const credits = e.organisation
+    ? await loadClientCredits(e.organisation.id, framework.credits)
+    : null;
   const ticked = new Set(checks.map((c) => c.gate_item_id));
   const stages = framework.stages.map((s) => {
     const items = framework.gateItems.filter((g) => g.stage_id === s.id);
@@ -288,6 +293,24 @@ export default async function EngagementPage({ params }: Props) {
           <NotesPanel target="engagement" recordId={id} canWrite={session.canWrite} />
         </div>
         <div className="space-y-6">
+          {credits && e.organisation && (
+            <CreditSummary
+              organisationId={e.organisation.id}
+              credits={credits}
+              settings={framework.credits}
+              engagementId={id}
+            />
+          )}
+          <Panel
+            title="Time"
+            actions={
+              <Link className={`${linkClass} text-sm`} href={`/engagements/${id}/time`}>
+                {session.canWrite ? 'Log time' : 'View time'}
+              </Link>
+            }
+          >
+            <p className="text-sm text-muted">Billed on: {label(e.billing_mode)}.</p>
+          </Panel>
           <DiaryPanel target="engagement" recordId={id} canWrite={session.canWrite} />
           <ActivityPanel entityType="engagement" entityId={id} />
         </div>
