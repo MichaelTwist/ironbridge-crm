@@ -213,6 +213,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"engagement_gate_check": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"engagement_id": string,"gate_item_id": string | null,"id": string,"note": string | null,"stage_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"engagement_id": string,"gate_item_id"?: string | null,"id"?: string,"note"?: string | null,"stage_id"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string,"gate_item_id"?: string | null,"id"?: string,"note"?: string | null,"stage_id"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "engagement_gate_check_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "engagement_gate_check_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "engagement_gate_check_tenant_id_gate_item_id_fkey"
+      columns: ["tenant_id","gate_item_id"]
+isOneToOne: false
+      referencedRelation: "framework_gate_item"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "engagement_gate_check_tenant_id_stage_id_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "framework_stage"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"enquiry": {
                   Row: {
                     "alert_error": string | null,"alerted_email_at": string | null,"alerted_whatsapp_at": string | null,"business_size": string | null,"company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string,"id": string,"message": string,"name": string,"received_at": string,"source": string,"status": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
@@ -237,6 +275,98 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"framework_gate_item": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "framework_gate_item_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "framework_gate_item_tenant_id_stage_id_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "framework_stage"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"framework_setting": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "framework_setting_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"framework_stage": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"position": number,"starts_with_previous": boolean,"summary": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"position": number,"starts_with_previous"?: boolean,"summary"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"position"?: number,"starts_with_previous"?: boolean,"summary"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "framework_stage_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"framework_task_template": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"duration_days": number,"id": string,"name": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"id"?: string,"name": string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"id"?: string,"name"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "framework_task_template_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "framework_task_template_tenant_id_stage_id_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "framework_stage"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"non_working_day": {
@@ -351,17 +481,23 @@ isOneToOne: false
                   ]
                 },"programme_task": {
                   Row: {
-                    "completed_on": string | null,"created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "completed_on": string | null,"created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"stage_id": string | null,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "programme_task_stage_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "framework_stage"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "programme_task_tenant_id_engagement_id_fkey"
       columns: ["tenant_id","engagement_id"]
 isOneToOne: false

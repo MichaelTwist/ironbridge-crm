@@ -218,7 +218,18 @@ export const programmeTaskSchema = z.object({
   percent_complete: wholeNumber('Progress', 0, 100),
   start_no_earlier_than: optionalDate,
   owner_id: optionalUuid,
+  stage_id: optionalUuid,
   notes: optional(2000),
+});
+
+/** The delivery framework's name (FORGE to begin with). */
+export const frameworkNameSchema = z.object({ framework_name: required(60, 'Name') });
+
+/** A framework stage, edited in Settings. Its checklist and tasks are parsed in lib/framework.ts. */
+export const frameworkStageSchema = z.object({
+  name: required(40, 'Stage name'),
+  summary: optional(300),
+  starts_with_previous: checkbox,
 });
 
 /** A question for the assistant (Ask). */

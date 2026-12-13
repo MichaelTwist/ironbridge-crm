@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActionForm, Checkbox, SubmitButton, TextInput } from '@/components/ActionForm';
-import { PageHeader, Panel } from '@/components/ui';
+import { linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { supabaseServer } from '@/lib/supabase/server';
 import { addNonWorkingDay, deleteNonWorkingDay, saveAlertSettings } from './actions';
@@ -31,6 +32,16 @@ export default async function SettingsPage({
   return (
     <>
       <PageHeader title="Settings" />
+      <div className="mb-6">
+        <Panel title="Delivery framework">
+          <p className="max-w-2xl text-sm text-muted">
+            The stages every client job follows, their gate checklists and standard tasks.{' '}
+            <Link className={linkClass} href="/settings/framework">
+              Change the framework
+            </Link>
+          </p>
+        </Panel>
+      </div>
       <Panel title="New enquiry alerts">
         <p className="mb-4 max-w-2xl text-sm text-muted">
           When someone sends an enquiry from the website, the CRM emails you the full message and
