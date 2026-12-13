@@ -195,7 +195,7 @@ export function SubmitButton({ children }: { children: ReactNode }) {
   return (
     <button
       type="submit"
-      className="inline-flex min-h-11 items-center justify-center rounded-full bg-network px-5 py-2 font-semibold text-white hover:bg-network-bright disabled:opacity-60"
+      className="inline-flex min-h-11 items-center justify-center rounded-full bg-network px-5 py-2 font-semibold text-on-accent hover:bg-network-bright disabled:opacity-60"
     >
       {children}
     </button>

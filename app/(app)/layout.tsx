@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { NavLinks } from '@/components/NavLinks';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { requireSession } from '@/lib/auth/session';
 import { label } from '@/lib/schemas';
 import { signOut } from '@/app/sign-in/actions';
@@ -19,14 +20,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/home" className="font-display font-semibold">
             IronBridge CRM
           </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="min-h-11 text-sm text-muted underline underline-offset-4"
-            >
-              Sign out
-            </button>
-          </form>
+          <div className="flex items-center gap-3">
+            <ThemeSwitch />
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="min-h-11 text-sm text-muted underline underline-offset-4"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
         <form action="/search" role="search" className="px-4 pb-3 lg:px-5">
           <label htmlFor="global-search" className="sr-only">
@@ -44,7 +48,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="hidden border-t border-line px-5 py-4 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
           <p className="font-medium">{session.displayName}</p>
           <p className="text-muted">{label(session.role) || 'No role yet'}</p>
-          <form action={signOut} className="mt-2">
+          <div className="mt-3">
+            <ThemeSwitch />
+          </div>
+          <form action={signOut} className="mt-1">
             <button type="submit" className="min-h-11 text-muted underline underline-offset-4">
               Sign out
             </button>

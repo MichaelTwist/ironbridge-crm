@@ -6,7 +6,7 @@ import { setupAction } from './actions';
 const field =
   'mt-1 w-full rounded-tile border border-line bg-surface px-4 py-3 text-base text-charcoal aria-[invalid=true]:border-iron';
 const button =
-  'mt-4 min-h-12 w-full rounded-full bg-network px-6 py-3 font-semibold text-white hover:bg-network-bright';
+  'mt-4 min-h-12 w-full rounded-full bg-network px-6 py-3 font-semibold text-on-accent hover:bg-network-bright';
 const quiet =
   'inline-flex min-h-12 items-center rounded-full border border-line px-5 text-sm text-charcoal hover:border-muted';
 

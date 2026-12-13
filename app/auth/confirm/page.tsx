@@ -25,7 +25,7 @@ export default async function ConfirmPage({ searchParams }: Props) {
           <input type="hidden" name="token_hash" value={tokenHash} />
           <button
             type="submit"
-            className="min-h-12 w-full rounded-full bg-network px-6 py-3 font-semibold text-white hover:bg-network-bright"
+            className="min-h-12 w-full rounded-full bg-network px-6 py-3 font-semibold text-on-accent hover:bg-network-bright"
           >
             Continue signing in
           </button>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Montserrat } from 'next/font/google';
+import { cookies } from 'next/headers';
 import { COMPANY_NAME, PRODUCT_NAME } from '@/lib/brand';
+import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import './globals.css';
 
 // next/font downloads Montserrat (OFL) at build time and serves it from our own app, so browsers
@@ -21,14 +23,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fbfaf7',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#030812' },
+  ],
   width: 'device-width',
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Light, dark or auto, chosen in the sidebar; set on the server so the page never flashes.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en-GB" className={montserrat.variable}>
+    <html lang="en-GB" className={montserrat.variable} data-theme={theme}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
