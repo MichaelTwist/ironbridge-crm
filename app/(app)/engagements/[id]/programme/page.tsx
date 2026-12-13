@@ -119,6 +119,7 @@ export default async function ProgrammePage({ params }: Props) {
               today={today}
               nonWorking={p.nonWorking}
               hrefFor={(t) => `/engagements/${id}/programme/${t}`}
+              drag={session.canWrite ? { engagementId: id } : undefined}
               stageOf={
                 framework.stages.length
                   ? (taskId) => {

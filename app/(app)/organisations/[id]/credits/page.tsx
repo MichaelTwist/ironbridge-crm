@@ -40,6 +40,12 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
   const today = londonDate(new Date().toISOString());
   const lowLine = b.bought > 0 ? (b.bought * c.low_balance_percent) / 100 : undefined;
   const isAdmin = session.role === 'admin';
+  // Carry the line on to today so a single day's movements still draw.
+  const lastPoint = b.history.at(-1);
+  const chartData =
+    lastPoint && lastPoint.date < today
+      ? [...b.history, { date: today, balance: lastPoint.balance }]
+      : b.history;
 
   return (
     <>
@@ -92,11 +98,11 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Panel title="Balance over time">
-          {b.history.length < 2 ? (
-            <Empty>The chart appears once there are two or more movements.</Empty>
+          {chartData.length < 2 ? (
+            <Empty>The chart appears once there is some history.</Empty>
           ) : (
             <>
-              <CreditChart history={b.history} unit={unit} low={lowLine} />
+              <CreditChart history={chartData} unit={unit} low={lowLine} />
               {lowLine !== undefined && (
                 <p className="mt-2 text-xs text-muted">
                   Dashed line: the low-balance warning ({c.low_balance_percent}% of what was

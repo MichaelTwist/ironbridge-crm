@@ -131,8 +131,8 @@ export default async function EngagementTimePage({ params, searchParams }: Props
         <div className="mb-6">
           <Panel title="Time against each stage's allocation">
             <p className="mb-3 text-sm text-muted">
-              For your eyes: the time logged, valued at {c.credits_per_hour}{' '}
-              {c.credit_name.toLowerCase()} an hour, against what each stage was allocated.
+              For your eyes: the time logged, valued at {c.credits_per_hour} {c.credit_name} per
+              hour, against what each stage was allocated.
               {e.billing_mode === 'fixed' &&
                 ' On fixed engagements the client is charged the allocation, not the time.'}
             </p>
