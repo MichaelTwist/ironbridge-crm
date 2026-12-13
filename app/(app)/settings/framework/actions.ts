@@ -4,8 +4,9 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireSession } from '@/lib/auth/session';
 import { dbErrorState, isUuid, must } from '@/lib/data/db';
-import { parseGateLines, parseTaskLines } from '@/lib/framework';
+import { parseTemplateLines } from '@/lib/framework';
 import {
+  creditSettingsSchema,
   fieldErrors,
   formObject,
   frameworkNameSchema,
@@ -38,6 +39,21 @@ export async function saveFrameworkName(_prev: FormState, formData: FormData): P
   return done();
 }
 
+/** Saves the credit settings: the name, value, hourly rate, expiry and low-balance warning. */
+export async function saveCreditSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireSession('/settings/framework');
+  if (session.role !== 'admin') return ADMIN_ONLY;
+  const raw = formObject(formData);
+  const parsed = creditSettingsSchema.safeParse(raw);
+  if (!parsed.success) return fieldErrors(parsed.error, raw);
+  const supabase = await supabaseServer();
+  const { error } = await supabase
+    .from('framework_setting')
+    .upsert({ tenant_id: session.tenantId, ...parsed.data }, { onConflict: 'tenant_id' });
+  if (error) return { ...dbErrorState(error, 'credit settings'), values: raw };
+  return done('#credits');
+}
+
 /**
  * Saves a stage: its name, summary, whether it runs alongside the stage before, its gate
  * checklist and its standard tasks. Checklist items whose wording is unchanged keep their identity,
@@ -51,9 +67,9 @@ export async function saveFrameworkStage(_prev: FormState, formData: FormData): 
   if (!isUuid(id)) return { error: 'That stage no longer exists.' };
   const parsed = frameworkStageSchema.safeParse(raw);
   if (!parsed.success) return fieldErrors(parsed.error, raw);
-  const gates = parseGateLines(raw.gates ?? '');
+  const gates = parseTemplateLines(raw.gates ?? '', 'item', { days: 0, credits: 0.5 });
   if (!gates.ok) return { fieldErrors: { gates: gates.error }, values: raw };
-  const tasks = parseTaskLines(raw.tasks ?? '');
+  const tasks = parseTemplateLines(raw.tasks ?? '', 'task', { days: 1, credits: 1 });
   if (!tasks.ok) return { fieldErrors: { tasks: tasks.error }, values: raw };
 
   const supabase = await supabaseServer();
@@ -67,7 +83,7 @@ export async function saveFrameworkStage(_prev: FormState, formData: FormData): 
   );
   const keep = new Map<string, string>();
   for (const g of existing) if (!keep.has(g.body)) keep.set(g.body, g.id);
-  const wanted = new Set(gates.items);
+  const wanted = new Set(gates.lines.map((g) => g.name));
   const remove = existing.filter((g) => !wanted.has(g.body) || keep.get(g.body) !== g.id);
   if (remove.length) {
     const { error: e } = await supabase
@@ -79,16 +95,15 @@ export async function saveFrameworkStage(_prev: FormState, formData: FormData): 
       );
     if (e) return { ...dbErrorState(e, 'gate checklist'), values: raw };
   }
-  for (const [i, body] of gates.items.entries()) {
+  for (const [i, g] of gates.lines.entries()) {
+    const body = g.name;
     const known = keep.get(body);
+    const fields = { sort_order: i + 1, duration_days: g.duration_days, credits: g.credits };
     const { error: e } = known
-      ? await supabase
-          .from('framework_gate_item')
-          .update({ sort_order: i + 1 })
-          .eq('id', known)
+      ? await supabase.from('framework_gate_item').update(fields).eq('id', known)
       : await supabase
           .from('framework_gate_item')
-          .insert({ tenant_id: session.tenantId, stage_id: id, body, sort_order: i + 1 });
+          .insert({ ...fields, tenant_id: session.tenantId, stage_id: id, body });
     if (e) return { ...dbErrorState(e, 'gate checklist'), values: raw };
     keep.delete(body);
   }
@@ -99,9 +114,9 @@ export async function saveFrameworkStage(_prev: FormState, formData: FormData): 
     .delete()
     .eq('stage_id', id);
   if (delError) return { ...dbErrorState(delError, 'standard tasks'), values: raw };
-  if (tasks.tasks.length) {
+  if (tasks.lines.length) {
     const { error: e } = await supabase.from('framework_task_template').insert(
-      tasks.tasks.map((t, i) => ({
+      tasks.lines.map((t, i) => ({
         ...t,
         tenant_id: session.tenantId,
         stage_id: id,

@@ -39,6 +39,7 @@ const checkbox = z.preprocess((v) => v === 'on' || v === 'true' || v === true, z
 export const ORGANISATION_KINDS = ['client', 'prospect', 'partner', 'supplier', 'other'] as const;
 export const LAWFUL_BASES = ['legitimate_interests', 'contract', 'consent'] as const;
 export const ENGAGEMENT_STATUSES = ['proposed', 'active', 'on_hold', 'closed'] as const;
+export const BILLING_MODES = ['fixed', 'time'] as const;
 export const DIARY_KINDS = ['meeting', 'call', 'task', 'deadline'] as const;
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'converted', 'closed'] as const;
 
@@ -55,6 +56,8 @@ export const LABELS: Record<string, string> = {
   active: 'Active',
   on_hold: 'On hold',
   closed: 'Closed',
+  fixed: 'Fixed stage weights',
+  time: 'Time used',
   meeting: 'Meeting',
   call: 'Call',
   task: 'Task',
@@ -109,6 +112,7 @@ export const engagementSchema = z
     organisation_id: z.uuid('Choose the client'),
     lead_contact_id: optionalUuid,
     status: z.enum(ENGAGEMENT_STATUSES),
+    billing_mode: z.enum(BILLING_MODES).default('fixed'),
     start_date: optionalDate,
     end_date: optionalDate,
     value_gbp: z.preprocess(
@@ -212,6 +216,19 @@ const wholeNumber = (label: string, min: number, max: number) =>
       .refine((n) => n >= min && n <= max, `${label} must be between ${min} and ${max}`),
   );
 
+const decimal = (label: string, min: number, max: number, places = 2) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.replace(/[£,\s]/g, '') : v),
+    z
+      .string({ error: `${label} is required` })
+      .regex(
+        new RegExp(`^-?\\d{1,9}(\\.\\d{1,${places}})?$`),
+        `Enter a number for ${label.toLowerCase()}`,
+      )
+      .transform(Number)
+      .refine((n) => n >= min && n <= max, `${label} must be between ${min} and ${max}`),
+  );
+
 export const programmeTaskSchema = z.object({
   name: required(200, 'Name'),
   duration_days: wholeNumber('Duration', 0, 1000),
@@ -219,6 +236,7 @@ export const programmeTaskSchema = z.object({
   start_no_earlier_than: optionalDate,
   owner_id: optionalUuid,
   stage_id: optionalUuid,
+  credits: decimal('Credits', 0, 100000, 1).default(0),
   notes: optional(2000),
 });
 
@@ -230,6 +248,47 @@ export const frameworkStageSchema = z.object({
   name: required(40, 'Stage name'),
   summary: optional(300),
   starts_with_previous: checkbox,
+});
+
+/** The credit currency's settings (admins). */
+export const creditSettingsSchema = z.object({
+  credit_name: required(30, 'Name'),
+  credit_value_gbp: decimal('Value', 0.01, 100000),
+  credits_per_hour: decimal('Credits per hour', 0.01, 1000),
+  credit_expiry_months: wholeNumber('Expiry', 1, 60),
+  low_balance_percent: wholeNumber('Low-balance warning', 0, 100),
+});
+
+/** Credits bought by a client, or a correction (admins). */
+export const creditEntrySchema = z
+  .object({
+    kind: z.enum(['purchase', 'adjustment']),
+    credits: decimal('Credits', -100000, 100000, 1),
+    amount_gbp: z.preprocess(
+      (v) =>
+        v === '' || v === undefined ? null : typeof v === 'string' ? v.replace(/[£,\s]/g, '') : v,
+      z
+        .string()
+        .regex(/^\d{1,10}(\.\d{1,2})?$/, 'Enter an amount in pounds, e.g. 1450')
+        .transform(Number)
+        .nullable(),
+    ),
+    occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date'),
+    note: optional(500),
+  })
+  .refine((e) => e.credits !== 0, { message: 'Enter a number other than 0', path: ['credits'] })
+  .refine((e) => e.kind !== 'purchase' || e.credits > 0, {
+    message: 'A purchase adds credits, so it must be more than 0',
+    path: ['credits'],
+  });
+
+/** Time logged on an engagement. Duration is parsed by lib/credits.ts (parseDuration). */
+export const timeEntrySchema = z.object({
+  work_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date'),
+  task_id: optionalUuid,
+  user_id: z.uuid('Choose who did the work'),
+  note: optional(500),
+  billable: checkbox,
 });
 
 /** A question for the assistant (Ask). */

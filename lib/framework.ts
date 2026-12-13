@@ -16,6 +16,15 @@ export type TaskTemplate = {
   name: string;
   duration_days: number;
   sort_order: number;
+  credits: number;
+};
+export type GateTemplate = {
+  id: string;
+  stage_id: string;
+  body: string;
+  sort_order: number;
+  duration_days: number;
+  credits: number;
 };
 
 /** A task to add, with the keys of the tasks it follows (existing task ids or new keys). */
@@ -24,23 +33,24 @@ export type PlannedTask = {
   stageId: string;
   name: string;
   durationDays: number;
+  credits: number;
+  gateItemId: string | null;
   follows: string[];
 };
 
-/** The name of the milestone that closes a stage. */
-export const gateName = (stageName: string) => `${stageName} gate`;
-
 /**
- * Plans the tasks for the chosen stages, in order. Each stage's tasks run one after another and
- * end in a gate milestone. A stage marked starts_with_previous runs alongside the stage before it
- * (when that stage is also being added); the next stage then waits for both gates. The first
- * tasks follow `after`: the open ends of the existing programme, so a second round of stages
- * carries on from where the first finished.
+ * Plans the tasks for the chosen stages, in order. Each stage's standard tasks run one after
+ * another; its gate checklist items follow as sub-tasks (side by side, after the last standard
+ * task), and the stage is finished when they all are. A stage marked starts_with_previous runs
+ * alongside the stage before it (when that stage is also being added); the next stage then waits
+ * for both. The first tasks follow `after`: the open ends of the existing programme, so a second
+ * round of stages carries on from where the first finished.
  */
 export function planFramework(
   stages: FrameworkStage[],
   templates: TaskTemplate[],
   after: string[] = [],
+  gates: GateTemplate[] = [],
 ): PlannedTask[] {
   const ordered = [...stages].sort((a, b) => a.position - b.position);
   const out: PlannedTask[] = [];
@@ -60,19 +70,31 @@ export function planFramework(
         stageId: stage.id,
         name: t.name,
         durationDays: t.duration_days,
+        credits: t.credits,
+        gateItemId: null,
         follows,
       });
       follows = [key];
     });
-    const gate = `s${stage.position}-gate`;
-    out.push({
-      key: gate,
-      stageId: stage.id,
-      name: gateName(stage.name),
-      durationDays: 0,
-      follows,
-    });
-    frontier = alongside ? [...frontier, gate] : [gate];
+    const checks = gates
+      .filter((g) => g.stage_id === stage.id)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    const ends = checks.length
+      ? checks.map((g, j) => {
+          const key = `s${stage.position}-g${j + 1}`;
+          out.push({
+            key,
+            stageId: stage.id,
+            name: g.body,
+            durationDays: g.duration_days,
+            credits: g.credits,
+            gateItemId: g.id,
+            follows,
+          });
+          return key;
+        })
+      : follows;
+    frontier = alongside ? [...frontier, ...ends] : [...ends];
     previousStart = start;
   });
   return out;
@@ -110,42 +132,45 @@ export const acronym = (stages: { name: string; position: number }[]) =>
     .map((s) => s.name.trim().charAt(0).toUpperCase())
     .join('');
 
-/** Parses the Settings box of standard tasks: one per line, "Task name | days" (days optional). */
-export function parseTaskLines(
+export type TemplateLine = { name: string; duration_days: number; credits: number };
+
+/**
+ * Parses a Settings box: one line each, as "name | working days | credits". Days and credits are
+ * optional (defaults given), so a plain list of names also works.
+ */
+export function parseTemplateLines(
   text: string,
-): { ok: true; tasks: { name: string; duration_days: number }[] } | { ok: false; error: string } {
-  const tasks: { name: string; duration_days: number }[] = [];
+  what: 'task' | 'item',
+  defaults: { days: number; credits: number },
+): { ok: true; lines: TemplateLine[] } | { ok: false; error: string } {
+  const lines: TemplateLine[] = [];
   for (const [i, raw] of text.split(/\r?\n/).entries()) {
     const line = raw.trim();
     if (!line) continue;
-    const [namePart, daysPart] = line.split('|').map((p) => p.trim());
+    const [namePart, daysPart, creditsPart, ...rest] = line.split('|').map((p) => p.trim());
+    const n = i + 1;
+    if (rest.length) return { ok: false, error: `Line ${n}: use at most two | marks` };
     const name = namePart ?? '';
     if (name.length < 1 || name.length > 200)
-      return { ok: false, error: `Line ${i + 1}: give the task a name (up to 200 characters)` };
-    let days = 1;
-    if (daysPart !== undefined && daysPart !== '') {
+      return { ok: false, error: `Line ${n}: give the ${what} a name (up to 200 characters)` };
+    let days = defaults.days;
+    if (daysPart) {
       if (!/^\d+$/.test(daysPart) || Number(daysPart) > 1000)
-        return { ok: false, error: `Line ${i + 1}: days must be a whole number from 0 to 1000` };
+        return { ok: false, error: `Line ${n}: days must be a whole number from 0 to 1000` };
       days = Number(daysPart);
     }
-    tasks.push({ name, duration_days: days });
+    let credits = defaults.credits;
+    if (creditsPart) {
+      if (!/^\d{1,6}(\.\d)?$/.test(creditsPart))
+        return { ok: false, error: `Line ${n}: credits must be a number like 2 or 1.5` };
+      credits = Number(creditsPart);
+    }
+    lines.push({ name, duration_days: days, credits });
   }
-  if (tasks.length > 30) return { ok: false, error: 'Keep it to 30 tasks or fewer per stage' };
-  return { ok: true, tasks };
+  if (lines.length > 30) return { ok: false, error: `Keep it to 30 ${what}s or fewer per stage` };
+  return { ok: true, lines };
 }
 
-/** Parses the Settings box of gate checklist items: one per line. */
-export function parseGateLines(
-  text: string,
-): { ok: true; items: string[] } | { ok: false; error: string } {
-  const items: string[] = [];
-  for (const [i, raw] of text.split(/\r?\n/).entries()) {
-    const line = raw.trim();
-    if (!line) continue;
-    if (line.length > 200)
-      return { ok: false, error: `Line ${i + 1}: keep each item under 200 characters` };
-    items.push(line);
-  }
-  if (items.length > 30) return { ok: false, error: 'Keep it to 30 items or fewer per stage' };
-  return { ok: true, items };
-}
+/** Writes template lines back out for the Settings box. */
+export const formatTemplateLines = (lines: TemplateLine[]) =>
+  lines.map((l) => `${l.name} | ${l.duration_days} | ${l.credits}`).join('\n');

@@ -1,7 +1,7 @@
 import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
 import type { Database } from '@/lib/database.types';
 import { contactOptions, organisationOptions } from '@/lib/data/options';
-import { ENGAGEMENT_STATUSES, label } from '@/lib/schemas';
+import { BILLING_MODES, ENGAGEMENT_STATUSES, label } from '@/lib/schemas';
 import { saveEngagement } from './actions';
 
 type Engagement = Database['public']['Tables']['engagement']['Row'];
@@ -38,6 +38,12 @@ export async function EngagementForm({
         label="Status"
         defaultValue={engagement?.status ?? 'proposed'}
         options={ENGAGEMENT_STATUSES.map((s) => ({ value: s, label: label(s) }))}
+      />
+      <Select
+        name="billing_mode"
+        label="How credits are used"
+        defaultValue={engagement?.billing_mode ?? 'fixed'}
+        options={BILLING_MODES.map((m) => ({ value: m, label: label(m) }))}
       />
       <div className="grid gap-4 sm:grid-cols-3">
         <TextInput

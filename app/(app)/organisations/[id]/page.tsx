@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CreditSummary } from '@/components/CreditSummary';
 import { ActivityPanel, DiaryPanel, NotesPanel } from '@/components/RecordPanels';
 import {
   Badge,
@@ -12,7 +13,9 @@ import {
   quietButton,
 } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
+import { loadClientCredits } from '@/lib/data/credits';
 import { isUuid, must } from '@/lib/data/db';
+import { loadFramework } from '@/lib/data/framework';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { setOrganisationArchived } from '../actions';
@@ -43,6 +46,8 @@ export default async function OrganisationPage({ params }: Props) {
       .is('archived_at', null)
       .order('ref', { ascending: false }),
   ]);
+  const framework = await loadFramework();
+  const credits = await loadClientCredits(id, framework.credits);
   const people = must(contacts, 'contacts');
   const work = must(engagements, 'engagements');
 
@@ -187,6 +192,7 @@ export default async function OrganisationPage({ params }: Props) {
           <NotesPanel target="organisation" recordId={id} canWrite={session.canWrite} />
         </div>
         <div className="space-y-6">
+          <CreditSummary organisationId={id} credits={credits} settings={framework.credits} />
           <DiaryPanel target="organisation" recordId={id} canWrite={session.canWrite} />
           <ActivityPanel entityType="organisation" entityId={id} />
         </div>

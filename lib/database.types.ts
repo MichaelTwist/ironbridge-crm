@@ -111,6 +111,38 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"credit_ledger": {
+                  Row: {
+                    "amount_gbp": number | null,"created_at": string,"created_by": string | null,"credits": number,"engagement_id": string | null,"expires_on": string | null,"id": string,"kind": string,"note": string | null,"occurred_on": string,"organisation_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_gbp"?: number | null,"created_at"?: string,"created_by"?: string | null,"credits": number,"engagement_id"?: string | null,"expires_on"?: string | null,"id"?: string,"kind": string,"note"?: string | null,"occurred_on": string,"organisation_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "amount_gbp"?: number | null,"created_at"?: string,"created_by"?: string | null,"credits"?: number,"engagement_id"?: string | null,"expires_on"?: string | null,"id"?: string,"kind"?: string,"note"?: string | null,"occurred_on"?: string,"organisation_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "credit_ledger_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "credit_ledger_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_ledger_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"diary_entry": {
                   Row: {
                     "all_day": boolean,"contact_id": string | null,"created_at": string,"created_by": string | null,"details": string | null,"done_at": string | null,"ends_at": string | null,"engagement_id": string | null,"id": string,"kind": string,"location": string | null,"organisation_id": string | null,"starts_at": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -151,14 +183,14 @@ isOneToOne: false
                   ]
                 },"engagement": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"created_by": string | null,"end_date": string | null,"folder_url": string | null,"id": string,"lead_contact_id": string | null,"organisation_id": string,"ref": string,"start_date": string | null,"status": string,"summary": string | null,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number | null
+                    "archived_at": string | null,"billing_mode": string,"created_at": string,"created_by": string | null,"end_date": string | null,"folder_url": string | null,"id": string,"lead_contact_id": string | null,"organisation_id": string,"ref": string,"start_date": string | null,"status": string,"summary": string | null,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id": string,"ref": string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id": string,"ref": string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id"?: string,"ref"?: string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id"?: string,"ref"?: string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
                   }
                   Relationships: [
                     {
@@ -279,14 +311,14 @@ isOneToOne: false
                   ]
                 },"framework_gate_item": {
                   Row: {
-                    "body": string,"created_at": string,"created_by": string | null,"id": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "body": string,"created_at": string,"created_by": string | null,"credits": number,"duration_days": number,"id": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"id"?: string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"id"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -305,14 +337,14 @@ isOneToOne: false
                   ]
                 },"framework_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"credit_expiry_months": number,"credit_name": string,"credit_value_gbp": number,"credits_per_hour": number,"id": string,"low_balance_percent": number,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"name"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -345,14 +377,14 @@ isOneToOne: false
                   ]
                 },"framework_task_template": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"duration_days": number,"id": string,"name": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"credits": number,"duration_days": number,"id": string,"name": string,"sort_order": number,"stage_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"id"?: string,"name": string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"id"?: string,"name": string,"sort_order"?: number,"stage_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"id"?: string,"name"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"id"?: string,"name"?: string,"sort_order"?: number,"stage_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -481,17 +513,23 @@ isOneToOne: false
                   ]
                 },"programme_task": {
                   Row: {
-                    "completed_on": string | null,"created_at": string,"created_by": string | null,"duration_days": number,"engagement_id": string,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"stage_id": string | null,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "completed_on": string | null,"created_at": string,"created_by": string | null,"credits": number,"duration_days": number,"engagement_id": string,"gate_item_id": string | null,"id": string,"name": string,"notes": string | null,"owner_id": string | null,"percent_complete": number,"sort_order": number,"stage_id": string | null,"start_no_earlier_than": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id": string,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"engagement_id": string,"gate_item_id"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_days"?: number,"engagement_id"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "completed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"credits"?: number,"duration_days"?: number,"engagement_id"?: string,"gate_item_id"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"percent_complete"?: number,"sort_order"?: number,"stage_id"?: string | null,"start_no_earlier_than"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "programme_task_gate_item_fkey"
+      columns: ["tenant_id","gate_item_id"]
+isOneToOne: false
+      referencedRelation: "framework_gate_item"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "programme_task_stage_fkey"
       columns: ["tenant_id","stage_id"]
 isOneToOne: false
@@ -567,6 +605,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"time_entry": {
+                  Row: {
+                    "billable": boolean,"created_at": string,"created_by": string | null,"engagement_id": string,"id": string,"minutes": number,"note": string | null,"task_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"user_id": string,"work_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billable"?: boolean,"created_at"?: string,"created_by"?: string | null,"engagement_id": string,"id"?: string,"minutes": number,"note"?: string | null,"task_id"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"user_id": string,"work_date": string
+                  }
+                  Update: {
+                    "billable"?: boolean,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string,"id"?: string,"minutes"?: number,"note"?: string | null,"task_id"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_entry_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "time_entry_tenant_id_engagement_id_task_id_fkey"
+      columns: ["tenant_id","engagement_id","task_id"]
+isOneToOne: false
+      referencedRelation: "programme_task"
+      referencedColumns: ["tenant_id","engagement_id","id"]
+    },{
+      foreignKeyName: "time_entry_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "time_entry_tenant_id_user_id_fkey"
+      columns: ["tenant_id","user_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"weekly_report": {

@@ -80,6 +80,7 @@ export default async function TaskPage({ params }: Props) {
           <Panel>
             <TaskForm
               stages={stageOptions}
+              creditName={framework.credits.credit_name}
               engagementId={id}
               task={task}
               others={p.tasks
