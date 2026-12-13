@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { toInternational } from './phone';
 import { londonToUtc } from './time';
+import { MERGE_FIELDS, unknownMergeFields } from './campaign-email';
+import { ITEM_CHANNELS, ITEM_KINDS, ITEM_STATUSES } from './marketing-plan';
 
 /**
  * Form shapes for every CRM record. The database enforces the same limits; these give people a
@@ -65,6 +67,36 @@ export const LABELS: Record<string, string> = {
   new: 'New',
   contacted: 'Contacted',
   converted: 'Converted',
+  content: 'Content',
+  campaign: 'Campaign',
+  event: 'Event',
+  milestone: 'Milestone',
+  build: 'Build',
+  website: 'Website',
+  linkedin: 'LinkedIn',
+  email: 'Email',
+  events: 'Events',
+  pr: 'PR',
+  partners: 'Partners',
+  print: 'Print',
+  planned: 'Planned',
+  in_progress: 'In progress',
+  done: 'Done',
+  blocked: 'Blocked',
+  draft: 'Draft',
+  sending: 'Sending',
+  sent: 'Sent',
+  stopped: 'Stopped',
+  queued: 'Waiting to send',
+  delivered: 'Delivered',
+  bounced: 'Bounced',
+  complained: 'Marked as spam',
+  failed: 'Failed',
+  no_email: 'No email address',
+  archived: 'Archived',
+  do_not_contact: 'Do not contact',
+  unsubscribed: 'Unsubscribed',
+  no_consent: 'No consent recorded',
   admin: 'Admin',
   member: 'Member',
   viewer: 'Viewer',
@@ -89,8 +121,6 @@ export const LABELS: Record<string, string> = {
   confirmed: 'Confirmed',
   completed: 'Completed',
   cancelled: 'Cancelled',
-  draft: 'Draft',
-  sent: 'Sent',
   accepted: 'Accepted',
   declined: 'Declined',
   issued: 'Issued',
@@ -345,6 +375,56 @@ export const askSchema = z.object({
     .max(2000, 'Keep the question under 2,000 characters'),
 });
 
+const knownMergeFields = (v: string | null) => v === null || unknownMergeFields(v).length === 0;
+const mergeMessage = `Use only these merge fields: ${MERGE_FIELDS.map((f) => `{{${f}}}`).join(', ')}`;
+
+/** A campaign draft. The database refuses changes once it has been sent. */
+export const campaignSchema = z.object({
+  name: required(200, 'Name'),
+  subject: required(200, 'Subject').refine(knownMergeFields, mergeMessage),
+  preheader: optional(200).refine(knownMergeFields, mergeMessage),
+  body: required(20000, 'Message').refine(knownMergeFields, mergeMessage),
+  list_id: optionalUuid,
+  consent_only: checkbox,
+});
+
+export const mailingListSchema = z.object({
+  name: required(120, 'Name'),
+  description: optional(500),
+});
+
+const domain = optional(200)
+  .transform((v) => v?.toLowerCase().replace(/^@/, '') ?? null)
+  .refine(
+    (v) => v === null || /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(v),
+    'Enter a domain, e.g. reply.example.com',
+  );
+
+/** Who campaign email comes from and where replies go (Settings, admins). */
+export const emailSettingSchema = z
+  .object({
+    from_name: required(100, 'Sender name').refine(
+      (v) => !/[<>"\r\n]/.test(v),
+      'Leave out < > and quotation marks',
+    ),
+    from_email: optionalEmail,
+    reply_domain: domain,
+    forward_replies_to: optionalEmail,
+    footer_text: optional(1000),
+    sending_on: checkbox,
+  })
+  .superRefine((s, ctx) => {
+    if (!s.sending_on) return;
+    const need = [
+      ['from_email', 'Needed before sending is switched on'],
+      ['reply_domain', 'Needed before sending is switched on'],
+      ['forward_replies_to', 'Needed before sending is switched on'],
+      ['footer_text', 'Needed before sending is switched on (UK law asks for company details)'],
+    ] as const;
+    for (const [key, message] of need)
+      if (!s[key]) ctx.addIssue({ code: 'custom', message, path: [key] });
+  });
+
 /** An optional number (empty becomes null). */
 const optionalDecimal = (label: string, min: number, max: number, places = 2) =>
   z.preprocess(
@@ -404,6 +484,43 @@ export const trialResultSchema = z.object({
   decision: z.enum(TRIAL_DECISIONS).default('pending'),
   note: optional(2000),
 });
+
+/** A marketing plan. */
+export const marketingPlanSchema = z
+  .object({
+    name: required(200, 'Name'),
+    summary: optional(4000),
+    starts_on: optionalDate,
+    ends_on: optionalDate,
+  })
+  .refine((p) => !p.starts_on || !p.ends_on || p.ends_on >= p.starts_on, {
+    message: 'The end must be on or after the start',
+    path: ['ends_on'],
+  });
+
+/** An activity or build task in a marketing plan. */
+export const marketingItemSchema = z
+  .object({
+    ref: z
+      .string({ error: 'Ref is required' })
+      .trim()
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$/, 'Letters, numbers, dots or dashes, e.g. MKT-050'),
+    workstream: optional(60),
+    title: required(200, 'Title'),
+    kind: z.enum(ITEM_KINDS),
+    channel: z.preprocess((v) => (v === '' ? null : v), z.enum(ITEM_CHANNELS).nullable()),
+    start_on: optionalDate,
+    due_on: optionalDate,
+    owner_id: optionalUuid,
+    status: z.enum(ITEM_STATUSES),
+    notes: optional(2000),
+    link_url: optionalUrl(/^https:\/\//, 'Paste the full link (https://...)'),
+    campaign_id: optionalUuid,
+  })
+  .refine((i) => !i.start_on || !i.due_on || i.due_on >= i.start_on, {
+    message: 'The due date must be on or after the start',
+    path: ['due_on'],
+  });
 
 // ------------------------------------------------------------------------------------ books
 

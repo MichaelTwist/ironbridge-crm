@@ -10,6 +10,8 @@ export const APP_SECTIONS = [
   'search',
   'reports',
   'ask',
+  'campaigns',
+  'marketing',
   'books',
 ] as const;
 

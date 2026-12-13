@@ -3,7 +3,13 @@
 import { redirect } from 'next/navigation';
 import { requireSession } from '@/lib/auth/session';
 import { dbErrorState, isUuid } from '@/lib/data/db';
-import { alertSettingSchema, fieldErrors, formObject, type FormState } from '@/lib/schemas';
+import {
+  alertSettingSchema,
+  emailSettingSchema,
+  fieldErrors,
+  formObject,
+  type FormState,
+} from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 
 /** Saves where new-enquiry alerts go. Admins only (the database refuses anyone else). */
@@ -50,4 +56,19 @@ export async function deleteNonWorkingDay(formData: FormData) {
   const { error } = await supabase.from('non_working_day').delete().eq('id', id);
   if (error) throw new Error(`Could not remove the day (${error.code})`);
   redirect('/settings#working-days');
+}
+
+/** Saves who campaign email comes from and where replies go. Admins only (the database refuses anyone else). */
+export async function saveEmailSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireSession('/settings');
+  if (session.role !== 'admin') return { error: 'Only an admin can change email settings.' };
+  const raw = formObject(formData);
+  const parsed = emailSettingSchema.safeParse(raw);
+  if (!parsed.success) return fieldErrors(parsed.error, raw);
+  const supabase = await supabaseServer();
+  const { error } = await supabase
+    .from('email_setting')
+    .upsert({ ...parsed.data, tenant_id: session.tenantId }, { onConflict: 'tenant_id' });
+  if (error) return { ...dbErrorState(error, 'email settings'), values: raw };
+  redirect('/settings?saved=1#campaign-email');
 }
