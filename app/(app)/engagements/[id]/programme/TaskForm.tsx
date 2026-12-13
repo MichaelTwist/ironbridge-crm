@@ -15,12 +15,14 @@ export function TaskForm({
   others,
   follows,
   owners,
+  stages,
 }: {
   engagementId: string;
   task?: ProgrammeTaskRow;
   others: { id: string; name: string; number: number }[];
   follows: string[];
   owners: { value: string; label: string }[];
+  stages: { value: string; label: string }[];
 }) {
   const following = new Set(follows);
   return (
@@ -52,6 +54,14 @@ export function TaskForm({
           hint="Optional"
         />
       </div>
+      {stages.length > 0 && (
+        <Select
+          name="stage_id"
+          label="Stage"
+          defaultValue={task?.stage_id ?? ''}
+          options={[{ value: '', label: 'No stage' }, ...stages]}
+        />
+      )}
       <Select
         name="owner_id"
         label="Owner"

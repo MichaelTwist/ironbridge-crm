@@ -11,6 +11,7 @@ export type ProgrammeTaskRow = {
   start_no_earlier_than: string | null;
   percent_complete: number;
   owner_id: string | null;
+  stage_id: string | null;
   sort_order: number;
   notes: string | null;
 };
@@ -42,7 +43,7 @@ export async function loadProgramme(
     supabase
       .from('programme_task')
       .select(
-        'id, name, duration_days, start_no_earlier_than, percent_complete, owner_id, sort_order, notes',
+        'id, name, duration_days, start_no_earlier_than, percent_complete, owner_id, stage_id, sort_order, notes',
       )
       .eq('engagement_id', engagementId)
       .order('sort_order')

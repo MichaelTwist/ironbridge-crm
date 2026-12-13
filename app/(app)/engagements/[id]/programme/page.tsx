@@ -5,6 +5,7 @@ import { Badge, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { userOptions } from '@/lib/data/options';
+import { loadFramework } from '@/lib/data/framework';
 import { loadProgramme } from '@/lib/data/programme';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
@@ -31,7 +32,11 @@ export default async function ProgrammePage({ params }: Props) {
     'engagement',
   );
   if (!e) notFound();
-  const p = await loadProgramme(id, e.start_date);
+  const [p, framework] = await Promise.all([loadProgramme(id, e.start_date), loadFramework()]);
+  const stageOptions = framework.stages.map((s) => ({
+    value: s.id,
+    label: `${s.position}. ${s.name}`,
+  }));
   const owners = await userOptions();
   const ownerName = new Map(owners.map((o) => [o.value, o.label]));
   const number = new Map(p.tasks.map((t, i) => [t.id, i + 1]));
@@ -52,6 +57,11 @@ export default async function ProgrammePage({ params }: Props) {
         </Link>
       </nav>
       <PageHeader
+        actions={
+          <Link className={linkClass} href={`/engagements/${id}/framework`}>
+            {framework.name} stages and gates
+          </Link>
+        }
         title={`Programme: ${e.title}`}
         eyebrow={
           e.organisation && (
@@ -91,7 +101,13 @@ export default async function ProgrammePage({ params }: Props) {
 
       {p.tasks.length === 0 ? (
         <div className="mb-6 rounded-panel border border-line bg-surface">
-          <Empty>No programme yet. Add the first task or milestone below.</Empty>
+          <Empty>
+            No programme yet. Add the first task below, or{' '}
+            <Link className={linkClass} href={`/engagements/${id}/framework`}>
+              apply {framework.name}
+            </Link>{' '}
+            to add the standard stages.
+          </Empty>
         </div>
       ) : (
         p.schedule && (
@@ -103,6 +119,14 @@ export default async function ProgrammePage({ params }: Props) {
               today={today}
               nonWorking={p.nonWorking}
               hrefFor={(t) => `/engagements/${id}/programme/${t}`}
+              stageOf={
+                framework.stages.length
+                  ? (taskId) => {
+                      const sid = p.tasks.find((t) => t.id === taskId)?.stage_id;
+                      return framework.stages.find((s) => s.id === sid) ?? null;
+                    }
+                  : undefined
+              }
             />
             <p className="text-sm text-muted">
               Red bars are critical: any delay moves the finish date. Blue bars have spare time
@@ -115,6 +139,7 @@ export default async function ProgrammePage({ params }: Props) {
                     <tr>
                       <th className="py-2 pr-2">#</th>
                       <th className="py-2 pr-2">Task</th>
+                      <th className="py-2 pr-2">Stage</th>
                       <th className="py-2 pr-2">Days</th>
                       <th className="py-2 pr-2">Start</th>
                       <th className="py-2 pr-2">Finish</th>
@@ -139,6 +164,9 @@ export default async function ProgrammePage({ params }: Props) {
                             </Link>{' '}
                             {t.duration_days === 0 && <Badge tone="proposed">Milestone</Badge>}{' '}
                             {s.critical && <Badge tone="deadline">Critical</Badge>}
+                          </td>
+                          <td className="py-2 pr-2">
+                            {framework.stages.find((st) => st.id === t.stage_id)?.name ?? ''}
                           </td>
                           <td className="py-2 pr-2 tabular-nums">{t.duration_days}</td>
                           <td className="py-2 pr-2 whitespace-nowrap">
@@ -202,6 +230,7 @@ export default async function ProgrammePage({ params }: Props) {
       {session.canWrite && (
         <Panel title="Add a task or milestone">
           <TaskForm
+            stages={stageOptions}
             engagementId={id}
             others={p.tasks.map((t) => ({ id: t.id, name: t.name, number: number.get(t.id)! }))}
             follows={p.tasks.length ? [p.tasks[p.tasks.length - 1]!.id] : []}

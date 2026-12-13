@@ -14,6 +14,7 @@ export function Gantt({
   today,
   nonWorking,
   hrefFor,
+  stageOf,
 }: {
   tasks: { id: string; name: string; duration_days: number; percent_complete: number }[];
   links: { predecessor_id: string; successor_id: string }[];
@@ -21,6 +22,8 @@ export function Gantt({
   today: string;
   nonWorking: string[];
   hrefFor: (taskId: string) => string;
+  /** The framework stage a task belongs to, if any: shown as its initial and a row band. */
+  stageOf?: (taskId: string) => { name: string; position: number } | null;
 }) {
   if (tasks.length === 0) return null;
   const rows = tasks.map((t) => ({ t, s: schedule.tasks.get(t.id)! }));
@@ -80,22 +83,46 @@ export function Gantt({
           />
         ))}
         {/* Row stripes and labels */}
-        {rows.map((r, i) => (
-          <g key={r.t.id}>
-            <line
-              x1={0}
-              x2={width}
-              y1={HEAD + (i + 1) * ROW}
-              y2={HEAD + (i + 1) * ROW}
-              className="stroke-stripe"
-            />
-            <a href={hrefFor(r.t.id)}>
-              <text x={10} y={yMid(i) + 4} className="fill-network">
-                {r.t.name.length > 30 ? `${r.t.name.slice(0, 29)}…` : r.t.name}
-              </text>
-            </a>
-          </g>
-        ))}
+        {rows.map((r, i) => {
+          const stage = stageOf?.(r.t.id) ?? null;
+          const indent = stageOf ? 32 : 10;
+          const max = stageOf ? 27 : 30;
+          return (
+            <g key={r.t.id}>
+              {stage && stage.position % 2 === 0 && (
+                <rect x={0} y={HEAD + i * ROW} width={LABEL} height={ROW} className="fill-paper" />
+              )}
+              {stage && (
+                <g>
+                  <title>{`Stage ${stage.position}: ${stage.name}`}</title>
+                  <circle cx={16} cy={yMid(i)} r={9} className="fill-network-soft stroke-network" />
+                  <text
+                    x={16}
+                    y={yMid(i) + 4}
+                    textAnchor="middle"
+                    fontSize={11}
+                    fontWeight={700}
+                    className="fill-network"
+                  >
+                    {stage.name.trim().charAt(0).toUpperCase()}
+                  </text>
+                </g>
+              )}
+              <line
+                x1={0}
+                x2={width}
+                y1={HEAD + (i + 1) * ROW}
+                y2={HEAD + (i + 1) * ROW}
+                className="stroke-stripe"
+              />
+              <a href={hrefFor(r.t.id)}>
+                <text x={indent} y={yMid(i) + 4} className="fill-network">
+                  {r.t.name.length > max ? `${r.t.name.slice(0, max - 1)}…` : r.t.name}
+                </text>
+              </a>
+            </g>
+          );
+        })}
         {/* Month and week scale */}
         <line x1={LABEL} x2={LABEL} y1={0} y2={height} className="stroke-line" />
         {sc.months.map((m) => (
