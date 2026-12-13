@@ -68,7 +68,32 @@ export const LABELS: Record<string, string> = {
   admin: 'Admin',
   member: 'Member',
   viewer: 'Viewer',
+  mapped: 'Mapped',
+  improving: 'Improving',
+  improved: 'Improved',
+  red: 'Red',
+  amber: 'Amber',
+  green: 'Green',
+  idea: 'Idea',
+  shortlisted: 'Shortlisted',
+  trial: 'On trial',
+  embedded: 'Embedded',
+  dropped: 'Dropped',
+  pending: 'Decision pending',
+  embed: 'Embed',
+  change: 'Change and re-run',
+  stop: 'Stop',
 };
+export const PROCESS_STATUSES = ['mapped', 'improving', 'improved'] as const;
+export const RAGS = ['red', 'amber', 'green'] as const;
+export const OPPORTUNITY_STATUSES = [
+  'idea',
+  'shortlisted',
+  'trial',
+  'embedded',
+  'dropped',
+] as const;
+export const TRIAL_DECISIONS = ['pending', 'embed', 'change', 'stop'] as const;
 export const label = (key: string | null | undefined) => (key ? (LABELS[key] ?? key) : '');
 
 export const organisationSchema = z.object({
@@ -86,6 +111,7 @@ export const organisationSchema = z.object({
       'Companies House numbers are 8 characters',
     ),
   sector: optional(100),
+  folder_url: optionalUrl(/^https:\/\//, 'Paste the full folder link (https://...)'),
 });
 
 export const contactSchema = z.object({
@@ -298,4 +324,64 @@ export const askSchema = z.object({
     .trim()
     .min(3, 'Type a question')
     .max(2000, 'Keep the question under 2,000 characters'),
+});
+
+/** An optional number (empty becomes null). */
+const optionalDecimal = (label: string, min: number, max: number, places = 2) =>
+  z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    decimal(label, min, max, places).nullable(),
+  );
+const optionalWhole = (label: string, min: number, max: number) =>
+  z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    wholeNumber(label, min, max).nullable(),
+  );
+
+/** A discovery session with a client. */
+export const discoverySessionSchema = z.object({
+  held_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date'),
+  engagement_id: optionalUuid,
+  notes: optional(5000),
+});
+
+/** The client registers (FORGE phase 4). */
+export const clientProcessSchema = z.object({
+  name: required(200, 'Name'),
+  owner_name: optional(120),
+  description: optional(5000),
+  hours_per_month: optionalDecimal('Hours a month', 0, 100000, 1),
+  cost_per_hour_gbp: optionalDecimal('Cost an hour', 0, 10000),
+  waste_percent: optionalWhole('Waste', 0, 100),
+  status: z.enum(PROCESS_STATUSES).default('mapped'),
+  document_url: optionalUrl(/^https:\/\//, 'Paste the full link (https://...)'),
+  engagement_id: optionalUuid,
+});
+export const complianceItemSchema = z.object({
+  title: required(200, 'Finding'),
+  area: optional(80),
+  rag: z.enum(RAGS).default('amber'),
+  due_on: optionalDate,
+  owner_name: optional(120),
+  note: optional(2000),
+  engagement_id: optionalUuid,
+});
+export const opportunitySchema = z.object({
+  title: required(200, 'Idea'),
+  description: optional(5000),
+  process_id: optionalUuid,
+  value_gbp_year: optionalDecimal('Value a year', 0, 100000000),
+  effort: optionalWhole('Effort', 1, 5),
+  risk: optionalWhole('Risk', 1, 5),
+  status: z.enum(OPPORTUNITY_STATUSES).default('idea'),
+  engagement_id: optionalUuid,
+});
+export const trialResultSchema = z.object({
+  title: required(200, 'Trial'),
+  opportunity_id: optionalUuid,
+  measured_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date'),
+  hours_saved_month: optionalDecimal('Hours saved a month', -100000, 100000, 1),
+  gbp_saved_month: optionalDecimal('Pounds saved a month', -10000000, 10000000),
+  decision: z.enum(TRIAL_DECISIONS).default('pending'),
+  note: optional(2000),
 });

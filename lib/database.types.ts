@@ -5,7 +5,45 @@ export type Database = {
   
   "public": {
           Tables: {
-            "alert_setting": {
+            "ai_opportunity": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"description": string | null,"effort": number | null,"engagement_id": string | null,"id": string,"organisation_id": string,"process_id": string | null,"risk": number | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp_year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"organisation_id": string,"process_id"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string,"process_id"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_opportunity_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ai_opportunity_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_opportunity_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "ai_opportunity_tenant_id_process_id_fkey"
+      columns: ["tenant_id","process_id"]
+isOneToOne: false
+      referencedRelation: "client_process"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"alert_setting": {
                   Row: {
                     "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"report_email_on": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
                   }
@@ -83,6 +121,70 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"client_compliance_item": {
+                  Row: {
+                    "area": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"engagement_id": string | null,"id": string,"note": string | null,"organisation_id": string,"owner_name": string | null,"rag": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"engagement_id"?: string | null,"id"?: string,"note"?: string | null,"organisation_id": string,"owner_name"?: string | null,"rag"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "area"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"engagement_id"?: string | null,"id"?: string,"note"?: string | null,"organisation_id"?: string,"owner_name"?: string | null,"rag"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_compliance_item_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "client_compliance_item_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_compliance_item_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"client_process": {
+                  Row: {
+                    "cost_per_hour_gbp": number | null,"created_at": string,"created_by": string | null,"description": string | null,"document_url": string | null,"engagement_id": string | null,"hours_per_month": number | null,"id": string,"name": string,"organisation_id": string,"owner_name": string | null,"status": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"waste_percent": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost_per_hour_gbp"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"document_url"?: string | null,"engagement_id"?: string | null,"hours_per_month"?: number | null,"id"?: string,"name": string,"organisation_id": string,"owner_name"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"waste_percent"?: number | null
+                  }
+                  Update: {
+                    "cost_per_hour_gbp"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"document_url"?: string | null,"engagement_id"?: string | null,"hours_per_month"?: number | null,"id"?: string,"name"?: string,"organisation_id"?: string,"owner_name"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"waste_percent"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_process_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "client_process_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "client_process_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"contact": {
@@ -175,6 +277,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "diary_entry_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"discovery_answer": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"question_id": string | null,"score": number | null,"session_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"question_id"?: string | null,"score"?: number | null,"session_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"question_id"?: string | null,"score"?: number | null,"session_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discovery_answer_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_answer_tenant_id_question_id_fkey"
+      columns: ["tenant_id","question_id"]
+isOneToOne: false
+      referencedRelation: "discovery_question"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "discovery_answer_tenant_id_session_id_fkey"
+      columns: ["tenant_id","session_id"]
+isOneToOne: false
+      referencedRelation: "discovery_session"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"discovery_question": {
+                  Row: {
+                    "active": boolean,"body": string,"category": string,"created_at": string,"created_by": string | null,"guidance": string | null,"id": string,"sort_order": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"body": string,"category": string,"created_at"?: string,"created_by"?: string | null,"guidance"?: string | null,"id"?: string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"guidance"?: string | null,"id"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discovery_question_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"discovery_session": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"engagement_id": string | null,"held_on": string,"id": string,"notes": string | null,"organisation_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"held_on": string,"id"?: string,"notes"?: string | null,"organisation_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"held_on"?: string,"id"?: string,"notes"?: string | null,"organisation_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discovery_session_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "discovery_session_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_session_tenant_id_organisation_id_fkey"
       columns: ["tenant_id","organisation_id"]
 isOneToOne: false
       referencedRelation: "organisation"
@@ -461,14 +647,14 @@ isOneToOne: false
                   ]
                 },"organisation": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
+                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -642,6 +828,38 @@ isOneToOne: false
       columns: ["tenant_id","user_id"]
 isOneToOne: false
       referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"trial_result": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"decision": string,"gbp_saved_month": number | null,"hours_saved_month": number | null,"id": string,"measured_on": string,"note": string | null,"opportunity_id": string | null,"organisation_id": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"decision"?: string,"gbp_saved_month"?: number | null,"hours_saved_month"?: number | null,"id"?: string,"measured_on": string,"note"?: string | null,"opportunity_id"?: string | null,"organisation_id": string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"decision"?: string,"gbp_saved_month"?: number | null,"hours_saved_month"?: number | null,"id"?: string,"measured_on"?: string,"note"?: string | null,"opportunity_id"?: string | null,"organisation_id"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trial_result_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trial_result_tenant_id_opportunity_id_fkey"
+      columns: ["tenant_id","opportunity_id"]
+isOneToOne: false
+      referencedRelation: "ai_opportunity"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "trial_result_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
       referencedColumns: ["tenant_id","id"]
     }
                   ]

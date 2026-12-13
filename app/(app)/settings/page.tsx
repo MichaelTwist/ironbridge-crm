@@ -40,6 +40,12 @@ export default async function SettingsPage({
               Change the framework
             </Link>
           </p>
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            The questions asked in discovery sessions, which make the Bridge Score.{' '}
+            <Link className={linkClass} href="/settings/discovery">
+              Change the discovery questions
+            </Link>
+          </p>
         </Panel>
       </div>
       <Panel title="New enquiry alerts">

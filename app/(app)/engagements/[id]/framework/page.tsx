@@ -36,7 +36,7 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
     await supabase
       .from('engagement')
       .select(
-        'id, ref, title, start_date, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name)',
+        'id, ref, title, start_date, folder_url, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name, folder_url)',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -90,6 +90,7 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
   });
   // For a second round, start after the foundation: the stages after the last one that runs
   // alongside its predecessor (FORGE: Reimagine, Gauge and Embed).
+  const folder = e.folder_url ?? e.organisation?.folder_url ?? null;
   const lastAlongside = f.stages.reduce((m, s, i) => (s.starts_with_previous ? i : m), -1);
   const unstaged = programme.tasks.filter((t) => !t.stage_id || !stageIds.has(t.stage_id));
   const hasStagedTasks = programme.tasks.length > unstaged.length;
@@ -183,6 +184,16 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
                       · {formatMinutes(minutes)} logged ({burn.percent}% of the weight)
                     </span>
                   )}
+                </p>
+              )}
+              {folder && (
+                <p className="mt-2 text-sm">
+                  <a className={linkClass} href={folder} target="_blank" rel="noopener noreferrer">
+                    Files
+                  </a>{' '}
+                  <span className="text-muted">
+                    (folder {String(s.position).padStart(2, '0')} {s.name})
+                  </span>
                 </p>
               )}
               <h3 className="mt-4 text-xs font-semibold tracking-wide text-muted uppercase">
