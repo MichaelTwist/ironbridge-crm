@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireWriter } from '@/lib/auth/session';
 import { dbErrorState, isUuid, must } from '@/lib/data/db';
@@ -117,4 +118,36 @@ export async function setTaskProgress(formData: FormData) {
     .eq('id', id);
   if (error) throw new Error(`Could not update the task (${error.code})`);
   revalidatePath(`/engagements/${engagementId}`, 'layout');
+}
+
+const dragSchema = z.union([
+  z.object({
+    engagementId: z.uuid(),
+    taskId: z.uuid(),
+    start_no_earlier_than: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    engagementId: z.uuid(),
+    taskId: z.uuid(),
+    duration_days: z.number().int().min(1).max(1000),
+  }),
+]);
+
+/** A bar dragged on the Gantt chart: a new earliest start, or a new length in working days. */
+export async function dragProgrammeTask(input: unknown): Promise<{ error?: string }> {
+  await requireWriter();
+  const parsed = dragSchema.safeParse(input);
+  if (!parsed.success) return { error: 'That change could not be read. Try again.' };
+  const { engagementId, taskId, ...change } = parsed.data;
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase
+    .from('programme_task')
+    .update(change)
+    .eq('id', taskId)
+    .eq('engagement_id', engagementId)
+    .select('id');
+  if (error) return { error: `Could not save the change (${error.code}).` };
+  if (!data?.length) return { error: 'You cannot change this programme.' };
+  revalidatePath(`/engagements/${engagementId}`, 'layout');
+  return {};
 }

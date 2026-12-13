@@ -5,6 +5,7 @@ import { dangerButton, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { userOptions } from '@/lib/data/options';
+import { loadFramework } from '@/lib/data/framework';
 import { loadProgramme } from '@/lib/data/programme';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate } from '@/lib/time';
@@ -29,7 +30,11 @@ export default async function TaskPage({ params }: Props) {
     'engagement',
   );
   if (!e) notFound();
-  const p = await loadProgramme(id, e.start_date);
+  const [p, framework] = await Promise.all([loadProgramme(id, e.start_date), loadFramework()]);
+  const stageOptions = framework.stages.map((s) => ({
+    value: s.id,
+    label: `${s.position}. ${s.name}`,
+  }));
   const task = p.tasks.find((t) => t.id === taskId);
   if (!task) redirect(`/engagements/${id}/programme`);
   const s = p.schedule?.tasks.get(taskId);
@@ -74,6 +79,8 @@ export default async function TaskPage({ params }: Props) {
         {session.canWrite ? (
           <Panel>
             <TaskForm
+              stages={stageOptions}
+              creditName={framework.credits.credit_name}
               engagementId={id}
               task={task}
               others={p.tasks

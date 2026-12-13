@@ -15,7 +15,11 @@ import {
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { contactOptions } from '@/lib/data/options';
+import { loadClientCredits } from '@/lib/data/credits';
+import { loadFramework, loadGateChecks } from '@/lib/data/framework';
+import { CreditSummary } from '@/components/CreditSummary';
 import { loadProgramme } from '@/lib/data/programme';
+import { stageStatus } from '@/lib/framework';
 import { formatGbp } from '@/lib/money';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -51,7 +55,30 @@ export default async function EngagementPage({ params }: Props) {
   );
   const options = session.canWrite ? await contactOptions() : [];
   const linked = new Set(people.map((p) => p.contact?.id));
-  const programme = await loadProgramme(id, e.start_date);
+  const [programme, framework, checks] = await Promise.all([
+    loadProgramme(id, e.start_date),
+    loadFramework(),
+    loadGateChecks(id),
+  ]);
+  const credits = e.organisation
+    ? await loadClientCredits(e.organisation.id, framework.credits)
+    : null;
+  const ticked = new Set(checks.map((c) => c.gate_item_id));
+  const stages = framework.stages.map((s) => {
+    const items = framework.gateItems.filter((g) => g.stage_id === s.id);
+    return {
+      s,
+      done: items.filter((g) => ticked.has(g.id)).length,
+      of: items.length,
+      status: stageStatus({
+        gateItems: items.length,
+        ticked: items.filter((g) => ticked.has(g.id)).length,
+        taskPercents: programme.tasks
+          .filter((t) => t.stage_id === s.id)
+          .map((t) => t.percent_complete),
+      }),
+    };
+  });
   const today = londonDate(new Date().toISOString());
   const nextUp = programme.schedule
     ? programme.tasks
@@ -131,6 +158,40 @@ export default async function EngagementPage({ params }: Props) {
             />
             {e.summary && <p className="mt-4 whitespace-pre-wrap">{e.summary}</p>}
           </Panel>
+          {stages.length > 0 && (
+            <Panel
+              title={framework.name}
+              actions={
+                <Link className={`${linkClass} text-sm`} href={`/engagements/${id}/framework`}>
+                  Stages and gates
+                </Link>
+              }
+            >
+              <ol className="grid gap-2 sm:grid-cols-5">
+                {stages.map(({ s, done, of, status }) => (
+                  <li
+                    key={s.id}
+                    className={`rounded-tile border p-2 text-sm ${
+                      status === 'gate_passed'
+                        ? 'border-ok bg-ok-soft'
+                        : status === 'in_progress'
+                          ? 'border-network bg-network-soft'
+                          : 'border-line'
+                    }`}
+                  >
+                    <span className="block font-semibold">{s.name}</span>
+                    <span className="text-xs text-muted">
+                      {status === 'gate_passed'
+                        ? 'Gate passed'
+                        : status === 'in_progress'
+                          ? `In progress · ${done}/${of}`
+                          : 'Not started'}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          )}
           <Panel
             title="Programme"
             actions={
@@ -232,6 +293,24 @@ export default async function EngagementPage({ params }: Props) {
           <NotesPanel target="engagement" recordId={id} canWrite={session.canWrite} />
         </div>
         <div className="space-y-6">
+          {credits && e.organisation && (
+            <CreditSummary
+              organisationId={e.organisation.id}
+              credits={credits}
+              settings={framework.credits}
+              engagementId={id}
+            />
+          )}
+          <Panel
+            title="Time"
+            actions={
+              <Link className={`${linkClass} text-sm`} href={`/engagements/${id}/time`}>
+                {session.canWrite ? 'Log time' : 'View time'}
+              </Link>
+            }
+          >
+            <p className="text-sm text-muted">Billed on: {label(e.billing_mode)}.</p>
+          </Panel>
           <DiaryPanel target="engagement" recordId={id} canWrite={session.canWrite} />
           <ActivityPanel entityType="engagement" entityId={id} />
         </div>

@@ -15,12 +15,16 @@ export function TaskForm({
   others,
   follows,
   owners,
+  stages,
+  creditName,
 }: {
   engagementId: string;
   task?: ProgrammeTaskRow;
   others: { id: string; name: string; number: number }[];
   follows: string[];
   owners: { value: string; label: string }[];
+  stages: { value: string; label: string }[];
+  creditName: string;
 }) {
   const following = new Set(follows);
   return (
@@ -28,7 +32,7 @@ export function TaskForm({
       <input type="hidden" name="engagement_id" value={engagementId} />
       {task && <input type="hidden" name="id" value={task.id} />}
       <TextInput name="name" label="Task or milestone" defaultValue={task?.name} required />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         <TextInput
           name="duration_days"
           label="Duration (working days)"
@@ -51,7 +55,23 @@ export function TaskForm({
           defaultValue={task?.start_no_earlier_than}
           hint="Optional"
         />
+        <TextInput
+          name="credits"
+          label={creditName}
+          inputMode="decimal"
+          defaultValue={task?.credits ?? 0}
+          hint="Allocated to this task"
+          required
+        />
       </div>
+      {stages.length > 0 && (
+        <Select
+          name="stage_id"
+          label="Stage"
+          defaultValue={task?.stage_id ?? ''}
+          options={[{ value: '', label: 'No stage' }, ...stages]}
+        />
+      )}
       <Select
         name="owner_id"
         label="Owner"
