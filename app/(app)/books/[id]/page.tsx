@@ -260,24 +260,27 @@ export default async function DocumentPage({ params, searchParams }: Props) {
 
         {doc.notes && <p className="mt-8 text-sm whitespace-pre-line">{doc.notes}</p>}
 
-        {!isQuote && (settings.bank_sort_code || settings.invoice_note) && (
-          <div className="mt-8 text-sm">
-            {settings.bank_sort_code && settings.bank_account_number && (
-              <>
-                <p className="font-semibold">How to pay</p>
-                <p>
-                  Bank transfer to {settings.bank_account_name ?? settings.legal_name}
-                  {settings.bank_name ? `, ${settings.bank_name}` : ''}. Sort code{' '}
-                  {settings.bank_sort_code}, account {settings.bank_account_number}. Please quote{' '}
-                  {doc.ref ?? 'the invoice number'}.
-                </p>
-              </>
-            )}
-            {settings.invoice_note && (
-              <p className="mt-2 whitespace-pre-line">{settings.invoice_note}</p>
-            )}
-          </div>
-        )}
+        {!isQuote &&
+          doc.status !== 'paid' &&
+          doc.status !== 'void' &&
+          (settings.bank_sort_code || settings.invoice_note) && (
+            <div className="mt-8 text-sm">
+              {settings.bank_sort_code && settings.bank_account_number && (
+                <>
+                  <p className="font-semibold">How to pay</p>
+                  <p>
+                    Bank transfer to {settings.bank_account_name ?? settings.legal_name}
+                    {settings.bank_name ? `, ${settings.bank_name}` : ''}. Sort code{' '}
+                    {settings.bank_sort_code}, account {settings.bank_account_number}. Please quote{' '}
+                    {doc.ref ?? 'the invoice number'}.
+                  </p>
+                </>
+              )}
+              {settings.invoice_note && (
+                <p className="mt-2 whitespace-pre-line">{settings.invoice_note}</p>
+              )}
+            </div>
+          )}
 
         <p className="mt-10 border-t border-line pt-3 text-xs text-muted">
           {settings.legal_name}

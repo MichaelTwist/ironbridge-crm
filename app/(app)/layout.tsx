@@ -9,7 +9,7 @@ import { signOut } from '@/app/sign-in/actions';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr] print:block">
       <aside className="border-b print:hidden border-line bg-surface lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
         <div className="hidden px-5 pt-6 pb-4 lg:block">
           <Link href="/home" aria-label="Home">
