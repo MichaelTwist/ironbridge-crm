@@ -1,0 +1,116 @@
+import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
+import { contactOptions, engagementOptions, organisationOptions } from '@/lib/data/options';
+import { saveDocument } from './actions';
+
+type Doc = {
+  id: string;
+  kind: string;
+  organisation_id: string;
+  contact_id: string | null;
+  engagement_id: string | null;
+  title: string;
+  issue_date: string | null;
+  valid_until: string | null;
+  customer_reference: string | null;
+  notes: string | null;
+};
+
+/** The heading details of a quote or invoice. Lines are added on the document's own page. */
+export async function DocumentForm({
+  kind,
+  doc,
+  organisationId,
+  engagementId,
+}: {
+  kind: 'quote' | 'invoice';
+  doc?: Doc;
+  organisationId?: string | null;
+  engagementId?: string | null;
+}) {
+  const [orgs, people, engagements] = await Promise.all([
+    organisationOptions(),
+    contactOptions(),
+    engagementOptions(),
+  ]);
+  return (
+    <ActionForm action={saveDocument} className="max-w-2xl space-y-4">
+      {doc && <input type="hidden" name="id" value={doc.id} />}
+      <input type="hidden" name="kind" value={kind} />
+      <TextInput
+        name="title"
+        label="Title"
+        defaultValue={doc?.title}
+        required
+        hint={
+          kind === 'quote'
+            ? 'A short name the client will recognise, e.g. "Discovery and process mapping"'
+            : 'What the invoice is for, e.g. "Order stage, December"'
+        }
+      />
+      <Select
+        name="organisation_id"
+        label="Client"
+        blank="Choose the client"
+        required
+        options={orgs}
+        defaultValue={doc?.organisation_id ?? organisationId ?? ''}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select
+          name="contact_id"
+          label="For the attention of"
+          blank="Nobody in particular"
+          options={people}
+          defaultValue={doc?.contact_id ?? ''}
+        />
+        <Select
+          name="engagement_id"
+          label="Engagement"
+          blank="Not linked"
+          options={engagements}
+          defaultValue={doc?.engagement_id ?? engagementId ?? ''}
+        />
+      </div>
+      {kind === 'quote' && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextInput
+            name="issue_date"
+            label="Date"
+            type="date"
+            defaultValue={doc?.issue_date}
+            hint="Today if left empty"
+          />
+          <TextInput
+            name="valid_until"
+            label="Valid until"
+            type="date"
+            defaultValue={doc?.valid_until}
+            hint="Set from your standard period if left empty"
+          />
+        </div>
+      )}
+      <TextInput
+        name="customer_reference"
+        label="Client's reference"
+        defaultValue={doc?.customer_reference}
+        hint="Their purchase order number, if they gave one"
+      />
+      <TextArea
+        name="notes"
+        label="Notes shown on the document"
+        defaultValue={doc?.notes}
+        hint={kind === 'quote' ? 'Scope, assumptions and what is not included' : undefined}
+      />
+      {!doc && (
+        <p className="text-sm text-muted">
+          {kind === 'quote'
+            ? 'The quote is numbered QUO-YYYY-NNN straight away. Add its lines on the next page.'
+            : 'The invoice stays a draft (no number) until an admin issues it. Add its lines on the next page.'}
+        </p>
+      )}
+      <SubmitButton>
+        {doc ? 'Save changes' : kind === 'quote' ? 'Create quote' : 'Create draft invoice'}
+      </SubmitButton>
+    </ActionForm>
+  );
+}

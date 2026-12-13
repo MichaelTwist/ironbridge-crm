@@ -11,6 +11,7 @@ const LINKS = [
   ['/organisations', 'Organisations'],
   ['/engagements', 'Engagements'],
   ['/enquiries', 'Enquiries'],
+  ['/books', 'Books'],
   ['/reports', 'Reports'],
 ] as const;
 
