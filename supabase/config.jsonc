@@ -474,6 +474,8 @@
   "functions": {
     "notify-enquiry": { "verify_jwt": false },
     "weekly-report": { "verify_jwt": false },
+    "send-campaign": { "verify_jwt": false },
+    "email-events": { "verify_jwt": false },
   },
 
   "analytics": {

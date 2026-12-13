@@ -1,9 +1,14 @@
 import { redirect } from 'next/navigation';
-import { ActionForm, Checkbox, SubmitButton, TextInput } from '@/components/ActionForm';
+import { ActionForm, Checkbox, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
 import { PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { supabaseServer } from '@/lib/supabase/server';
-import { addNonWorkingDay, deleteNonWorkingDay, saveAlertSettings } from './actions';
+import {
+  addNonWorkingDay,
+  deleteNonWorkingDay,
+  saveAlertSettings,
+  saveEmailSettings,
+} from './actions';
 import { formatPlainDate, londonDate } from '@/lib/time';
 
 export const metadata = { title: 'Settings · IronBridge CRM' };
@@ -20,6 +25,10 @@ export default async function SettingsPage({
   const { data: s } = await supabase
     .from('alert_setting')
     .select('alert_email, whatsapp_number, email_on, whatsapp_on, report_email_on')
+    .maybeSingle();
+  const { data: e } = await supabase
+    .from('email_setting')
+    .select('from_name, from_email, reply_domain, forward_replies_to, footer_text, sending_on')
     .maybeSingle();
   const today = londonDate(new Date().toISOString());
   const { data: days } = await supabase
@@ -78,6 +87,57 @@ export default async function SettingsPage({
           <SubmitButton>Save alert settings</SubmitButton>
         </ActionForm>
       </Panel>
+      <div id="campaign-email" className="mt-6">
+        <Panel title="Campaign email">
+          <p className="mb-4 max-w-2xl text-sm text-muted">
+            Who campaign emails come from, and where replies go. Replies are kept on the
+            contact&apos;s record and forwarded to your inbox. The sending address must be on a
+            domain verified in Resend, and the reply domain must be set up in Resend to receive
+            email.
+          </p>
+          <ActionForm action={saveEmailSettings} className="max-w-2xl space-y-4">
+            <TextInput
+              name="from_name"
+              label="Sender name"
+              defaultValue={e?.from_name ?? 'IronBridge Applied Solutions'}
+              required
+            />
+            <TextInput
+              name="from_email"
+              label="Sending address"
+              type="email"
+              defaultValue={e?.from_email}
+              hint="e.g. hello@yourdomain.co.uk"
+            />
+            <TextInput
+              name="reply_domain"
+              label="Reply domain"
+              defaultValue={e?.reply_domain}
+              hint="A subdomain that receives replies through Resend, e.g. reply.yourdomain.co.uk"
+            />
+            <TextInput
+              name="forward_replies_to"
+              label="Forward replies to"
+              type="email"
+              defaultValue={e?.forward_replies_to}
+              hint="Your normal inbox"
+            />
+            <TextArea
+              name="footer_text"
+              label="Company footer"
+              defaultValue={e?.footer_text}
+              hint="Shown at the foot of every campaign email. UK law asks for the full company name, registered number, where it is registered and the registered office address."
+            />
+            <Checkbox
+              name="sending_on"
+              label="Campaign email is switched on"
+              defaultChecked={e?.sending_on ?? false}
+              hint="Leave this off until the domain is verified in Resend."
+            />
+            <SubmitButton>Save email settings</SubmitButton>
+          </ActionForm>
+        </Panel>
+      </div>
       <div id="working-days" className="mt-6">
         <Panel title="Bank holidays and closures">
           <p className="mb-4 max-w-2xl text-sm text-muted">

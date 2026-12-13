@@ -85,16 +85,74 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"contact": {
+                },"campaign": {
                   Row: {
-                    "archived_at": string | null,"consent_note": string | null,"created_at": string,"created_by": string | null,"do_not_contact": boolean,"email": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"lawful_basis": string,"linkedin_url": string | null,"mobile": string | null,"organisation_id": string | null,"phone": string | null,"source": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "body": string,"consent_only": boolean,"created_at": string,"created_by": string | null,"finished_at": string | null,"id": string,"list_id": string | null,"name": string,"preheader": string | null,"queued_at": string | null,"queued_by": string | null,"status": string,"subject": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "body": string,"consent_only"?: boolean,"created_at"?: string,"created_by"?: string | null,"finished_at"?: string | null,"id"?: string,"list_id"?: string | null,"name": string,"preheader"?: string | null,"queued_at"?: string | null,"queued_by"?: string | null,"status"?: string,"subject": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: string,"consent_only"?: boolean,"created_at"?: string,"created_by"?: string | null,"finished_at"?: string | null,"id"?: string,"list_id"?: string | null,"name"?: string,"preheader"?: string | null,"queued_at"?: string | null,"queued_by"?: string | null,"status"?: string,"subject"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_tenant_id_list_id_fkey"
+      columns: ["tenant_id","list_id"]
+isOneToOne: false
+      referencedRelation: "mailing_list"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"campaign_message": {
+                  Row: {
+                    "campaign_id": string,"claimed_at": string | null,"click_count": number,"contact_id": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"email": string,"error": string | null,"first_clicked_at": string | null,"first_opened_at": string | null,"id": string,"open_count": number,"provider_id": string | null,"replied_at": string | null,"sent_at": string | null,"status": string,"tenant_id": string,"token": string,"unsubscribed_at": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"claimed_at"?: string | null,"click_count"?: number,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"email": string,"error"?: string | null,"first_clicked_at"?: string | null,"first_opened_at"?: string | null,"id"?: string,"open_count"?: number,"provider_id"?: string | null,"replied_at"?: string | null,"sent_at"?: string | null,"status"?: string,"tenant_id": string,"token": string,"unsubscribed_at"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "campaign_id"?: string,"claimed_at"?: string | null,"click_count"?: number,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"email"?: string,"error"?: string | null,"first_clicked_at"?: string | null,"first_opened_at"?: string | null,"id"?: string,"open_count"?: number,"provider_id"?: string | null,"replied_at"?: string | null,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"token"?: string,"unsubscribed_at"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_message_tenant_id_campaign_id_fkey"
+      columns: ["tenant_id","campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaign"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "campaign_message_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "campaign_message_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contact": {
+                  Row: {
+                    "archived_at": string | null,"consent_note": string | null,"created_at": string,"created_by": string | null,"do_not_contact": boolean,"email": string | null,"email_bounced_at": string | null,"email_opt_out_at": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"lawful_basis": string,"linkedin_url": string | null,"mobile": string | null,"organisation_id": string | null,"phone": string | null,"source": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"email_bounced_at"?: string | null,"email_opt_out_at"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"consent_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"do_not_contact"?: boolean,"email"?: string | null,"email_bounced_at"?: string | null,"email_opt_out_at"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"lawful_basis"?: string,"linkedin_url"?: string | null,"mobile"?: string | null,"organisation_id"?: string | null,"phone"?: string | null,"source"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -147,6 +205,102 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organisation"
       referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"email_event": {
+                  Row: {
+                    "campaign_id": string,"contact_id": string,"created_at": string,"created_by": string | null,"detail": string | null,"id": string,"kind": string,"message_id": string,"occurred_at": string,"provider_event_id": string | null,"tenant_id": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"detail"?: string | null,"id"?: string,"kind": string,"message_id": string,"occurred_at"?: string,"provider_event_id"?: string | null,"tenant_id": string,"url"?: string | null
+                  }
+                  Update: {
+                    "campaign_id"?: string,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"detail"?: string | null,"id"?: string,"kind"?: string,"message_id"?: string,"occurred_at"?: string,"provider_event_id"?: string | null,"tenant_id"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_event_tenant_id_campaign_id_fkey"
+      columns: ["tenant_id","campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaign"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_event_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_event_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_event_tenant_id_message_id_fkey"
+      columns: ["tenant_id","message_id"]
+isOneToOne: false
+      referencedRelation: "campaign_message"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"email_reply": {
+                  Row: {
+                    "body_text": string | null,"campaign_id": string,"contact_id": string,"created_at": string,"created_by": string | null,"forward_error": string | null,"forwarded_at": string | null,"from_email": string,"id": string,"message_id": string,"provider_id": string,"received_at": string,"subject": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_text"?: string | null,"campaign_id": string,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"forward_error"?: string | null,"forwarded_at"?: string | null,"from_email": string,"id"?: string,"message_id": string,"provider_id": string,"received_at"?: string,"subject"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body_text"?: string | null,"campaign_id"?: string,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"forward_error"?: string | null,"forwarded_at"?: string | null,"from_email"?: string,"id"?: string,"message_id"?: string,"provider_id"?: string,"received_at"?: string,"subject"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_reply_tenant_id_campaign_id_fkey"
+      columns: ["tenant_id","campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaign"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_reply_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "email_reply_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_reply_tenant_id_message_id_fkey"
+      columns: ["tenant_id","message_id"]
+isOneToOne: false
+      referencedRelation: "campaign_message"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"email_setting": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"footer_text": string | null,"forward_replies_to": string | null,"from_email": string | null,"from_name": string,"id": string,"reply_domain": string | null,"sending_on": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"footer_text"?: string | null,"forward_replies_to"?: string | null,"from_email"?: string | null,"from_name"?: string,"id"?: string,"reply_domain"?: string | null,"sending_on"?: boolean,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"footer_text"?: string | null,"forward_replies_to"?: string | null,"from_email"?: string | null,"from_name"?: string,"id"?: string,"reply_domain"?: string | null,"sending_on"?: boolean,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_setting_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
     }
                   ]
                 },"engagement": {
@@ -237,6 +391,58 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"mailing_list": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mailing_list_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mailing_list_member": {
+                  Row: {
+                    "contact_id": string,"created_at": string,"created_by": string | null,"id": string,"list_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"list_id": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"list_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mailing_list_member_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "mailing_list_member_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mailing_list_member_tenant_id_list_id_fkey"
+      columns: ["tenant_id","list_id"]
+isOneToOne: false
+      referencedRelation: "mailing_list"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"non_working_day": {
@@ -459,19 +665,49 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_enquiry_alert_secret":
+            "campaign_audience":
+{ Args: { "p_consent_only"?: boolean,"p_list": string }; Returns: {
+              "blocked": string,"contact_id": string,"email": string,"first_name": string,"last_name": string,"organisation": string
+            }[]
+                           },
+"check_campaign_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
+"check_enquiry_alert_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
 "check_weekly_report_secret":
 { Args: { "p_secret": string }; Returns: boolean
+                           },
+"claim_campaign_messages":
+{ Args: { "p_limit": number }; Returns: {
+              "body": string,"campaign_id": string,"email": string,"first_name": string,"footer_text": string,"from_email": string,"from_name": string,"last_name": string,"message_id": string,"organisation": string,"preheader": string,"reply_domain": string,"subject": string,"tenant_id": string,"token": string
+            }[]
                            },
 "my_access":
 { Args: Record<PropertyKey, never>; Returns: {
               "role": string,"tenant_id": string,"user_id": string
             }[]
                            },
+"queue_campaign":
+{ Args: { "p_campaign": string }; Returns: number
+                           },
+"record_campaign_sends":
+{ Args: { "p_results": Json }; Returns: undefined
+                           },
+"record_email_event":
+{ Args: { "p_at": string,"p_detail"?: string,"p_event_id": string,"p_kind": string,"p_provider_id": string,"p_url"?: string }; Returns: boolean
+                           },
+"record_email_reply":
+{ Args: { "p_at": string,"p_body": string,"p_from": string,"p_provider_id": string,"p_subject": string,"p_token": string }; Returns: {
+              "campaign_name": string,"contact_id": string,"contact_name": string,"forward_to": string,"from_email": string,"from_name": string,"reply_id": string
+            }[]
+                           },
 "record_enquiry_alert":
 { Args: { "p_email_at": string,"p_error": string,"p_id": string,"p_whatsapp_at": string }; Returns: undefined
+                           },
+"record_reply_forward":
+{ Args: { "p_error": string,"p_ok": boolean,"p_reply": string }; Returns: undefined
                            },
 "record_weekly_report":
 { Args: { "p_amber": number,"p_green": number,"p_red": number,"p_report": Json,"p_report_date": string,"p_tenant": string,"p_week_start": string }; Returns: string
@@ -482,8 +718,14 @@ isOneToOne: false
 "sign_in_throttle":
 { Args: { "p_keys": (string)[],"p_kind": string,"p_outcome": string,"p_token": string }; Returns: Json
                            },
+"stop_campaign":
+{ Args: { "p_campaign": string }; Returns: number
+                           },
 "submit_enquiry":
 { Args: { "p_business_size"?: string,"p_company"?: string,"p_email": string,"p_honeypot"?: string,"p_message": string,"p_name": string }; Returns: boolean
+                           },
+"unsubscribe_email":
+{ Args: { "p_token": string }; Returns: boolean
                            }
           }
           Enums: {

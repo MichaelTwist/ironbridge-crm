@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { toInternational } from './phone';
 import { londonToUtc } from './time';
+import { MERGE_FIELDS, unknownMergeFields } from './campaign-email';
 
 /**
  * Form shapes for every CRM record. The database enforces the same limits; these give people a
@@ -62,6 +63,21 @@ export const LABELS: Record<string, string> = {
   new: 'New',
   contacted: 'Contacted',
   converted: 'Converted',
+  draft: 'Draft',
+  sending: 'Sending',
+  sent: 'Sent',
+  stopped: 'Stopped',
+  queued: 'Waiting to send',
+  delivered: 'Delivered',
+  bounced: 'Bounced',
+  complained: 'Marked as spam',
+  failed: 'Failed',
+  cancelled: 'Not sent',
+  no_email: 'No email address',
+  archived: 'Archived',
+  do_not_contact: 'Do not contact',
+  unsubscribed: 'Unsubscribed',
+  no_consent: 'No consent recorded',
   admin: 'Admin',
   member: 'Member',
   viewer: 'Viewer',
@@ -229,3 +245,53 @@ export const askSchema = z.object({
     .min(3, 'Type a question')
     .max(2000, 'Keep the question under 2,000 characters'),
 });
+
+const knownMergeFields = (v: string | null) => v === null || unknownMergeFields(v).length === 0;
+const mergeMessage = `Use only these merge fields: ${MERGE_FIELDS.map((f) => `{{${f}}}`).join(', ')}`;
+
+/** A campaign draft. The database refuses changes once it has been sent. */
+export const campaignSchema = z.object({
+  name: required(200, 'Name'),
+  subject: required(200, 'Subject').refine(knownMergeFields, mergeMessage),
+  preheader: optional(200).refine(knownMergeFields, mergeMessage),
+  body: required(20000, 'Message').refine(knownMergeFields, mergeMessage),
+  list_id: optionalUuid,
+  consent_only: checkbox,
+});
+
+export const mailingListSchema = z.object({
+  name: required(120, 'Name'),
+  description: optional(500),
+});
+
+const domain = optional(200)
+  .transform((v) => v?.toLowerCase().replace(/^@/, '') ?? null)
+  .refine(
+    (v) => v === null || /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(v),
+    'Enter a domain, e.g. reply.example.com',
+  );
+
+/** Who campaign email comes from and where replies go (Settings, admins). */
+export const emailSettingSchema = z
+  .object({
+    from_name: required(100, 'Sender name').refine(
+      (v) => !/[<>"\r\n]/.test(v),
+      'Leave out < > and quotation marks',
+    ),
+    from_email: optionalEmail,
+    reply_domain: domain,
+    forward_replies_to: optionalEmail,
+    footer_text: optional(1000),
+    sending_on: checkbox,
+  })
+  .superRefine((s, ctx) => {
+    if (!s.sending_on) return;
+    const need = [
+      ['from_email', 'Needed before sending is switched on'],
+      ['reply_domain', 'Needed before sending is switched on'],
+      ['forward_replies_to', 'Needed before sending is switched on'],
+      ['footer_text', 'Needed before sending is switched on (UK law asks for company details)'],
+    ] as const;
+    for (const [key, message] of need)
+      if (!s[key]) ctx.addIssue({ code: 'custom', message, path: [key] });
+  });
