@@ -19,7 +19,10 @@ export function NavLinks({ isAdmin = false }: { isAdmin?: boolean }) {
   const path = usePathname();
   const links = isAdmin ? [...LINKS, ['/settings', 'Settings'] as const] : LINKS;
   return (
-    <nav aria-label="Main" className="overflow-x-auto px-2 pb-2 lg:px-3">
+    <nav
+      aria-label="Main"
+      className="overflow-x-auto px-2 pb-2 lg:min-h-0 lg:flex-1 lg:overflow-x-visible lg:overflow-y-auto lg:px-3"
+    >
       <ul className="flex gap-1 lg:flex-col">
         {links.map(([href, text]) => {
           const current = path === href || path.startsWith(`${href}/`);

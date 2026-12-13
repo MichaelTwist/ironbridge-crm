@@ -14,7 +14,9 @@ export const ASSISTANT_MODEL = 'claude-opus-5-5';
 const MAX_TOOL_ROUNDS = 10;
 export const DAILY_LIMIT = Number(process.env.ASSISTANT_DAILY_LIMIT ?? 40);
 
-export const assistantConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
+/** The key from Vercel, with any stray spaces or line breaks from pasting removed. */
+const apiKey = () => (process.env.ANTHROPIC_API_KEY ?? '').trim().replace(/^["']|["']$/g, '');
+export const assistantConfigured = () => Boolean(apiKey());
 
 export type AssistantResult = {
   outcome: 'answered' | 'declined' | 'error';
@@ -59,7 +61,7 @@ export async function askAssistant(session: Session, question: string): Promise<
       return out;
     },
   }));
-  const client = new Anthropic();
+  const client = new Anthropic({ apiKey: apiKey() });
   let inputTokens = 0;
   let outputTokens = 0;
   const done = (outcome: AssistantResult['outcome'], answer: string): AssistantResult => ({
