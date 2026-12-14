@@ -67,6 +67,7 @@ const PROBLEM: Record<string, string> = {
   invoice: "We couldn't make the invoice. Try again.",
   order: "We couldn't make the sales order. Try again.",
   lines: 'The invoice was made but its lines were not copied. Add them by hand.',
+  'new-lines': 'Saved, but the lines were not. Type them in again below.',
 };
 
 const n2 = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 2 });

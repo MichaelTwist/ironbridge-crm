@@ -101,7 +101,7 @@ export function TaskForm({
           <FieldError name="follows" />
         </fieldset>
       )}
-      <TextArea name="notes" label="Notes" defaultValue={task?.notes} />
+      <TextArea name="notes" label="Description" defaultValue={task?.notes} />
       <SubmitButton>{task ? 'Save task' : 'Add to programme'}</SubmitButton>
     </ActionForm>
   );

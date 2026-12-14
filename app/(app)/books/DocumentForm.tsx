@@ -1,5 +1,7 @@
 import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
+import { loadBooksSetting } from '@/lib/data/books';
 import { contactOptions, engagementOptions, organisationOptions } from '@/lib/data/options';
+import { LineRows } from './LineEditor';
 import { saveDocument } from './actions';
 
 type Doc = {
@@ -16,7 +18,10 @@ type Doc = {
   notes: string | null;
 };
 
-/** The heading details of a quote or invoice. Lines are added on the document's own page. */
+/**
+ * A new quote, sales order or invoice with its lines, in one step; or, for one that exists, its
+ * heading details (its lines are edited on its own page).
+ */
 export async function DocumentForm({
   kind,
   doc,
@@ -28,51 +33,15 @@ export async function DocumentForm({
   organisationId?: string | null;
   engagementId?: string | null;
 }) {
-  const [orgs, people, engagements] = await Promise.all([
+  const [orgs, people, engagements, settings] = await Promise.all([
     organisationOptions(),
     contactOptions(),
     engagementOptions(),
+    loadBooksSetting(),
   ]);
-  return (
-    <ActionForm action={saveDocument} className="max-w-2xl space-y-4">
-      {doc && <input type="hidden" name="id" value={doc.id} />}
-      <input type="hidden" name="kind" value={kind} />
-      <Select
-        name="organisation_id"
-        label="Client"
-        blank="Choose the client"
-        required
-        options={orgs}
-        defaultValue={doc?.organisation_id ?? organisationId ?? ''}
-      />
-      <TextInput
-        name="title"
-        label="Reference (optional)"
-        defaultValue={doc?.title}
-        hint={
-          kind === 'invoice'
-            ? 'Your own reference or description, e.g. "Order stage, December". The invoice number is given automatically when it is issued.'
-            : `Your own reference or description, e.g. "Discovery and process mapping". The ${kind === 'quote' ? 'quote' : 'order'} number is given automatically.`
-        }
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Select
-          name="contact_id"
-          filterBy="organisation_id"
-          label="For the attention of"
-          blank="Nobody in particular"
-          options={people}
-          defaultValue={doc?.contact_id ?? ''}
-        />
-        <Select
-          name="engagement_id"
-          filterBy="organisation_id"
-          label="Engagement"
-          blank="Not linked"
-          options={engagements}
-          defaultValue={doc?.engagement_id ?? engagementId ?? ''}
-        />
-      </div>
+  const creating = !doc;
+  const extras = (
+    <>
       {kind === 'order' && (
         <TextInput
           name="issue_date"
@@ -119,13 +88,78 @@ export async function DocumentForm({
         defaultValue={doc?.notes}
         hint={kind === 'quote' ? 'Scope, assumptions and what is not included' : undefined}
       />
+    </>
+  );
+  return (
+    <ActionForm
+      action={saveDocument}
+      className={creating ? 'max-w-4xl space-y-4' : 'max-w-2xl space-y-4'}
+    >
+      {doc && <input type="hidden" name="id" value={doc.id} />}
+      <input type="hidden" name="kind" value={kind} />
+      <Select
+        name="organisation_id"
+        label="Client"
+        blank="Choose the client"
+        required
+        options={orgs}
+        defaultValue={doc?.organisation_id ?? organisationId ?? ''}
+      />
+      <TextInput
+        name="title"
+        label="Reference"
+        defaultValue={doc?.title}
+        hint={
+          kind === 'invoice'
+            ? 'Your own reference or description, e.g. "Order stage, December". The invoice number is given automatically when it is issued.'
+            : `Your own reference or description, e.g. "Discovery and process mapping". The ${kind === 'quote' ? 'quote' : 'order'} number is given automatically.`
+        }
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select
+          name="contact_id"
+          filterBy="organisation_id"
+          label="For the attention of"
+          blank="Nobody in particular"
+          options={people}
+          defaultValue={doc?.contact_id ?? ''}
+        />
+        <Select
+          name="engagement_id"
+          filterBy="organisation_id"
+          label="Engagement"
+          blank="Not linked"
+          options={engagements}
+          defaultValue={doc?.engagement_id ?? engagementId ?? ''}
+        />
+      </div>
+      {creating ? (
+        <>
+          <section aria-labelledby="lines-heading" className="pt-2">
+            <h2 id="lines-heading" className="mb-2 font-display text-lg font-semibold">
+              Lines
+            </h2>
+            <LineRows initial={[]} vatOn={settings.vat_registered} />
+          </section>
+          <details className="rounded-tile border border-line bg-surface p-4">
+            <summary className="cursor-pointer text-sm font-semibold">
+              More details:{' '}
+              {kind === 'quote' ? 'dates, follow-up, ' : kind === 'order' ? 'order date, ' : ''}
+              client&apos;s reference and notes
+            </summary>
+            <div className="mt-4 space-y-4">{extras}</div>
+          </details>
+        </>
+      ) : (
+        extras
+      )}
       {!doc && (
         <p className="text-sm text-muted">
           {kind === 'quote'
-            ? 'The quote is numbered QUO-YYYY-NNN straight away. Add its lines on the next page.'
+            ? 'The quote is numbered QUO-YYYY-NNN straight away. You can change the lines afterwards.'
             : kind === 'order'
-              ? 'The sales order is numbered SO-YYYY-NNN straight away. Add its lines on the next page; they are fixed once it is confirmed.'
-              : 'The invoice stays a draft (no number) until an admin issues it. Add its lines on the next page.'}
+              ? 'The sales order is numbered SO-YYYY-NNN straight away. Its lines can change until it is confirmed.'
+              : 'The invoice stays a draft (no number) until an admin issues it.'}
         </p>
       )}
       <SubmitButton>

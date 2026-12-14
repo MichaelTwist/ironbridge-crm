@@ -1161,17 +1161,29 @@ isOneToOne: false
                   ]
                 },"note": {
                   Row: {
-                    "body": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"engagement_id": string | null,"id": string,"organisation_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "body": string,"contact_id": string | null,"created_at": string,"created_by": string | null,"diary_entry_id": string | null,"engagement_id": string | null,"id": string,"organisation_id": string | null,"programme_task_id": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "body": string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"diary_entry_id"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"programme_task_id"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "body"?: string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: string,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"diary_entry_id"?: string | null,"engagement_id"?: string | null,"id"?: string,"organisation_id"?: string | null,"programme_task_id"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "note_diary_entry_fkey"
+      columns: ["tenant_id","diary_entry_id"]
+isOneToOne: false
+      referencedRelation: "diary_entry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "note_programme_task_fkey"
+      columns: ["tenant_id","programme_task_id"]
+isOneToOne: false
+      referencedRelation: "programme_task"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "note_tenant_id_contact_id_fkey"
       columns: ["tenant_id","contact_id"]
 isOneToOne: false

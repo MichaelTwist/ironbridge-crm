@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
+import { useFieldErrors, useTypedValue } from '@/components/ActionForm';
 import { fieldClass, primaryButton, quietButton } from '@/components/ui';
 import { lineAmounts, VAT_LABEL, type VatCode } from '@/lib/books';
 import type { FormState } from '@/lib/schemas';
@@ -28,76 +29,73 @@ const blank = (vat: VatCode): EditableLine => ({
   vat_code: vat,
 });
 
+function restore(typed: string | null): EditableLine[] | null {
+  if (!typed) return null;
+  try {
+    const rows = JSON.parse(typed) as EditableLine[];
+    return Array.isArray(rows) && rows.length ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * The lines of a draft quote, order or invoice, edited in place like a spreadsheet: type in the
- * rows, add or remove rows, see the totals change, then save them all at once. The database still
- * checks every line and works out the amounts itself.
+ * The rows of a quote, order or invoice, edited like a spreadsheet: type in the rows, add,
+ * remove or reorder them, and see the totals change. Sends them as one hidden "lines" field, so
+ * it works inside any form: the line editor on a document, or the form that creates one. The
+ * database still checks every line and works out the amounts itself.
  */
-export function LineEditor({
-  documentId,
+export function LineRows({
   initial,
   vatOn,
-  action,
+  onChange,
+  errors,
 }: {
-  documentId: string;
   initial: EditableLine[];
   vatOn: boolean;
-  action: Action;
+  onChange?: () => void;
+  errors?: Record<string, string>;
 }) {
   const defaultVat: VatCode = vatOn ? 'standard' : 'none';
-  const [rows, setRows] = useState<EditableLine[]>(initial.length ? initial : [blank(defaultVat)]);
-  const [dirty, setDirty] = useState(false);
-  const [state, act, pending] = useActionState(action, null);
-
-  // A warning before leaving the page with lines typed but not saved.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
-
-  const set = (i: number, patch: Partial<EditableLine>) => {
-    setRows((r) => r.map((row, n) => (n === i ? { ...row, ...patch } : row)));
-    setDirty(true);
+  const typed = restore(useTypedValue('lines'));
+  const [rows, setRows] = useState<EditableLine[]>(
+    typed ?? (initial.length ? initial : [blank(defaultVat)]),
+  );
+  const formErrors = useFieldErrors();
+  const changed = (next: (r: EditableLine[]) => EditableLine[]) => {
+    setRows(next);
+    onChange?.();
   };
-  const add = () => {
-    setRows((r) => [...r, blank(defaultVat)]);
-    setDirty(true);
-  };
-  const remove = (i: number) => {
-    setRows((r) => (r.length === 1 ? [blank(defaultVat)] : r.filter((_, n) => n !== i)));
-    setDirty(true);
-  };
-  const move = (i: number, by: -1 | 1) => {
-    setRows((r) => {
+  const set = (i: number, patch: Partial<EditableLine>) =>
+    changed((r) => r.map((row, n) => (n === i ? { ...row, ...patch } : row)));
+  const add = () => changed((r) => [...r, blank(defaultVat)]);
+  const remove = (i: number) =>
+    changed((r) => (r.length === 1 ? [blank(defaultVat)] : r.filter((_, n) => n !== i)));
+  const move = (i: number, by: -1 | 1) =>
+    changed((r) => {
       const j = i + by;
       if (j < 0 || j >= r.length) return r;
       const next = [...r];
       [next[i], next[j]] = [next[j]!, next[i]!];
       return next;
     });
-    setDirty(true);
-  };
 
   const amounts = rows.map((r) =>
     lineAmounts(toNumber(r.quantity), toNumber(r.unit_price), r.vat_code),
   );
-  const totals = useMemo(() => {
-    const p = (f: (a: { net: number; vat: number }) => number) =>
-      amounts.reduce((s, a) => s + Math.round(f(a) * 100), 0) / 100;
-    const net = p((a) => a.net);
-    const vat = p((a) => a.vat);
-    return { net, vat, total: Math.round((net + vat) * 100) / 100 };
-  }, [amounts]);
+  const sum = (f: (a: { net: number; vat: number }) => number) =>
+    amounts.reduce((s, a) => s + Math.round(f(a) * 100), 0) / 100;
+  const net = sum((a) => a.net);
+  const vat = sum((a) => a.vat);
+  const total = Math.round((net + vat) * 100) / 100;
 
   // Rows left completely empty are ignored when saving.
   const filled = rows.filter((r) => r.description.trim() || r.unit_price.trim());
-  const rowError = (i: number) => state?.fieldErrors?.[`line_${i}`];
+  const iconButton =
+    'inline-flex min-h-9 min-w-9 items-center justify-center rounded-full text-base disabled:opacity-30';
 
   return (
-    <form action={act} noValidate className="print:hidden">
-      <input type="hidden" name="document_id" value={documentId} />
+    <div>
       <input type="hidden" name="lines" value={JSON.stringify(filled)} />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
@@ -112,85 +110,88 @@ export function LineEditor({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={i} className="align-top">
-                <td className="py-1.5 pr-2">
-                  <textarea
-                    aria-label={`Line ${i + 1} description`}
-                    rows={1}
-                    value={r.description}
-                    onChange={(e) => set(i, { description: e.target.value })}
-                    placeholder="What you'll do or supply"
-                    className={`${fieldClass} mt-0 min-h-11 resize-y py-2`}
-                  />
-                  {rowError(i) && <p className="mt-1 text-xs text-iron">{rowError(i)}</p>}
-                </td>
-                <td className="py-1.5 pr-2">
-                  <input
-                    aria-label={`Line ${i + 1} quantity`}
-                    inputMode="decimal"
-                    value={r.quantity}
-                    onChange={(e) => set(i, { quantity: e.target.value })}
-                    className={`${fieldClass} mt-0 text-right`}
-                  />
-                </td>
-                <td className="py-1.5 pr-2">
-                  <input
-                    aria-label={`Line ${i + 1} price each`}
-                    inputMode="decimal"
-                    value={r.unit_price}
-                    onChange={(e) => set(i, { unit_price: e.target.value })}
-                    placeholder="0.00"
-                    className={`${fieldClass} mt-0 text-right`}
-                  />
-                </td>
-                {vatOn && (
+            {rows.map((r, i) => {
+              const error = errors?.[`line_${i}`] ?? formErrors[`line_${i}`];
+              return (
+                <tr key={i} className="align-top">
                   <td className="py-1.5 pr-2">
-                    <select
-                      aria-label={`Line ${i + 1} VAT`}
-                      value={r.vat_code}
-                      onChange={(e) => set(i, { vat_code: e.target.value as VatCode })}
-                      className={`${fieldClass} mt-0`}
-                    >
-                      {(Object.keys(VAT_LABEL) as VatCode[]).map((c) => (
-                        <option key={c} value={c}>
-                          {VAT_LABEL[c]}
-                        </option>
-                      ))}
-                    </select>
+                    <textarea
+                      aria-label={`Line ${i + 1} description`}
+                      rows={1}
+                      value={r.description}
+                      onChange={(e) => set(i, { description: e.target.value })}
+                      placeholder="What you'll do or supply"
+                      className={`${fieldClass} mt-0 min-h-11 resize-y py-2`}
+                    />
+                    {error && <p className="mt-1 text-xs text-iron">{error}</p>}
                   </td>
-                )}
-                <td className="py-1.5 pt-4 text-right tabular-nums">{gbp(amounts[i]!.net)}</td>
-                <td className="py-1.5 pt-2 pl-2 text-right whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => move(i, -1)}
-                    disabled={i === 0}
-                    aria-label={`Move line ${i + 1} up`}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full text-base text-muted hover:bg-paper hover:text-charcoal disabled:opacity-30"
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(i, 1)}
-                    disabled={i === rows.length - 1}
-                    aria-label={`Move line ${i + 1} down`}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full text-base text-muted hover:bg-paper hover:text-charcoal disabled:opacity-30"
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(i)}
-                    aria-label={`Remove line ${i + 1}`}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full text-base text-iron hover:bg-iron-soft"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
-            ))}
+                  <td className="py-1.5 pr-2">
+                    <input
+                      aria-label={`Line ${i + 1} quantity`}
+                      inputMode="decimal"
+                      value={r.quantity}
+                      onChange={(e) => set(i, { quantity: e.target.value })}
+                      className={`${fieldClass} mt-0 text-right`}
+                    />
+                  </td>
+                  <td className="py-1.5 pr-2">
+                    <input
+                      aria-label={`Line ${i + 1} price each`}
+                      inputMode="decimal"
+                      value={r.unit_price}
+                      onChange={(e) => set(i, { unit_price: e.target.value })}
+                      placeholder="0.00"
+                      className={`${fieldClass} mt-0 text-right`}
+                    />
+                  </td>
+                  {vatOn && (
+                    <td className="py-1.5 pr-2">
+                      <select
+                        aria-label={`Line ${i + 1} VAT`}
+                        value={r.vat_code}
+                        onChange={(e) => set(i, { vat_code: e.target.value as VatCode })}
+                        className={`${fieldClass} mt-0`}
+                      >
+                        {(Object.keys(VAT_LABEL) as VatCode[]).map((c) => (
+                          <option key={c} value={c}>
+                            {VAT_LABEL[c]}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  )}
+                  <td className="py-1.5 pt-4 text-right tabular-nums">{gbp(amounts[i]!.net)}</td>
+                  <td className="py-1.5 pt-2 pl-2 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => move(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Move line ${i + 1} up`}
+                      className={`${iconButton} text-muted hover:bg-paper hover:text-charcoal`}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => move(i, 1)}
+                      disabled={i === rows.length - 1}
+                      aria-label={`Move line ${i + 1} down`}
+                      className={`${iconButton} text-muted hover:bg-paper hover:text-charcoal`}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(i)}
+                      aria-label={`Remove line ${i + 1}`}
+                      className={`${iconButton} text-iron hover:bg-iron-soft`}
+                    >
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -203,20 +204,56 @@ export function LineEditor({
             <>
               <div className="flex justify-between">
                 <dt>Subtotal</dt>
-                <dd className="tabular-nums">{gbp(totals.net)}</dd>
+                <dd className="tabular-nums">{gbp(net)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>VAT</dt>
-                <dd className="tabular-nums">{gbp(totals.vat)}</dd>
+                <dd className="tabular-nums">{gbp(vat)}</dd>
               </div>
             </>
           )}
           <div className="flex justify-between border-t border-line pt-2 font-semibold">
             <dt>Total</dt>
-            <dd className="tabular-nums">{gbp(totals.total)}</dd>
+            <dd className="tabular-nums">{gbp(total)}</dd>
           </div>
         </dl>
       </div>
+    </div>
+  );
+}
+
+/** The line editor on a draft document's own page: the rows plus one "Save lines" button. */
+export function LineEditor({
+  documentId,
+  initial,
+  vatOn,
+  action,
+}: {
+  documentId: string;
+  initial: EditableLine[];
+  vatOn: boolean;
+  action: Action;
+}) {
+  const [dirty, setDirty] = useState(false);
+  const [state, act, pending] = useActionState(action, null);
+
+  // A warning before leaving the page with lines typed but not saved.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  return (
+    <form action={act} noValidate className="print:hidden">
+      <input type="hidden" name="document_id" value={documentId} />
+      <LineRows
+        initial={initial}
+        vatOn={vatOn}
+        onChange={() => setDirty(true)}
+        errors={state?.fieldErrors}
+      />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>
           {pending ? 'Saving…' : 'Save lines'}
