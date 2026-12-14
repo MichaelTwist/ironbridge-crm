@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AssistantAnswer } from '@/components/AssistantAnswer';
+import { RivetAvatar } from '@/components/RivetAvatar';
 import { ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import type { EmailDraft, ProposalKind, ProposalStatus } from '@/lib/assistant/proposals';
 import { assistantConfigured, CONVERSATION_LIMIT, DAILY_LIMIT } from '@/lib/assistant/run';
@@ -151,6 +152,7 @@ export default async function AskPage({ searchParams }: Props) {
     <>
       <PageHeader
         title="Ask Rivet"
+        icon={<RivetAvatar size={40} />}
         eyebrow={
           session.canWrite
             ? 'Rivet is your CRM assistant: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
@@ -189,6 +191,10 @@ export default async function AskPage({ searchParams }: Props) {
                     <p className="whitespace-pre-wrap">{t.question}</p>
                   </div>
                   <Panel>
+                    <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-charcoal">
+                      <RivetAvatar size={28} />
+                      Rivet
+                    </p>
                     {t.answer ? (
                       <AssistantAnswer answer={t.answer} links={t.links} />
                     ) : (

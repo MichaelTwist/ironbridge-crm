@@ -15,16 +15,21 @@ export function PageHeader({
   title,
   eyebrow,
   actions,
+  icon,
 }: {
   title: string;
   eyebrow?: ReactNode;
   actions?: ReactNode;
+  icon?: ReactNode;
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && <p className="text-sm font-medium text-muted">{eyebrow}</p>}
-        <h1 className="font-display text-2xl font-semibold text-charcoal">{title}</h1>
+        <h1 className="flex items-center gap-3 font-display text-2xl font-semibold text-charcoal">
+          {icon}
+          {title}
+        </h1>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
