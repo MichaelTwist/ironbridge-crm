@@ -535,7 +535,7 @@ export const salesDocumentSchema = z.object({
   organisation_id: z.uuid('Choose the client'),
   contact_id: optionalUuid,
   engagement_id: optionalUuid,
-  title: required(120, 'Title'),
+  title: optional(120),
   issue_date: optionalDate,
   due_date: optionalDate,
   valid_until: optionalDate,

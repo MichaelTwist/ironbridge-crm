@@ -23,7 +23,7 @@ export async function contactOptions() {
     await supabase
       .from('contact')
       .select(
-        'id, first_name, last_name, organisation:organisation!contact_tenant_id_organisation_id_fkey(name)',
+        'id, first_name, last_name, organisation_id, organisation:organisation!contact_tenant_id_organisation_id_fkey(name)',
       )
       .is('archived_at', null)
       .order('last_name')
@@ -33,6 +33,7 @@ export async function contactOptions() {
   return rows.map((r) => ({
     value: r.id,
     label: `${r.first_name} ${r.last_name}${r.organisation ? ` (${r.organisation.name})` : ''}`,
+    group: r.organisation_id,
   }));
 }
 
@@ -41,13 +42,13 @@ export async function engagementOptions() {
   const rows = must(
     await supabase
       .from('engagement')
-      .select('id, ref, title')
+      .select('id, ref, title, organisation_id')
       .is('archived_at', null)
       .order('ref', { ascending: false })
       .limit(1000),
     'engagements',
   );
-  return rows.map((r) => ({ value: r.id, label: `${r.ref} ${r.title}` }));
+  return rows.map((r) => ({ value: r.id, label: `${r.ref} ${r.title}`, group: r.organisation_id }));
 }
 
 /** People who can sign in, for task owners. */

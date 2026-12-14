@@ -8,7 +8,7 @@ type Doc = {
   organisation_id: string;
   contact_id: string | null;
   engagement_id: string | null;
-  title: string;
+  title: string | null;
   issue_date: string | null;
   valid_until: string | null;
   customer_reference: string | null;
@@ -36,17 +36,6 @@ export async function DocumentForm({
     <ActionForm action={saveDocument} className="max-w-2xl space-y-4">
       {doc && <input type="hidden" name="id" value={doc.id} />}
       <input type="hidden" name="kind" value={kind} />
-      <TextInput
-        name="title"
-        label="Title"
-        defaultValue={doc?.title}
-        required
-        hint={
-          kind !== 'invoice'
-            ? 'A short name the client will recognise, e.g. "Discovery and process mapping"'
-            : 'What the invoice is for, e.g. "Order stage, December"'
-        }
-      />
       <Select
         name="organisation_id"
         label="Client"
@@ -55,9 +44,20 @@ export async function DocumentForm({
         options={orgs}
         defaultValue={doc?.organisation_id ?? organisationId ?? ''}
       />
+      <TextInput
+        name="title"
+        label="Reference (optional)"
+        defaultValue={doc?.title}
+        hint={
+          kind === 'invoice'
+            ? 'Your own reference or description, e.g. "Order stage, December". The invoice number is given automatically when it is issued.'
+            : `Your own reference or description, e.g. "Discovery and process mapping". The ${kind === 'quote' ? 'quote' : 'order'} number is given automatically.`
+        }
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           name="contact_id"
+          filterBy="organisation_id"
           label="For the attention of"
           blank="Nobody in particular"
           options={people}
@@ -65,6 +65,7 @@ export async function DocumentForm({
         />
         <Select
           name="engagement_id"
+          filterBy="organisation_id"
           label="Engagement"
           blank="Not linked"
           options={engagements}
