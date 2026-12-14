@@ -78,7 +78,7 @@ export function EngagementTabs({ id, current }: { id: string; current: Engagemen
   );
 }
 
-export type SettingsTab = 'general' | 'framework' | 'discovery' | 'books';
+export type SettingsTab = 'general' | 'framework' | 'discovery' | 'books' | 'users';
 
 /** Tabs across the top of the Settings pages. */
 export async function SettingsTabs({ current }: { current: SettingsTab }) {
@@ -91,6 +91,7 @@ export async function SettingsTabs({ current }: { current: SettingsTab }) {
         ['framework', '/settings/framework', `Framework and ${await loadCreditName()}`],
         ['discovery', '/settings/discovery', 'Discovery questions'],
         ['books', '/settings/books', 'Books'],
+        ['users', '/settings/users', 'Users and access'],
       ]}
     />
   );

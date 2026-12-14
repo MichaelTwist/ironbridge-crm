@@ -67,7 +67,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
         <div className="min-w-0">
-          <ModuleBar isAdmin={session.role === 'admin'} />
+          <ModuleBar
+            isAdmin={session.role === 'admin'}
+            hidden={Object.entries(session.modules)
+              .filter(([, level]) => level === 'none')
+              .map(([m]) => m)}
+          />
           <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10 print:max-w-none print:p-0">
             {!session.canWrite && (
               <p className="mb-4 rounded-tile bg-network-soft px-3 py-2 text-sm text-network print:hidden">
