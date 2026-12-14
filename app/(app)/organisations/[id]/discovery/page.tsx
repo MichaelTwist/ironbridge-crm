@@ -11,6 +11,7 @@ import { CATEGORIES, CATEGORY_LABELS, suggestedStart } from '@/lib/discovery';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { startDiscovery } from './actions';
+import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -47,6 +48,7 @@ export default async function DiscoveryPage({ params }: Props) {
         </Link>
       </nav>
       <PageHeader title={`Discovery: ${org.name}`} eyebrow="Bridge Score" />
+      <ClientTabs id={id} current="discovery" />
       <div className="space-y-6">
         <Panel
           title={latest ? `Bridge Score (${formatPlainDate(latest.held_on)})` : 'Bridge Score'}

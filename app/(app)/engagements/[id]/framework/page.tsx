@@ -12,6 +12,7 @@ import { weightedPercent } from '@/lib/programme';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { applyFramework, setGateCheck } from './actions';
+import { EngagementTabs } from '@/components/RecordTabs';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -121,6 +122,7 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
           </Link>
         }
       />
+      <EngagementTabs id={id} current="framework" />
       {applied && (
         <p
           role="status"

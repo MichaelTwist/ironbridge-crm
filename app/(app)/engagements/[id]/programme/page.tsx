@@ -11,6 +11,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { setTaskProgress } from './actions';
 import { TaskForm } from './TaskForm';
+import { EngagementTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -71,6 +72,7 @@ export default async function ProgrammePage({ params }: Props) {
           )
         }
       />
+      <EngagementTabs id={id} current="programme" />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         {[

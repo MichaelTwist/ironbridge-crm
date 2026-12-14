@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SettingsTabs } from '@/components/RecordTabs';
 import { redirect } from 'next/navigation';
 import { ActionForm, Checkbox, SubmitButton, TextInput } from '@/components/ActionForm';
 import { Badge, linkClass, PageHeader, Panel } from '@/components/ui';
@@ -40,6 +41,7 @@ export default async function FrameworkSettingsPage({
         </Link>
       </nav>
       <PageHeader title="Delivery framework" />
+      <SettingsTabs current="framework" />
       {saved && (
         <p
           role="status"

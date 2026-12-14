@@ -19,6 +19,7 @@ import { loadFramework } from '@/lib/data/framework';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { setOrganisationArchived } from '../actions';
+import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -83,18 +84,7 @@ export default async function OrganisationPage({ params }: Props) {
           )
         }
       />
-      <nav aria-label="Client workspace" className="mb-6 flex flex-wrap gap-2">
-        {[
-          ['Client summary', 'summary'],
-          ['Discovery and Bridge Score', 'discovery'],
-          ['Registers', 'registers'],
-          [framework.credits.credit_name, 'credits'],
-        ].map(([text, path]) => (
-          <ButtonLink key={path} href={`/organisations/${id}/${path}`} quiet>
-            {text}
-          </ButtonLink>
-        ))}
-      </nav>
+      <ClientTabs id={id} current="overview" />
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           <Panel>

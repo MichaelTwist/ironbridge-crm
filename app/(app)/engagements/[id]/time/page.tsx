@@ -11,6 +11,7 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { deleteTimeEntry, logTime } from './actions';
+import { EngagementTabs } from '@/components/RecordTabs';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -101,6 +102,7 @@ export default async function EngagementTimePage({ params, searchParams }: Props
           )
         }
       />
+      <EngagementTabs id={id} current="time" />
       {logged && (
         <p
           role="status"

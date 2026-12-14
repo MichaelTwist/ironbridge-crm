@@ -6,6 +6,7 @@ import { must } from '@/lib/data/db';
 import { CATEGORIES, CATEGORY_LABELS } from '@/lib/discovery';
 import { supabaseServer } from '@/lib/supabase/server';
 import { saveDiscoveryQuestions } from './actions';
+import { SettingsTabs } from '@/components/RecordTabs';
 
 export const metadata = { title: 'Discovery questions · Settings · IronBridge CRM' };
 
@@ -34,6 +35,7 @@ export default async function DiscoverySettingsPage({
         </Link>
       </nav>
       <PageHeader title="Discovery questions" />
+      <SettingsTabs current="discovery" />
       {saved && (
         <p
           role="status"

@@ -17,6 +17,7 @@ import {
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { addRegisterRow, deleteRegisterRow, setRegisterStatus } from './actions';
+import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -148,6 +149,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
         </Link>
       </nav>
       <PageHeader title={`Registers: ${org.name}`} />
+      <ClientTabs id={id} current="registers" />
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         {[
           ['Waste found', `${gbp(totalWaste)} a year`],
