@@ -1,4 +1,11 @@
-import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
+import {
+  ActionForm,
+  Checkbox,
+  Select,
+  SubmitButton,
+  TextArea,
+  TextInput,
+} from '@/components/ActionForm';
 import type { Database } from '@/lib/database.types';
 import { contactOptions, organisationOptions } from '@/lib/data/options';
 import { BILLING_MODES, ENGAGEMENT_STATUSES, label } from '@/lib/schemas';
@@ -68,6 +75,12 @@ export async function EngagementForm({
         type="url"
         defaultValue={engagement?.folder_url}
         hint="The engagement's folder in 07 Clients (Google Drive link)"
+      />
+      <Checkbox
+        name="no_recording"
+        label="Don’t record"
+        defaultChecked={engagement?.no_recording ?? false}
+        hint="No meeting transcripts for meetings linked to this engagement (for example, the client has asked, or the contract forbids recording)."
       />
       {!engagement && (
         <p className="text-sm text-muted">
