@@ -12,7 +12,11 @@ function Tabs({
   current: string;
 }) {
   return (
-    <nav aria-label={label} className="-mt-2 mb-6 overflow-x-auto border-b border-line">
+    // Stays pinned under the module bar (49px tall) while the page scrolls.
+    <nav
+      aria-label={label}
+      className="sticky top-[49px] z-[5] -mx-4 -mt-2 mb-6 overflow-x-auto border-b border-line bg-paper px-4 sm:-mx-8 sm:px-8 print:hidden"
+    >
       <ul className="flex gap-1">
         {tabs.map(([key, href, text]) => {
           const on = key === current;
