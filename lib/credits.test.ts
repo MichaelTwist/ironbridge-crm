@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clientHours,
   creditBalance,
+  creditPackDescription,
   creditsForMinutes,
   engagementUsage,
   expiryDate,
@@ -192,5 +194,16 @@ describe('helpers', () => {
     expect(parseDuration('1h 15m')).toBe(75);
     expect(parseDuration('25')).toBeNull();
     expect(parseDuration('abc')).toBeNull();
+  });
+});
+
+describe('client wording', () => {
+  it('shows credits as hours and never the internal name', () => {
+    expect(clientHours(12, 1)).toBe('12 hours');
+    expect(clientHours(1, 1)).toBe('1 hour');
+    expect(clientHours(3, 2)).toBe('1.5 hours');
+    const line = creditPackDescription(20, 1, 12);
+    expect(line).toBe('Prepaid consultancy time: 20 hours, valid for 12 months from payment');
+    expect(line).not.toMatch(/ingot/i);
   });
 });

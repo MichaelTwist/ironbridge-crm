@@ -240,3 +240,20 @@ export function parseDuration(input: string): number | null {
   if (minutes === null || minutes < 1 || minutes > 1440) return null;
   return minutes;
 }
+
+/**
+ * What a client sees instead of the internal credit name (Mike, 14 Dec 2026: "Ingots" stay
+ * internal). Credits are shown to clients as prepaid hours of consultancy time.
+ */
+export const CLIENT_CREDIT_LABEL = 'Prepaid consultancy time';
+
+/** A credit amount as client-facing hours, e.g. 12 credits at 1 an hour → "12 hours". */
+export function clientHours(credits: number, perHour: number): string {
+  const hours = perHour > 0 ? Math.round((credits / perHour) * 10) / 10 : 0;
+  return `${hours.toLocaleString('en-GB')} ${hours === 1 ? 'hour' : 'hours'}`;
+}
+
+/** The invoice or quote line for a credit pack, worded for the client. */
+export function creditPackDescription(credits: number, perHour: number, expiryMonths: number) {
+  return `${CLIENT_CREDIT_LABEL}: ${clientHours(credits, perHour)}, valid for ${expiryMonths} months from payment`;
+}
