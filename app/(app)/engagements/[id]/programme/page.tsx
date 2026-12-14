@@ -39,6 +39,23 @@ export default async function ProgrammePage({ params }: Props) {
     label: `${s.position}. ${s.name}`,
   }));
   const owners = await userOptions();
+  // How many notes each plan item has, for the "Notes" link beside it.
+  const taskNotes = p.tasks.length
+    ? must(
+        await supabase
+          .from('note')
+          .select('programme_task_id')
+          .in(
+            'programme_task_id',
+            p.tasks.map((t) => t.id),
+          ),
+        'plan item notes',
+      )
+    : [];
+  const noteCount = new Map<string, number>();
+  for (const n of taskNotes)
+    if (n.programme_task_id)
+      noteCount.set(n.programme_task_id, (noteCount.get(n.programme_task_id) ?? 0) + 1);
   const ownerName = new Map(owners.map((o) => [o.value, o.label]));
   const number = new Map(p.tasks.map((t, i) => [t.id, i + 1]));
   const followsOf = (taskId: string) =>
@@ -172,6 +189,17 @@ export default async function ProgrammePage({ params }: Props) {
                               t.duration_days === 0 && <Badge tone="proposed">Milestone</Badge>
                             )}{' '}
                             {s.critical && <Badge tone="deadline">Critical</Badge>}
+                            {(noteCount.get(t.id) || session.canWrite) && (
+                              <Link
+                                className="ml-1 text-xs text-network underline underline-offset-4"
+                                href={`/engagements/${id}/programme/${t.id}#notes`}
+                                aria-label={`Notes on ${t.name}`}
+                              >
+                                {noteCount.get(t.id)
+                                  ? `${noteCount.get(t.id)} note${noteCount.get(t.id) === 1 ? '' : 's'}`
+                                  : 'Add note'}
+                              </Link>
+                            )}
                           </td>
                           <td className="py-2 pr-2">
                             {framework.stages.find((st) => st.id === t.stage_id)?.name ?? ''}

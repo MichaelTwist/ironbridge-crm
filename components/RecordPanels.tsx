@@ -8,10 +8,13 @@ import { formatDate, formatTime } from '@/lib/time';
 import { addNote, deleteNote } from '@/app/(app)/shared-actions';
 
 type Target = 'organisation' | 'contact' | 'engagement';
+type NoteTarget = Target | 'programme_task' | 'diary_entry';
 const COLUMN = {
   organisation: 'organisation_id',
   contact: 'contact_id',
   engagement: 'engagement_id',
+  programme_task: 'programme_task_id',
+  diary_entry: 'diary_entry_id',
 } as const;
 const BASE = {
   organisation: '/organisations',
@@ -29,10 +32,15 @@ export async function NotesPanel({
   target,
   recordId,
   canWrite,
+  backPath,
+  intro,
 }: {
-  target: Target;
+  target: NoteTarget;
   recordId: string;
   canWrite: boolean;
+  /** The page to refresh after a change, when it isn't /<records>/<id> (plan items). */
+  backPath?: string;
+  intro?: string;
 }) {
   const supabase = await supabaseServer();
   const notes = must(
@@ -44,24 +52,61 @@ export async function NotesPanel({
       .limit(100),
     'notes',
   );
+  // Meeting notes: written on a diary entry, shown on the company, contact and engagement it's
+  // linked to.
+  type Meeting = { id: string; title: string; starts_at: string } | null;
+  const meetingNotes: {
+    id: string;
+    body: string;
+    created_at: string;
+    created_by: string | null;
+    meeting: Meeting;
+  }[] =
+    target === 'organisation' || target === 'contact' || target === 'engagement'
+      ? (must(
+          await supabase
+            .from('note')
+            .select(
+              'id, body, created_at, created_by, meeting:diary_entry!note_diary_entry_fkey!inner(id, title, starts_at)',
+            )
+            .eq(`meeting.${COLUMN[target]}`, recordId)
+            .order('created_at', { ascending: false })
+            .limit(100),
+          'meeting notes',
+        ) as unknown as typeof meetingNotes)
+      : [];
+  const all = [...notes.map((n) => ({ ...n, meeting: null as Meeting })), ...meetingNotes].sort(
+    (a, b) => b.created_at.localeCompare(a.created_at),
+  );
   const names = await userNames();
-  const back = `${BASE[target]}/${recordId}`;
+  const back = backPath ?? `${BASE[target as Target]}/${recordId}`;
   return (
     <Panel title="Notes">
+      {intro && <p className="mb-3 text-sm text-muted">{intro}</p>}
       {canWrite && (
         <ActionForm action={addNote} className="mb-4 space-y-3">
           <input type="hidden" name="target" value={target} />
           <input type="hidden" name="record_id" value={recordId} />
+          <input type="hidden" name="back" value={back} />
           <TextArea name="body" label="Add a note" required />
           <SubmitButton>Add note</SubmitButton>
         </ActionForm>
       )}
-      {notes.length === 0 ? (
+      {all.length === 0 ? (
         <Empty>No notes yet.</Empty>
       ) : (
         <ul className="space-y-3">
-          {notes.map((n) => (
+          {all.map((n) => (
             <li key={n.id} className="rounded-tile border border-line p-3">
+              {n.meeting && (
+                <p className="mb-1 text-xs font-medium text-muted">
+                  From{' '}
+                  <Link className={linkClass} href={`/diary/${n.meeting.id}`}>
+                    {n.meeting.title}
+                  </Link>
+                  , {formatDate(n.meeting.starts_at)}
+                </p>
+              )}
               <p className="whitespace-pre-wrap">{n.body}</p>
               <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
                 <span>

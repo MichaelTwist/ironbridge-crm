@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ActivityPanel } from '@/components/RecordPanels';
+import { ActivityPanel, NotesPanel } from '@/components/RecordPanels';
 import { dangerButton, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
@@ -76,27 +76,38 @@ export default async function TaskPage({ params }: Props) {
         }
       />
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        {session.canWrite ? (
-          <Panel>
-            <TaskForm
-              stages={stageOptions}
-              creditName={framework.credits.credit_name}
-              engagementId={id}
-              task={task}
-              others={p.tasks
-                .map((t, i) => ({ id: t.id, name: t.name, number: i + 1 }))
-                .filter((t) => t.id !== taskId)}
-              follows={p.links
-                .filter((l) => l.successor_id === taskId)
-                .map((l) => l.predecessor_id)}
-              owners={owners}
+        <div className="space-y-6">
+          <div id="notes" className="scroll-mt-40">
+            <NotesPanel
+              target="programme_task"
+              recordId={taskId}
+              canWrite={session.canWrite}
+              backPath={`/engagements/${id}/programme/${taskId}`}
+              intro="Context for this item: decisions, findings, what the client said. Rivet reads these when you ask about this engagement."
             />
-          </Panel>
-        ) : (
-          <Panel>
-            <p>{task.notes ?? 'No notes.'}</p>
-          </Panel>
-        )}
+          </div>
+          {session.canWrite ? (
+            <Panel>
+              <TaskForm
+                stages={stageOptions}
+                creditName={framework.credits.credit_name}
+                engagementId={id}
+                task={task}
+                others={p.tasks
+                  .map((t, i) => ({ id: t.id, name: t.name, number: i + 1 }))
+                  .filter((t) => t.id !== taskId)}
+                follows={p.links
+                  .filter((l) => l.successor_id === taskId)
+                  .map((l) => l.predecessor_id)}
+                owners={owners}
+              />
+            </Panel>
+          ) : (
+            <Panel>
+              <p>{task.notes ?? 'No notes.'}</p>
+            </Panel>
+          )}
+        </div>
         <ActivityPanel entityType="programme_task" entityId={taskId} />
       </div>
     </>
