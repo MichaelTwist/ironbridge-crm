@@ -284,6 +284,16 @@ describe('readyToInvoice', () => {
 });
 
 describe('purchasing', () => {
+  it('counts a paid bill as spent on the day it was paid', () => {
+    const s = booksSummary([], [], '2026-12-01', '2026-12-31', [
+      { status: 'paid', paid_on: '2026-12-10', total: 1500 },
+      { status: 'approved', paid_on: null, total: 99 },
+      { status: 'paid', paid_on: '2026-11-30', total: 50 },
+    ]);
+    expect(s.spent).toBe(1500);
+    expect(s.cashResult).toBe(-1500);
+  });
+
   it('shows an approved bill past its due date as overdue, like an issued invoice', () => {
     expect(docState('bill', 'approved', '2026-12-01', '2026-12-14')).toBe('overdue');
     expect(docState('bill', 'approved', '2026-12-20', '2026-12-14')).toBe('approved');

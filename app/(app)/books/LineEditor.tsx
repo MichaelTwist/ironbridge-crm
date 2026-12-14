@@ -12,7 +12,11 @@ export type EditableLine = {
   quantity: string;
   unit_price: string;
   vat_code: VatCode;
+  /** Purchase orders and bills: the expense category (accounting account). */
+  category_id?: string | null;
 };
+
+export type CategoryOption = { value: string; label: string };
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -50,11 +54,14 @@ export function LineRows({
   vatOn,
   onChange,
   errors,
+  categories,
 }: {
   initial: EditableLine[];
   vatOn: boolean;
   onChange?: () => void;
   errors?: Record<string, string>;
+  /** Given for purchase orders and bills: each line then has an expense category. */
+  categories?: CategoryOption[];
 }) {
   const defaultVat: VatCode = vatOn ? 'standard' : 'none';
   const typed = restore(useTypedValue('lines'));
@@ -120,9 +127,24 @@ export function LineRows({
                       rows={1}
                       value={r.description}
                       onChange={(e) => set(i, { description: e.target.value })}
-                      placeholder="What you'll do or supply"
+                      placeholder={categories ? 'What you are buying' : "What you'll do or supply"}
                       className={`${fieldClass} mt-0 min-h-11 resize-y py-2`}
                     />
+                    {categories && (
+                      <select
+                        aria-label={`Line ${i + 1} category`}
+                        value={r.category_id ?? ''}
+                        onChange={(e) => set(i, { category_id: e.target.value || null })}
+                        className={`${fieldClass} mt-1`}
+                      >
+                        <option value="">Category (needed to approve a bill)</option>
+                        {categories.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {error && <p className="mt-1 text-xs text-iron">{error}</p>}
                   </td>
                   <td className="py-1.5 pr-2">
@@ -228,11 +250,13 @@ export function LineEditor({
   initial,
   vatOn,
   action,
+  categories,
 }: {
   documentId: string;
   initial: EditableLine[];
   vatOn: boolean;
   action: Action;
+  categories?: CategoryOption[];
 }) {
   const [dirty, setDirty] = useState(false);
   const [state, act, pending] = useActionState(action, null);
@@ -253,6 +277,7 @@ export function LineEditor({
         vatOn={vatOn}
         onChange={() => setDirty(true)}
         errors={state?.fieldErrors}
+        categories={categories}
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>

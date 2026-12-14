@@ -41,6 +41,7 @@ export default async function BooksPage({ searchParams }: Props) {
     expenses,
     from,
     today,
+    bills,
   );
   const openQuotes = quotes.filter((q) => q.status === 'sent' || q.status === 'draft');
   const openOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'draft');
@@ -124,7 +125,9 @@ export default async function BooksPage({ searchParams }: Props) {
             [
               'Spent',
               formatGbp(s.spent),
-              s.personallyPaid > 0 ? `${formatGbp(s.personallyPaid)} paid personally` : 'expenses',
+              s.personallyPaid > 0
+                ? `${formatGbp(s.personallyPaid)} paid personally`
+                : 'expenses and bills paid',
             ],
             ['Money in less spent', formatGbp(s.cashResult), 'a rough guide'],
           ] as const

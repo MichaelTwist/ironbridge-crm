@@ -197,6 +197,8 @@ export function booksSummary(
   expenses: ExpenseForSummary[],
   from: string,
   today: string,
+  /** Supplier bills: a paid bill counts as spent on the day it was paid. */
+  bills: { status: string; paid_on: string | null; total: number }[] = [],
 ) {
   const inRange = (d: string | null) => d !== null && d >= from && d <= today;
   let invoiced = 0;
@@ -225,6 +227,7 @@ export function booksSummary(
     spent += pence(e.total);
     if (e.paid_by === 'personal') owedToDirectors += pence(e.total);
   }
+  for (const b of bills) if (b.status === 'paid' && inRange(b.paid_on)) spent += pence(b.total);
   return {
     invoiced: pounds(invoiced),
     paid: pounds(paid),

@@ -154,6 +154,6 @@ export function activeModule(path: string, hint: ModuleKey | null = null): Modul
  * Which module a finance document belongs to: quotes and orders are sales (CRM); invoices,
  * purchase orders and supplier bills are Books.
  */
-export function moduleForDocument(kind: string): ModuleKey {
+export function moduleForDocument(kind: string): 'crm' | 'books' {
   return kind === 'quote' || kind === 'order' ? 'crm' : 'books';
 }
