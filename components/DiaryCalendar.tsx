@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { headers } from 'next/headers';
 import type { DiaryRow } from '@/components/DiaryList';
+import { columnClass, heightClass, HOUR_PX, topClass } from '@/lib/diary-grid';
 import { layoutDay, type DiaryView } from '@/lib/diary-view';
+import '@/app/diary-grid.css';
 import { formatTime, londonDate, utcToLondonInput } from '@/lib/time';
 import { ScrollToHour } from './ScrollToHour';
 
-const HOUR_PX = 48; // matches h-12 and h-[1152px] (24 hours) below
+// HOUR_PX (48) matches h-12 and h-[1152px] (24 hours) below.
 const MIN_ENTRY_MIN = 25;
 
 const KIND_STYLE: Record<string, string> = {
@@ -28,8 +29,8 @@ const dayHeading = (day: string, style: 'short' | 'long' = 'short') =>
     ...(style === 'long' ? { month: 'short' } : {}),
   }).format(new Date(`${day}T12:00:00Z`));
 
-// The strict Content Security Policy blocks style="" attributes, so per-entry positions go in one
-// <style> element carrying the request's nonce, and each entry gets a class name.
+// The strict Content Security Policy blocks style="" attributes, so positions are class names from
+// a static stylesheet (lib/diary-grid.ts explains why not a nonce'd <style>).
 const GRID_COLS: Record<number, string> = {
   1: 'grid-cols-[3.5rem_minmax(10rem,1fr)]',
   3: 'grid-cols-[3.5rem_repeat(3,minmax(10rem,1fr))]',
@@ -49,7 +50,7 @@ function EntryLabel({ r }: { r: DiaryRow }) {
 }
 
 /** Day, 3-day, work week and week: Outlook-style columns with an hour grid. */
-export async function TimeGrid({
+export function TimeGrid({
   days,
   rows,
   today,
@@ -67,13 +68,6 @@ export async function TimeGrid({
   const allDay = (d: string) => byDay.get(d)!.filter((r) => r.all_day);
   const hasAllDay = days.some((d) => allDay(d).length > 0);
   const cols = GRID_COLS[days.length] ?? GRID_COLS[7]!;
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
-  const css: string[] = [];
-  const place = (rules: string) => {
-    const name = `dc${css.length}`;
-    css.push(`.${name}{${rules}}`);
-    return name;
-  };
 
   return (
     <div className="overflow-x-auto rounded-panel border border-line bg-surface">
@@ -119,7 +113,7 @@ export async function TimeGrid({
               {Array.from({ length: 24 }, (_, h) => (
                 <span
                   key={h}
-                  className={`absolute right-1.5 -translate-y-1/2 text-[11px] text-muted tabular-nums ${place(`top:${h * HOUR_PX}px`)}`}
+                  className={`absolute right-1.5 -translate-y-1/2 text-[11px] text-muted tabular-nums ${topClass(h * 60)}`}
                 >
                   {h === 0 ? '' : `${String(h).padStart(2, '0')}:00`}
                 </span>
@@ -159,9 +153,7 @@ export async function TimeGrid({
                       <Link
                         key={p.id}
                         href={`/diary/${r.id}`}
-                        className={`absolute overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-xs leading-snug shadow-sm hover:z-10 hover:shadow ${KIND_STYLE[r.kind] ?? ''} ${place(
-                          `top:${(p.start / 60) * HOUR_PX + 1}px;height:${((p.end - p.start) / 60) * HOUR_PX - 2}px;left:calc(${((p.column / p.columns) * 100).toFixed(3)}% + 2px);width:calc(${(100 / p.columns).toFixed(3)}% - 4px)`,
-                        )}`}
+                        className={`absolute overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-xs leading-snug shadow-sm hover:z-10 hover:shadow mt-px ${KIND_STYLE[r.kind] ?? ''} ${topClass(p.start)} ${heightClass(p.end - p.start)} ${columnClass(p.column, p.columns)}`}
                       >
                         <span className="tabular-nums">{formatTime(r.starts_at)}</span>{' '}
                         <EntryLabel r={r} />
@@ -171,7 +163,7 @@ export async function TimeGrid({
                   {d === today && (
                     <div
                       aria-hidden
-                      className={`pointer-events-none absolute inset-x-0 border-t-2 border-iron ${place(`top:${(now / 60) * HOUR_PX}px`)}`}
+                      className={`pointer-events-none absolute inset-x-0 border-t-2 border-iron ${topClass(now)}`}
                     />
                   )}
                 </div>
@@ -180,7 +172,6 @@ export async function TimeGrid({
           </div>
         </ScrollToHour>
       </div>
-      <style nonce={nonce}>{css.join('')}</style>
     </div>
   );
 }
