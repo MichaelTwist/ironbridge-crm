@@ -476,6 +476,7 @@
     "weekly-report": { "verify_jwt": false },
     "send-campaign": { "verify_jwt": false },
     "email-events": { "verify_jwt": false },
+    "portal-invite": { "verify_jwt": false },
   },
 
   "analytics": {

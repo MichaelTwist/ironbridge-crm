@@ -73,6 +73,8 @@ export async function requireSession(returnTo?: string): Promise<Session> {
   const { data } = await supabase.auth.getClaims();
   const next = returnTo ? `?next=${encodeURIComponent(returnTo)}` : '';
   if (data && data.claims.aal !== 'aal2') redirect(`/mfa${next}`);
+  // Fully signed in but not staff: a client belongs in the portal (which says if they have no access).
+  if (data) redirect('/portal');
   redirect(`/sign-in${next}`);
 }
 
@@ -83,11 +85,13 @@ export async function requireWriter(): Promise<Session> {
   return session;
 }
 
-/** Where the signed-in user belongs: home, the two-factor step, or sign-in. */
+/** Where the signed-in user belongs: home, the client portal, the two-factor step, or sign-in. */
 export async function homePath(): Promise<string> {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getClaims();
   if (!data) return '/sign-in';
   if (data.claims.aal !== 'aal2') return '/mfa';
-  return (await currentSession()) ? '/home' : '/sign-in';
+  if (await currentSession()) return '/home';
+  const { data: client } = await supabase.rpc('portal_me');
+  return client === true ? '/portal' : '/sign-in';
 }

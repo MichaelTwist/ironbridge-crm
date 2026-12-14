@@ -9,6 +9,8 @@ describe('safeNext keeps plain paths inside the app', () => {
     '/enquiries',
     '/engagements/new',
     '/diary/',
+    '/portal',
+    '/time',
   ])('keeps %s', (value) => {
     expect(safeNext(value)).toBe(value);
   });

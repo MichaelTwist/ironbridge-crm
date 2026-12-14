@@ -18,8 +18,8 @@ select is(
 );
 select is(
   (select sum(credits) from public.framework_task_template where tenant_id = 'c0000000-0000-4000-8000-000000000000'),
-  35.0,
-  'the standard FORGE tasks come to 35 credits'
+  36.0,
+  'the standard FORGE tasks come to 36 credits (35 plus the compliance screen)'
 );
 
 select * from finish();

@@ -48,8 +48,8 @@ insert into public.engagement (id, tenant_id, title, organisation_id) values
   ('a4000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000000', 'A job', 'a2000000-0000-4000-8000-000000000001');
 
 -- 1. Every tenant starts with the question bank.
-select is((select count(*)::int from public.discovery_question where tenant_id = 'a0000000-0000-4000-8000-000000000000'), 15,
-  'a new tenant starts with 15 discovery questions');
+select is((select count(*)::int from public.discovery_question where tenant_id = 'a0000000-0000-4000-8000-000000000000'), 17,
+  'a new tenant starts with 17 discovery questions (15 plus two on AI governance)');
 
 -- 2. Only an admin edits the bank.
 select pg_temp.sign_in('aaaaaaaa-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000000');
