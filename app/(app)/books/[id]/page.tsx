@@ -121,7 +121,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
       </nav>
       <div className="print:hidden">
         <PageHeader
-          title={`${heading}: ${doc.title}`}
+          title={doc.title ? `${heading}: ${doc.title}` : heading}
           eyebrow={<Badge tone={state === 'overdue' ? 'red' : 'other'}>{label(state)}</Badge>}
           actions={
             <>
@@ -209,7 +209,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
           </div>
         </div>
 
-        <p className="mt-8 font-display text-lg font-semibold">{doc.title}</p>
+        {doc.title && <p className="mt-8 font-display text-lg font-semibold">{doc.title}</p>}
         {doc.engagement && <p className="text-sm text-muted">Engagement {doc.engagement.ref}</p>}
 
         <div className="mt-4 overflow-x-auto">

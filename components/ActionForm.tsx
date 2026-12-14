@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useActionState, useContext, type ReactNode } from 'react';
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { FormState } from '@/lib/schemas';
 import { fieldClass, Field } from './ui';
 
@@ -125,6 +133,28 @@ export function TextArea({ name, label, defaultValue, required, hint, rows = 4 }
   );
 }
 
+export type Option = { value: string; label: string; group?: string | null };
+
+/**
+ * Follows another field in the same form (e.g. the chosen client) and returns its current value.
+ * Empty until the page is interactive, so the full list shows without JavaScript.
+ */
+function useFieldValue(ref: React.RefObject<HTMLSelectElement | null>, field?: string) {
+  const [value, setValue] = useState('');
+  useEffect(() => {
+    const form = ref.current?.form;
+    if (!field || !form) return;
+    const read = () => {
+      const el = form.elements.namedItem(field);
+      setValue(el && 'value' in el ? String(el.value) : '');
+    };
+    read();
+    form.addEventListener('change', read);
+    return () => form.removeEventListener('change', read);
+  }, [ref, field]);
+  return value;
+}
+
 export function Select({
   name,
   label,
@@ -132,19 +162,33 @@ export function Select({
   defaultValue,
   required,
   blank,
+  filterBy,
 }: {
   name: string;
   label: string;
-  options: { value: string; label: string }[];
+  options: Option[];
   defaultValue?: string | null;
   required?: boolean;
   blank?: string;
+  /** Another field's name: once it has a value, only options whose group matches it are listed. */
+  filterBy?: string;
 }) {
   const error = useContext(ErrorsContext)[name];
   const value = useTyped(name, defaultValue);
+  const ref = useRef<HTMLSelectElement>(null);
+  const parent = useFieldValue(ref, filterBy);
+  const shown = filterBy && parent ? options.filter((o) => o.group === parent) : options;
+
+  // A choice that no longer belongs to the chosen parent is cleared rather than kept hidden.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.value && !shown.some((o) => o.value === el.value)) el.value = '';
+  }, [shown]);
+
   return (
     <Field name={name} label={required || !blank ? label : `${label} (optional)`} error={error}>
       <select
+        ref={ref}
         id={name}
         name={name}
         defaultValue={value}
@@ -153,7 +197,7 @@ export function Select({
         className={fieldClass}
       >
         {blank !== undefined && <option value="">{blank}</option>}
-        {options.map((o) => (
+        {shown.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>

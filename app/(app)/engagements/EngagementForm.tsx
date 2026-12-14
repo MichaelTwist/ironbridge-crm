@@ -28,6 +28,7 @@ export async function EngagementForm({
       />
       <Select
         name="lead_contact_id"
+        filterBy="organisation_id"
         label="Lead contact"
         blank="None"
         options={people}

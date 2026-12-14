@@ -37,7 +37,7 @@ export function DocumentTable({
         <thead className="text-left text-xs text-muted uppercase">
           <tr>
             <th className="py-2 pr-2">Number</th>
-            <th className="py-2 pr-2">Title</th>
+            <th className="py-2 pr-2">Reference</th>
             {showClient && <th className="py-2 pr-2">Client</th>}
             <th className="py-2 pr-2">Date</th>
             <th className="py-2 pr-2">Status</th>
@@ -57,7 +57,7 @@ export function DocumentTable({
                     {d.ref ?? 'Draft'}
                   </Link>
                 </td>
-                <td className="py-2 pr-2">{d.title}</td>
+                <td className="py-2 pr-2">{d.title ?? ''}</td>
                 {showClient && <td className="py-2 pr-2">{d.organisation?.name}</td>}
                 <td className="py-2 pr-2 whitespace-nowrap">
                   {d.issue_date ? formatPlainDate(d.issue_date) : ''}
