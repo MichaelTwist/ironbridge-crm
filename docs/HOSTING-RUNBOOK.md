@@ -102,7 +102,7 @@ verification off, and store its address in the Vault:
 To send one now (for a test), in the SQL editor:
 `select net.http_post(url := (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_url'), body := '{"force": true}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-report-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_secret')));`
 
-## 7. Ask assistant (Claude)
+## 7. Ask Rivet assistant (Claude)
 
 Needs an Anthropic API key. Create it in the Anthropic Console (API keys), set a monthly spend
 limit there (Limits), and add it in Vercel as `ANTHROPIC_API_KEY` (Production), then redeploy.

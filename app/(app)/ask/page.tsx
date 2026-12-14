@@ -13,7 +13,7 @@ import { Proposals, type ProposalView } from './Proposals';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Ask · IronBridge CRM' };
+export const metadata = { title: 'Ask Rivet · IronBridge CRM' };
 
 const EXAMPLES = [
   "What's in my diary on Monday?",
@@ -150,10 +150,10 @@ export default async function AskPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title="Ask"
+        title="Ask Rivet"
         eyebrow={
           session.canWrite
-            ? 'Talk to the CRM: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
+            ? 'Rivet is your CRM assistant: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
             : 'Questions about your clients, projects and diary, answered from the CRM'
         }
         actions={
