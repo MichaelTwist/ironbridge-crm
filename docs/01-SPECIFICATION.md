@@ -16,7 +16,7 @@ A bar along the top switches module; the side menu lists that module's pages (`l
 
 **Rivet's morning digest (14 Dec 2026):** at the top of Home and emailed at 7am on weekdays to the alert email (Settings switch): today's diary, follow-ups due or overdue, overdue invoices, late tasks and deadlines, new enquiries, with a red/amber/green summary and an "Ask Rivet to draft the chasers" link (`lib/morning-digest.ts`, Edge Function `morning-digest`). Read-only, no AI, nothing goes to clients.
 
-**Line editor (14 Dec 2026):** a draft quote, sales order or invoice has its lines edited in place on the document, like a spreadsheet: add, remove and reorder rows, totals update as you type, one "Save lines" saves them all (`saveLines`; credit-pack lines are kept as they are). The printed copy shows the plain table.
+**Line editor (14 Dec 2026):** a draft quote, sales order or invoice has its lines edited in place on the document, like a spreadsheet: add, remove and reorder rows, totals update as you type, one "Save lines" saves them all (`saveLines`; credit-pack lines are kept as they are). The printed copy shows the plain table. The same rows sit on the New quote / sales order / invoice form, so a document is created with its lines in one step (dates, client reference and notes fold under "More details").
 
 ## Slice 1 (built)
 
