@@ -2,6 +2,7 @@ import 'server-only';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { ilikeTerm, isUuid } from '@/lib/data/db';
+import { loadFollowUps } from '@/lib/data/follow-ups';
 import { previewWeeklyReport } from '@/lib/data/weekly-report';
 import type { supabaseServer } from '@/lib/supabase/server';
 import { londonDate, londonToUtc } from '@/lib/time';
@@ -456,6 +457,33 @@ export function crmTools(db: Db, log: ToolLog) {
         const r = await q;
         if (r.error) return fail('enquiries', r.error.code);
         return json(r.data.map((q) => ({ ...q, link: link.enquiry(q.id) })));
+      }),
+    }),
+
+    betaZodTool({
+      name: 'list_follow_ups',
+      description:
+        'Follow-ups due: sent quotes to chase (by their follow-up date) and next steps on open deals, overdue first, up to 7 days ahead. Each has the contact\'s name and email when there is one. Use for "what should I chase", "follow-ups today" or before drafting chasers.',
+      inputSchema: z.object({}),
+      run: logged('list_follow_ups', async () => {
+        const today = londonDate(new Date().toISOString());
+        const items = await loadFollowUps(db, today);
+        return json(
+          items
+            .sort((a, b) => a.due.localeCompare(b.due))
+            .map((f) => ({
+              kind: f.kind,
+              title: f.title,
+              company: f.company,
+              contact: f.contactName,
+              contact_link: f.contactId ? link.contact(f.contactId) : null,
+              due: f.due,
+              overdue: f.due < today,
+              what: f.what,
+              value_gbp: f.value,
+              link: f.link,
+            })),
+        );
       }),
     }),
 

@@ -22,7 +22,7 @@ export default async function EditDocumentPage({ params }: Props) {
     await supabase
       .from('sales_document')
       .select(
-        'id, kind, ref, status, organisation_id, contact_id, engagement_id, title, issue_date, valid_until, customer_reference, notes',
+        'id, kind, ref, status, organisation_id, contact_id, engagement_id, title, issue_date, valid_until, follow_up_on, customer_reference, notes',
       )
       .eq('id', id)
       .maybeSingle(),

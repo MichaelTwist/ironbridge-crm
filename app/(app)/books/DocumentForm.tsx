@@ -11,6 +11,7 @@ type Doc = {
   title: string | null;
   issue_date: string | null;
   valid_until: string | null;
+  follow_up_on?: string | null;
   customer_reference: string | null;
   notes: string | null;
 };
@@ -96,6 +97,13 @@ export async function DocumentForm({
             type="date"
             defaultValue={doc?.valid_until}
             hint="Set from your standard period if left empty"
+          />
+          <TextInput
+            name="follow_up_on"
+            label="Follow up on"
+            type="date"
+            defaultValue={doc?.follow_up_on}
+            hint="When to chase. A week after sending if left empty"
           />
         </div>
       )}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  outlookHref,
   cancelSummary,
   historyNote,
   isPlainEmail,
@@ -104,5 +105,24 @@ describe('historyNote', () => {
       ]),
     ).toContain('Move “A” (confirmed and done); Email draft to Sam (draft shown');
     expect(historyNote([])).toBe('');
+  });
+});
+
+describe('outlookHref', () => {
+  it('opens a filled-in Outlook message with spaces and new lines kept', () => {
+    const href = outlookHref({
+      to_name: 'Ann Able',
+      to_email: 'ann@example.com',
+      subject: 'Your quote & next steps',
+      body: 'Hi Ann,\nJust checking in.',
+    });
+    expect(href).toBe(
+      'https://outlook.office.com/mail/deeplink/compose?to=ann%40example.com&subject=Your%20quote%20%26%20next%20steps&body=Hi%20Ann%2C%0AJust%20checking%20in.',
+    );
+  });
+  it('refuses an address that could carry extra headers', () => {
+    expect(
+      outlookHref({ to_name: 'X', to_email: 'a@example.com?cc=b@example.com', subject: 's', body: 'b' }),
+    ).toBeNull();
   });
 });

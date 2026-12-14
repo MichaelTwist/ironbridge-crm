@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { Badge, linkClass, primaryButton, quietButton } from '@/components/ui';
 import {
   mailtoHref,
+  outlookHref,
   STATUS_LABEL,
   type EmailDraft,
   type ProposalKind,
@@ -74,6 +75,7 @@ function Decide({ id }: { id: string }) {
 function Email({ draft }: { draft: EmailDraft }) {
   const [copied, setCopied] = useState(false);
   const href = mailtoHref(draft);
+  const outlook = outlookHref(draft);
   return (
     <div className="mt-3 space-y-2 text-sm">
       <p>
@@ -86,9 +88,14 @@ function Email({ draft }: { draft: EmailDraft }) {
         {draft.body}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
+        {outlook && (
+          <a href={outlook} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+            Open in Outlook
+          </a>
+        )}
         {href && (
-          <a href={href} className={primaryButton}>
-            Open in my email
+          <a href={href} className={quietButton}>
+            Other email app
           </a>
         )}
         <button
@@ -103,7 +110,7 @@ function Email({ draft }: { draft: EmailDraft }) {
         </button>
       </div>
       <p className="text-xs text-muted">
-        HQ doesn&apos;t send this. It opens in your own email app for you to check and send.
+        HQ doesn&apos;t send this. It opens as a new message in Outlook (or your email app) for you to check and send.
       </p>
     </div>
   );
