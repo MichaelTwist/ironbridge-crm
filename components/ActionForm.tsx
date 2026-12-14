@@ -251,6 +251,17 @@ export function SubmitButton({ children }: { children: ReactNode }) {
 }
 
 /** A field's error message, for inputs that aren't one of the components above. */
+/** Every field error from the last refusal, for inputs built outside this file. */
+export function useFieldErrors(): Record<string, string> {
+  return useContext(ErrorsContext);
+}
+
+/** What was typed in a field before the last refusal, or null when there was none. */
+export function useTypedValue(name: string): string | null {
+  const typed = useContext(ValuesContext);
+  return typed ? (typed[name] ?? null) : null;
+}
+
 export function FieldError({ name }: { name: string }) {
   const error = useContext(ErrorsContext)[name];
   return error ? (

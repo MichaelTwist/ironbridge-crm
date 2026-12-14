@@ -29,6 +29,43 @@ function done(id: string, flash?: string): never {
   redirect(`/books/${id}${flash ? `?saved=${flash}` : ''}`);
 }
 
+type ParsedLine = { id: string | null; data: z.infer<typeof salesLineSchema> };
+
+/** The line editor's rows (a JSON "lines" field), each checked like a single line. */
+function parseLines(
+  field: FormDataEntryValue | null,
+  vatRegistered: boolean,
+):
+  | { lines: ParsedLine[] }
+  | { error: string; fieldErrors?: Record<string, string>; values?: Record<string, string> } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(field ?? '[]'));
+  } catch {
+    return { error: 'The lines could not be read. Reload the page and try again.' };
+  }
+  if (!Array.isArray(raw) || raw.length > 200) return { error: 'Too many lines (200 at most).' };
+  const fieldErrors: Record<string, string> = {};
+  const lines: ParsedLine[] = [];
+  raw.forEach((r: Record<string, unknown>, i) => {
+    const clean = (v: unknown) => String(v ?? '').replace(/[£,\s]/g, '');
+    const parsed = salesLineSchema.safeParse({
+      description: String(r?.description ?? ''),
+      quantity: clean(r?.quantity),
+      unit_price: clean(r?.unit_price),
+      vat_code: vatRegistered ? r?.vat_code : 'none',
+    });
+    if (!parsed.success) {
+      fieldErrors[`line_${i}`] = parsed.error.issues.map((x) => x.message).join('. ');
+      return;
+    }
+    lines.push({ id: isUuid(r?.id) ? (r.id as string) : null, data: parsed.data });
+  });
+  if (Object.keys(fieldErrors).length)
+    return { error: 'Some lines need fixing (see below).', fieldErrors };
+  return { lines };
+}
+
 /** Creates or updates a quote's or invoice's heading details. */
 export async function saveDocument(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireWriter();
@@ -37,6 +74,11 @@ export async function saveDocument(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return fieldErrors(parsed.error, raw);
   const { kind, ...values } = parsed.data;
   const supabase = await supabaseServer();
+  // A new document can arrive with its lines, typed on the same form.
+  const newLines = raw.id
+    ? null
+    : parseLines(formData.get('lines'), (await loadBooksSetting()).vat_registered);
+  if (newLines && 'error' in newLines) return { ...newLines, values: raw };
   if (raw.id) {
     if (!isUuid(raw.id)) return { error: 'That record no longer exists.' };
     const { error } = await supabase.from('sales_document').update(values).eq('id', raw.id);
@@ -55,6 +97,18 @@ export async function saveDocument(_prev: FormState, formData: FormData): Promis
     .select('id')
     .single();
   if (error) return { ...dbErrorState(error, kind), values: raw };
+  const lines = newLines?.lines ?? [];
+  if (lines.length) {
+    const { error: linesError } = await supabase.from('sales_line').insert(
+      lines.map((l, position) => ({
+        ...l.data,
+        position,
+        tenant_id: session.tenantId,
+        document_id: data.id,
+      })),
+    );
+    if (linesError) redirect(`/books/${data.id}?problem=new-lines`);
+  }
   done(data.id);
 }
 
@@ -80,33 +134,10 @@ export async function saveLines(_prev: FormState, formData: FormData): Promise<F
   const session = await requireWriter();
   const documentId = formData.get('document_id');
   if (!isUuid(documentId)) return { error: 'That document no longer exists.' };
-  let raw: unknown;
-  try {
-    raw = JSON.parse(String(formData.get('lines') ?? '[]'));
-  } catch {
-    return { error: 'The lines could not be read. Reload the page and try again.' };
-  }
-  if (!Array.isArray(raw) || raw.length > 200) return { error: 'Too many lines (200 at most).' };
   const settings = await loadBooksSetting();
-  const fieldErrors: Record<string, string> = {};
-  const lines: { id: string | null; data: z.infer<typeof salesLineSchema> }[] = [];
-  raw.forEach((r: Record<string, unknown>, i) => {
-    const clean = (v: unknown) => String(v ?? '').replace(/[£,\s]/g, '');
-    const parsed = salesLineSchema.safeParse({
-      description: String(r?.description ?? ''),
-      quantity: clean(r?.quantity),
-      unit_price: clean(r?.unit_price),
-      vat_code: settings.vat_registered ? r?.vat_code : 'none',
-    });
-    if (!parsed.success) {
-      fieldErrors[`line_${i}`] = parsed.error.issues.map((x) => x.message).join('. ');
-      return;
-    }
-    lines.push({ id: isUuid(r?.id) ? (r.id as string) : null, data: parsed.data });
-  });
-  if (Object.keys(fieldErrors).length)
-    return { error: 'Some lines need fixing (see below).', fieldErrors };
-
+  const parsedLines = parseLines(formData.get('lines'), settings.vat_registered);
+  if ('error' in parsedLines) return parsedLines;
+  const lines = parsedLines.lines;
   const supabase = await supabaseServer();
   const { data: existing, error: readError } = await supabase
     .from('sales_line')
