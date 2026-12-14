@@ -373,6 +373,8 @@ export const askSchema = z.object({
     .trim()
     .min(3, 'Type a question')
     .max(2000, 'Keep the question under 2,000 characters'),
+  /** The conversation it continues; empty starts a new one. */
+  conversation: optionalUuid,
 });
 
 const knownMergeFields = (v: string | null) => v === null || unknownMergeFields(v).length === 0;

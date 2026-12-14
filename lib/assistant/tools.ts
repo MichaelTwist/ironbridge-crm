@@ -18,7 +18,8 @@ import {
 
 /**
  * The assistant's tools. Every one READS, through the signed-in person's own Supabase session,
- * so row-level security limits it to what they can see. There is no tool that writes.
+ * so row-level security limits it to what they can see. None of these writes; the tools that
+ * propose changes for a person to confirm are in ./action-tools.ts.
  * Each result is JSON; every record carries a "link" to its page, which is the only way the
  * answer can link to it (lib/assistant/answer.ts).
  */
@@ -418,7 +419,7 @@ export function crmTools(db: Db, log: ToolLog) {
         const end = new Date(Date.parse(endDay) + 86_400_000).toISOString();
         let q = db
           .from('diary_entry')
-          .select(`${DIARY_COLS}, organisation_id, engagement_id`)
+          .select(`${DIARY_COLS}, organisation_id, engagement_id, contact_id`)
           .gte('starts_at', start)
           .lt('starts_at', end)
           .order('starts_at')
@@ -431,6 +432,8 @@ export function crmTools(db: Db, log: ToolLog) {
             ...diaryOut(d as Diary),
             organisation_link: d.organisation_id ? link.organisation(d.organisation_id) : null,
             engagement_link: d.engagement_id ? link.engagement(d.engagement_id) : null,
+            // The person the entry is with, if any (for example, to email about a change).
+            contact_link: d.contact_id ? link.contact(d.contact_id) : null,
           })),
         );
       }),

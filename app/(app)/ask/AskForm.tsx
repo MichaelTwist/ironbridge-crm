@@ -10,7 +10,7 @@ function Submit() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button type="submit" className={primaryButton} disabled={pending}>
-        {pending ? 'Looking…' : 'Ask'}
+        {pending ? 'Working…' : 'Send'}
       </button>
       {pending && (
         <p role="status" className="text-sm text-muted">
@@ -21,18 +21,26 @@ function Submit() {
   );
 }
 
-export function AskForm({ initial }: { initial: string }) {
+export function AskForm({
+  initial,
+  conversation,
+}: {
+  initial: string;
+  /** The conversation this continues; none starts a new one. */
+  conversation?: string;
+}) {
   const [state, act] = useActionState(ask, null);
   const error = state?.fieldErrors?.question;
   return (
     <form action={act} className="space-y-3">
+      {conversation && <input type="hidden" name="conversation" value={conversation} />}
       {state?.error && (
         <p role="alert" className="rounded-tile bg-iron-soft px-3 py-2 text-sm text-iron">
           {state.error}
         </p>
       )}
       <label htmlFor="question" className="text-sm font-medium">
-        Your question
+        {conversation ? 'Reply or ask a follow-up' : 'Your question'}
       </label>
       <textarea
         id="question"
@@ -44,7 +52,11 @@ export function AskForm({ initial }: { initial: string }) {
         defaultValue={state?.values?.question ?? initial}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? 'question-error' : undefined}
-        placeholder="For example: what's behind plan this week?"
+        placeholder={
+          conversation
+            ? 'For example: move those to Thursday and draft emails to the people affected'
+            : "For example: what's in my diary on Monday?"
+        }
         className={fieldClass}
       />
       {error && (
