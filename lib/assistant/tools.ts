@@ -191,7 +191,7 @@ export function crmTools(db: Db, log: ToolLog) {
     betaZodTool({
       name: 'get_record',
       description:
-        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green) and the notes written on its plan items. Notes include meeting notes written on linked diary entries. A diary entry gives its meeting notes. A plan item (programme_task) gives its dates, progress and all its notes. Take the id from a link returned by another tool (for a plan item, the last part of /engagements/<id>/programme/<plan item id>).',
+        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green) and the notes written on its plan items. Notes include meeting notes written on linked diary entries. A diary entry gives its meeting notes. A plan item (programme_task) gives its dates, progress, all its notes and the names of documents attached to it (you cannot read the files themselves). Take the id from a link returned by another tool (for a plan item, the last part of /engagements/<id>/programme/<plan item id>).',
       inputSchema: z.object({
         type: z.enum([
           'organisation',
@@ -391,7 +391,7 @@ export function crmTools(db: Db, log: ToolLog) {
         }
 
         if (type === 'programme_task') {
-          const [t, notes] = await Promise.all([
+          const [t, notes, docs] = await Promise.all([
             db
               .from('programme_task')
               .select(
@@ -405,6 +405,12 @@ export function crmTools(db: Db, log: ToolLog) {
               .eq('programme_task_id', id)
               .order('created_at', { ascending: false })
               .limit(50),
+            db
+              .from('plan_document')
+              .select('file_name, size_bytes, created_at')
+              .eq('programme_task_id', id)
+              .order('created_at', { ascending: false })
+              .limit(50),
           ]);
           if (!t.data) return notFound;
           return json({
@@ -412,6 +418,8 @@ export function crmTools(db: Db, log: ToolLog) {
             link: link.planItem(t.data.engagement_id, id),
             engagement_link: link.engagement(t.data.engagement_id),
             notes: notes.data ?? [],
+            // Names only: Rivet can say what is attached but does not read the files.
+            documents: docs.data ?? [],
           });
         }
 

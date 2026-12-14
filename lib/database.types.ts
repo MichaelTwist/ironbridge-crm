@@ -1229,6 +1229,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plan_document": {
+                  Row: {
+                    "content_type": string,"created_at": string,"created_by": string | null,"file_name": string,"id": string,"programme_task_id": string,"size_bytes": number,"storage_path": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_type": string,"created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"programme_task_id": string,"size_bytes": number,"storage_path": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "content_type"?: string,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"programme_task_id"?: string,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_document_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_document_tenant_id_programme_task_id_fkey"
+      columns: ["tenant_id","programme_task_id"]
+isOneToOne: false
+      referencedRelation: "programme_task"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"portal_access": {
                   Row: {
                     "account_ready_at": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"email": string,"id": string,"organisation_id": string,"revoked_at": string | null,"revoked_by": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
