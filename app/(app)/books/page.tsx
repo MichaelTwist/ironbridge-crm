@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
-import { booksSummary, type InvoiceStatus } from '@/lib/books';
+import { Columns, Gauge, RagTile } from '@/components/charts';
+import { booksSummary, readyToInvoice, type InvoiceStatus } from '@/lib/books';
+import { byMonth, lastMonths, monthLabel, percent, rateRag } from '@/lib/dashboard';
 import { loadBooksSetting, loadDocuments, loadExpenses } from '@/lib/data/books';
 import { formatGbp } from '@/lib/money';
 import { label } from '@/lib/schemas';
@@ -43,6 +45,31 @@ export default async function BooksPage({ searchParams }: Props) {
   const openOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'draft');
   const owed = invoices.filter((i) => i.status === 'issued');
   const recharge = expenses.filter((e) => e.rechargeable);
+  const ready = readyToInvoice([...orders, ...quotes, ...invoices]);
+  const months = lastMonths(today, 6);
+  const live = invoices.filter((i) => i.status !== 'draft' && i.status !== 'void');
+  const invoicedByMonth = byMonth(
+    live,
+    (i) => i.issue_date,
+    (i) => i.total,
+    months,
+  );
+  const paidByMonth = byMonth(
+    invoices.filter((i) => i.status === 'paid'),
+    (i) => i.paid_on,
+    (i) => i.total,
+    months,
+  );
+  // Paid on or before the due date, of invoices paid in the last 12 months.
+  const paidRecently = invoices.filter(
+    (i) => i.status === 'paid' && i.paid_on && i.paid_on >= addDays(today, -364),
+  );
+  const paidOnTime = percent(
+    paidRecently.filter((i) => !i.due_date || (i.paid_on ?? '') <= i.due_date).length,
+    paidRecently.length,
+  );
+  const notOverdue = percent(s.owed - s.overdue, s.owed);
+  const collected = percent(s.paid, s.invoiced);
 
   return (
     <>
@@ -105,28 +132,72 @@ export default async function BooksPage({ searchParams }: Props) {
         and your accountant prepares the accounts from it.
       </p>
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-panel border border-line bg-surface p-4">
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">Owed to you now</p>
-          <p className="mt-1 font-display text-xl font-semibold tabular-nums">
-            {formatGbp(s.owed)}
-          </p>
-          <p className="text-sm text-muted">
-            {s.owedCount} unpaid {s.owedCount === 1 ? 'invoice' : 'invoices'}
-          </p>
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <RagTile
+          title="Owed to you now"
+          value={formatGbp(s.owed)}
+          note={`${s.owedCount} unpaid ${s.owedCount === 1 ? 'invoice' : 'invoices'}`}
+          rag={s.owedCount === 0 ? undefined : s.overdueCount > 0 ? 'amber' : 'green'}
+        />
+        <RagTile
+          title="Overdue"
+          value={formatGbp(s.overdue)}
+          note={s.overdueCount === 0 ? 'Nothing overdue' : `${s.overdueCount} past the due date`}
+          rag={s.overdueCount > 0 ? 'red' : s.owedCount > 0 ? 'green' : undefined}
+          href="/books/invoices"
+        />
+        <RagTile
+          title="Ready to invoice"
+          value={String(ready.length)}
+          note="Accepted quotes and orders not yet invoiced"
+          rag={ready.length > 0 ? 'amber' : 'green'}
+          href="/books/ready-to-invoice"
+        />
+      </div>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <Gauge
+          percent={collected}
+          label="Collected"
+          caption={`Money in against invoiced, ${PERIODS[period].toLowerCase()}`}
+          rag={rateRag(collected, 80, 50)}
+        />
+        <Gauge
+          percent={paidOnTime}
+          label="Paid on time"
+          caption={`Invoices paid in the last 12 months (${paidRecently.length})`}
+          rag={rateRag(paidOnTime, 80, 60)}
+        />
+        <Gauge
+          percent={notOverdue}
+          label="Owed and not yet due"
+          caption="Share of what you're owed that isn't late"
+          rag={rateRag(notOverdue, 90, 70)}
+        />
+      </div>
+
+      <div className="mb-8 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-panel border border-line bg-surface p-5">
+          <h2 className="mb-3 font-display text-lg font-semibold">Invoiced, last 6 months</h2>
+          <Columns
+            caption="Invoiced by month, last 6 months"
+            items={invoicedByMonth.map((m) => ({
+              label: monthLabel(m.month),
+              value: m.value,
+              display: formatGbp(m.value),
+            }))}
+          />
         </div>
-        <div
-          className={`rounded-panel border p-4 ${s.overdueCount > 0 ? 'border-iron bg-iron-soft' : 'border-line bg-surface'}`}
-        >
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">Overdue</p>
-          <p
-            className={`mt-1 font-display text-xl font-semibold tabular-nums ${s.overdueCount > 0 ? 'text-iron' : ''}`}
-          >
-            {formatGbp(s.overdue)}
-          </p>
-          <p className="text-sm text-muted">
-            {s.overdueCount === 0 ? 'Nothing overdue' : `${s.overdueCount} past the due date`}
-          </p>
+        <div className="rounded-panel border border-line bg-surface p-5">
+          <h2 className="mb-3 font-display text-lg font-semibold">Money in, last 6 months</h2>
+          <Columns
+            caption="Money in by month, last 6 months"
+            items={paidByMonth.map((m) => ({
+              label: monthLabel(m.month),
+              value: m.value,
+              display: formatGbp(m.value),
+            }))}
+          />
         </div>
       </div>
 

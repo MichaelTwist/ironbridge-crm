@@ -122,7 +122,12 @@ describe('outlookHref', () => {
   });
   it('refuses an address that could carry extra headers', () => {
     expect(
-      outlookHref({ to_name: 'X', to_email: 'a@example.com?cc=b@example.com', subject: 's', body: 'b' }),
+      outlookHref({
+        to_name: 'X',
+        to_email: 'a@example.com?cc=b@example.com',
+        subject: 's',
+        body: 'b',
+      }),
     ).toBeNull();
   });
 });

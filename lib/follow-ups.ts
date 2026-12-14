@@ -20,7 +20,9 @@ export type FollowUpBuckets = { overdue: FollowUp[]; today: FollowUp[]; week: Fo
 /** Overdue (before today), today, and the rest of the next 7 days. Later ones are left out. */
 export function bucketFollowUps(items: FollowUp[], today: string): FollowUpBuckets {
   const weekEnd = addDays(today, 7);
-  const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title));
+  const sorted = [...items].sort(
+    (a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title),
+  );
   return {
     overdue: sorted.filter((f) => f.due < today),
     today: sorted.filter((f) => f.due === today),

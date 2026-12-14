@@ -110,7 +110,8 @@ function Email({ draft }: { draft: EmailDraft }) {
         </button>
       </div>
       <p className="text-xs text-muted">
-        HQ doesn&apos;t send this. It opens as a new message in Outlook (or your email app) for you to check and send.
+        HQ doesn&apos;t send this. It opens as a new message in Outlook (or your email app) for you
+        to check and send.
       </p>
     </div>
   );

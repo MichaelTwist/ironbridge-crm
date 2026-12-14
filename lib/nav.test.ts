@@ -53,6 +53,16 @@ describe('activeModule', () => {
   });
 });
 
+describe('module dashboards', () => {
+  it('opens each module on its dashboard, the first link in its menu', () => {
+    for (const m of MODULES) expect(m.links[0]?.href).toBe(m.href);
+    expect(MODULES.find((m) => m.key === 'crm')?.href).toBe('/crm');
+    expect(MODULES.find((m) => m.key === 'delivery')?.href).toBe('/delivery');
+    expect(activeModule('/crm')).toBe('crm');
+    expect(activeModule('/delivery')).toBe('delivery');
+  });
+});
+
 describe('modules', () => {
   it('shows Settings to admins only', () => {
     expect(visibleModules(false).map((m) => m.key)).not.toContain('settings');

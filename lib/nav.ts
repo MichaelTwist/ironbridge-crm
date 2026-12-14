@@ -6,7 +6,7 @@ export type Module = {
   name: string;
   /** What the module is for, in a few words: shown under its name in the side menu. */
   blurb: string;
-  /** Where clicking the module in the top bar goes. */
+  /** The module's dashboard: where its name in the top bar and the side menu goes. */
   href: string;
   links: NavLink[];
   adminOnly?: boolean;
@@ -37,8 +37,9 @@ export const MODULES: Module[] = [
     key: 'crm',
     name: 'CRM',
     blurb: 'Win the work',
-    href: '/pipeline',
+    href: '/crm',
     links: [
+      { href: '/crm', text: 'Dashboard' },
       { href: '/pipeline', text: 'Pipeline' },
       { href: '/enquiries', text: 'Enquiries' },
       { href: '/organisations', text: 'Companies' },
@@ -51,8 +52,9 @@ export const MODULES: Module[] = [
     key: 'delivery',
     name: 'Delivery',
     blurb: 'Do the work',
-    href: '/engagements',
+    href: '/delivery',
     links: [
+      { href: '/delivery', text: 'Dashboard' },
       { href: '/engagements', text: 'Engagements' },
       { href: '/discovery', text: 'Discovery' },
       { href: '/time', text: 'Time' },
@@ -65,7 +67,7 @@ export const MODULES: Module[] = [
     blurb: 'Get paid',
     href: '/books',
     links: [
-      { href: '/books', text: 'Overview' },
+      { href: '/books', text: 'Dashboard' },
       { href: '/books/ready-to-invoice', text: 'Ready to invoice' },
       { href: '/books/invoices', text: 'Invoices' },
       { href: '/books/expenses', text: 'Expenses' },
@@ -80,7 +82,7 @@ export const MODULES: Module[] = [
     blurb: 'Fill the pipeline',
     href: '/marketing',
     links: [
-      { href: '/marketing', text: 'Plan and schedule' },
+      { href: '/marketing', text: 'Dashboard and plan' },
       { href: '/campaigns', text: 'Campaigns' },
       { href: '/campaigns/lists', text: 'Mailing lists' },
     ],

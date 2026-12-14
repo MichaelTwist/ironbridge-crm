@@ -43,12 +43,16 @@ export function NavLinks({
         <span aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
       <div id="main-menu" className={`${open ? 'block' : 'hidden'} mt-2 lg:mt-0 lg:block`}>
-        <p className="px-3 pt-1 pb-2">
+        <Link
+          href={mod.href}
+          title={`${mod.name} dashboard`}
+          className="block rounded-tile px-3 pt-1 pb-2 hover:bg-paper"
+        >
           <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
             {mod.name}
           </span>
           <span className="block text-xs text-muted">{mod.blurb}</span>
-        </p>
+        </Link>
         <ul className="flex flex-col gap-1">
           {links.map((l) => {
             const on = current === l.href;
