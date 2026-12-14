@@ -5,7 +5,8 @@ import { visibleModules } from '@/lib/nav';
 import { useActiveModule } from './ModuleContext';
 
 /**
- * The bar along the top: one tab per module the person can see. On a phone it scrolls sideways.
+ * The bar along the top (48px tabs plus a 1px border: record tabs pin themselves 49px down, under
+ * it, so change both together): one tab per module the person can see. On a phone it scrolls sideways.
  */
 export function ModuleBar({ isAdmin, hidden = [] }: { isAdmin: boolean; hidden?: string[] }) {
   const current = useActiveModule();

@@ -14,7 +14,10 @@ export function CampaignsNav({ current }: { current: 'plan' | 'campaigns' | 'lis
     </Link>
   );
   return (
-    <nav aria-label="Marketing" className="mb-4 flex flex-wrap gap-2">
+    <nav
+      aria-label="Marketing"
+      className="sticky top-[49px] z-[5] -mx-4 mb-4 flex flex-wrap gap-2 bg-paper px-4 py-2 sm:-mx-8 sm:px-8 print:hidden"
+    >
       {tab('/marketing', 'Plan and schedule', current === 'plan')}
       {tab('/campaigns', 'Campaigns', current === 'campaigns')}
       {tab('/campaigns/lists', 'Mailing lists', current === 'lists')}
