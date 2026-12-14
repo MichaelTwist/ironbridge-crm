@@ -79,6 +79,15 @@ export function DealForm({
           defaultValue={deal?.expected_close}
         />
       </div>
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <TextInput
+          name="next_step"
+          label="Next step"
+          defaultValue={deal?.next_step}
+          hint='e.g. "Call Ann about the proposal"'
+        />
+        <TextInput name="next_step_on" label="By" type="date" defaultValue={deal?.next_step_on} />
+      </div>
       <TextArea name="notes" label="Notes" defaultValue={deal?.notes} />
       <SubmitButton>{deal ? 'Save changes' : 'Add deal'}</SubmitButton>
     </ActionForm>

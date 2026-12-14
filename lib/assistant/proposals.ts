@@ -95,6 +95,16 @@ export function mailtoHref(draft: EmailDraft): string | null {
   return `mailto:${draft.to_email}?subject=${enc(draft.subject)}&body=${enc(draft.body)}`;
 }
 
+/**
+ * A new message in Outlook on the web (Microsoft 365), filled in and ready to check and send. The
+ * address, subject and body travel in the link; nothing is sent until the person presses Send.
+ */
+export function outlookHref(draft: EmailDraft): string | null {
+  if (!isPlainEmail(draft.to_email)) return null;
+  const q = new URLSearchParams({ to: draft.to_email, subject: draft.subject, body: draft.body });
+  return `https://outlook.office.com/mail/deeplink/compose?${q.toString().replace(/\+/g, '%20')}`;
+}
+
 export const STATUS_LABEL: Record<ProposalStatus, string> = {
   proposed: 'Waiting for you',
   applied: 'Done',

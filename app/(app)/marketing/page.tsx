@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { Gauge, RagTile } from '@/components/charts';
 import { ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
+import { percent, rateRag } from '@/lib/dashboard';
 import { requireSession } from '@/lib/auth/session';
 import { must } from '@/lib/data/db';
 import { isLate, planProgress } from '@/lib/marketing-plan';
@@ -38,6 +40,22 @@ export default async function MarketingPage() {
   ).filter((i) => !i.plan?.archived_at) as unknown as ListItem[];
   const late = soon.filter((i) => isLate(i, today));
   const upcoming = soon.filter((i) => !isLate(i, today));
+  const sent = must(
+    await supabase
+      .from('campaign_message')
+      .select('first_opened_at, first_clicked_at, replied_at, unsubscribed_at')
+      .gte('sent_at', `${addDays(today, -89)}T00:00:00Z`)
+      .limit(10000),
+    'campaign results',
+  );
+  const opened = sent.filter((m) => m.first_opened_at).length;
+  const clicked = sent.filter((m) => m.first_clicked_at).length;
+  const replied = sent.filter((m) => m.replied_at).length;
+  const unsubscribed = sent.filter((m) => m.unsubscribed_at).length;
+  const allItems = plans.flatMap((p) => p.items);
+  const overall = planProgress(allItems, today);
+  const openRate = percent(opened, sent.length);
+  const clickRate = percent(clicked, sent.length);
 
   return (
     <>
@@ -47,6 +65,52 @@ export default async function MarketingPage() {
         eyebrow="The plan and schedule, campaigns and mailing lists"
         actions={session.canWrite && <ButtonLink href="/marketing/plans/new">New plan</ButtonLink>}
       />
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <RagTile
+          title="Late activities"
+          value={String(late.length)}
+          note="Past their due date and not done"
+          rag={late.length > 0 ? 'red' : 'green'}
+          href="#late"
+        />
+        <RagTile
+          title="Due in the next 2 weeks"
+          value={String(upcoming.length)}
+          note={`${overall.done} of ${overall.total} plan activities done`}
+        />
+        <RagTile
+          title="Emails sent, 90 days"
+          value={String(sent.length)}
+          note={`${replied} replies, ${unsubscribed} unsubscribed`}
+          href="/campaigns"
+        />
+        <RagTile
+          title="Blocked activities"
+          value={String(overall.blocked)}
+          note="Waiting on something else first"
+          rag={overall.blocked > 0 ? 'amber' : undefined}
+        />
+      </div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <Gauge
+          percent={overall.total > 0 ? overall.percent : null}
+          label="Plan complete"
+          caption="Across every live plan"
+          rag={overall.late > 0 ? 'amber' : overall.total > 0 ? 'green' : undefined}
+        />
+        <Gauge
+          percent={openRate}
+          label="Opened"
+          caption={`Campaign emails, last 90 days (${sent.length})`}
+          rag={rateRag(openRate, 35, 20)}
+        />
+        <Gauge
+          percent={clickRate}
+          label="Clicked"
+          caption="Readers who clicked a link"
+          rag={rateRag(clickRate, 3, 1)}
+        />
+      </div>
       {plans.length === 0 ? (
         <Panel>
           <Empty>
@@ -83,7 +147,7 @@ export default async function MarketingPage() {
         </div>
       )}
       {late.length > 0 && (
-        <section className="mb-6">
+        <section id="late" className="mb-6 scroll-mt-6">
           <h2 className="mb-3 font-display text-lg font-semibold text-iron">Late</h2>
           <ItemList items={late} today={today} canWrite={session.canWrite} back="/marketing" />
         </section>

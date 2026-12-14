@@ -9,6 +9,8 @@ describe('assistant answers', () => {
     expect(isRecordPath(ENG)).toBe(true);
     expect(isRecordPath(`${ENG}/programme`)).toBe(true);
     expect(isRecordPath('/reports/this-week')).toBe(true);
+    expect(isRecordPath('/pipeline/5a3b1e00-0000-4000-8000-000000000001')).toBe(true);
+    expect(isRecordPath('/books/5a3b1e00-0000-4000-8000-000000000001')).toBe(true);
     expect(isRecordPath('https://evil.example/engagements/x')).toBe(false);
     expect(isRecordPath('/settings')).toBe(false);
     expect(isRecordPath('javascript:alert(1)')).toBe(false);

@@ -102,6 +102,21 @@ verification off, and store its address in the Vault:
 To send one now (for a test), in the SQL editor:
 `select net.http_post(url := (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_url'), body := '{"force": true}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-report-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'weekly_report_secret')));`
 
+### Rivet's morning digest
+
+Same pattern, weekdays: pg_cron fires at 06:00 and 07:00 UTC Monday to Friday and calls the
+`morning-digest` Edge Function, which goes ahead only at 7am in London. It emails today's diary,
+follow-ups due, overdue invoices, late tasks and new enquiries to the alert email, if "Email me
+Rivet's morning digest" is ticked in Settings. Nothing is stored. Uses `RESEND_API_KEY` and
+`CRM_URL`.
+
+Claude does: apply migration 20261214190000_morning_digest, deploy `morning-digest` with JWT
+verification off, and store its address:
+`select vault.create_secret('https://<ref>.supabase.co/functions/v1/morning-digest', 'morning_digest_url');`
+
+To send one now: as above, with `morning_digest_url`, header `x-digest-secret` and the Vault
+secret `morning_digest_secret`.
+
 ## 7. Ask Rivet assistant (Claude)
 
 Needs an Anthropic API key. Create it in the Anthropic Console (API keys), set a monthly spend

@@ -33,7 +33,7 @@ export async function loadExpenseCategories(includeArchived = false) {
 }
 
 const DOC_FIELDS =
-  'id, kind, ref, status, title, issue_date, due_date, valid_until, paid_on, void_reason, customer_reference, notes, organisation_id, contact_id, engagement_id, source_id, created_at, organisation:organisation!sales_document_tenant_id_organisation_id_fkey(id, name, email, address, postcode), contact:contact!sales_document_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!sales_document_tenant_id_engagement_id_fkey(id, ref, title)';
+  'id, kind, ref, status, title, issue_date, due_date, valid_until, follow_up_on, paid_on, void_reason, customer_reference, notes, organisation_id, contact_id, engagement_id, source_id, created_at, organisation:organisation!sales_document_tenant_id_organisation_id_fkey(id, name, email, address, postcode), contact:contact!sales_document_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!sales_document_tenant_id_engagement_id_fkey(id, ref, title)';
 
 export type DocumentRow = Awaited<ReturnType<typeof loadDocuments>>[number];
 

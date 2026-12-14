@@ -180,6 +180,9 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             {doc.ref && <p className="mt-1 font-semibold">{doc.ref}</p>}
             {doc.issue_date && <p>Date: {formatPlainDate(doc.issue_date)}</p>}
             {isQuote && doc.valid_until && <p>Valid until: {formatPlainDate(doc.valid_until)}</p>}
+            {isQuote && doc.follow_up_on && (doc.status === 'sent' || doc.status === 'draft') && (
+              <p className="print:hidden">Follow up on: {formatPlainDate(doc.follow_up_on)}</p>
+            )}
             {isInvoice && doc.due_date && <p>Payment due: {formatPlainDate(doc.due_date)}</p>}
             {doc.customer_reference && <p>Your reference: {doc.customer_reference}</p>}
             {doc.status === 'paid' && doc.paid_on && (

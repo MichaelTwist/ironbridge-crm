@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { must } from './db';
 
 const DEAL_FIELDS =
-  'id, title, stage, value_gbp, probability, expected_close, closed_on, lost_reason, notes, organisation_id, contact_id, enquiry_id, engagement_id, owner_id, created_at, organisation:organisation!deal_tenant_id_organisation_id_fkey(id, name), contact:contact!deal_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!deal_tenant_id_engagement_id_fkey(id, ref, title), owner:app_user!deal_tenant_id_owner_id_fkey(id, display_name)';
+  'id, title, stage, value_gbp, probability, expected_close, next_step, next_step_on, closed_on, lost_reason, notes, organisation_id, contact_id, enquiry_id, engagement_id, owner_id, created_at, organisation:organisation!deal_tenant_id_organisation_id_fkey(id, name), contact:contact!deal_tenant_id_contact_id_fkey(id, first_name, last_name, email), engagement:engagement!deal_tenant_id_engagement_id_fkey(id, ref, title), owner:app_user!deal_tenant_id_owner_id_fkey(id, display_name)';
 
 /** Deals, newest first, with money as numbers. */
 export async function loadDeals(filter: { organisationId?: string; id?: string } = {}) {

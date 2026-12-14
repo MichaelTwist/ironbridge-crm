@@ -15,7 +15,7 @@ export type Block =
 
 const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const RECORD_PATH = new RegExp(
-  `^/(?:(?:organisations|contacts|engagements|enquiries|diary|reports)/${ID}` +
+  `^/(?:(?:organisations|contacts|engagements|enquiries|diary|reports|books|pipeline)/${ID}` +
     `|engagements/${ID}/programme(?:/${ID})?|reports/this-week)$`,
   'i',
 );

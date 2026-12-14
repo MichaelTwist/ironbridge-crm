@@ -279,6 +279,7 @@ export const alertSettingSchema = z.object({
   email_on: checkbox,
   whatsapp_on: checkbox,
   report_email_on: checkbox,
+  digest_email_on: checkbox,
 });
 
 const wholeNumber = (label: string, min: number, max: number) =>
@@ -539,6 +540,7 @@ export const salesDocumentSchema = z.object({
   issue_date: optionalDate,
   due_date: optionalDate,
   valid_until: optionalDate,
+  follow_up_on: optionalDate,
   customer_reference: optional(60),
   notes: optional(2000),
 });
@@ -646,6 +648,8 @@ export const dealSchema = z.object({
       .nullable(),
   ),
   expected_close: optionalDate,
+  next_step: optional(200),
+  next_step_on: optionalDate,
   notes: optional(2000),
 });
 
