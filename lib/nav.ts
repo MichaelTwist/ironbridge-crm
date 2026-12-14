@@ -4,7 +4,7 @@ export type NavGroup = { name: string; links: NavLink[] };
 /** Always at the top of the menu. */
 export const NAV_TOP: NavLink[] = [
   { href: '/home', text: 'Home' },
-  { href: '/ask', text: 'Ask' },
+  { href: '/ask', text: 'Ask Rivet' },
 ];
 
 /** The menu, grouped by how the work flows: win it, know the client, deliver it, get paid. */

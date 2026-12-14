@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AssistantAnswer } from '@/components/AssistantAnswer';
+import { RivetAvatar } from '@/components/RivetAvatar';
 import { ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import type { EmailDraft, ProposalKind, ProposalStatus } from '@/lib/assistant/proposals';
 import { assistantConfigured, CONVERSATION_LIMIT, DAILY_LIMIT } from '@/lib/assistant/run';
@@ -13,7 +14,7 @@ import { Proposals, type ProposalView } from './Proposals';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Ask · IronBridge CRM' };
+export const metadata = { title: 'Ask Rivet · IronBridge CRM' };
 
 const EXAMPLES = [
   "What's in my diary on Monday?",
@@ -150,10 +151,11 @@ export default async function AskPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title="Ask"
+        title="Ask Rivet"
+        icon={<RivetAvatar size={40} />}
         eyebrow={
           session.canWrite
-            ? 'Talk to the CRM: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
+            ? 'Rivet is your CRM assistant: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
             : 'Questions about your clients, projects and diary, answered from the CRM'
         }
         actions={
@@ -189,6 +191,10 @@ export default async function AskPage({ searchParams }: Props) {
                     <p className="whitespace-pre-wrap">{t.question}</p>
                   </div>
                   <Panel>
+                    <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-charcoal">
+                      <RivetAvatar size={28} />
+                      Rivet
+                    </p>
                     {t.answer ? (
                       <AssistantAnswer answer={t.answer} links={t.links} />
                     ) : (

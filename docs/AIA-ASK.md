@@ -16,7 +16,7 @@ system. It covers Ask as a whole: the read-only assistant built on 10 Dec 2026, 
 
 | Field                | Entry                                                                                  |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| System name          | IronBridge CRM: Ask                                                                    |
+| System name          | IronBridge CRM: Ask Rivet (the assistant is called Rivet; named 14 Dec 2026)           |
 | REG-05 ID            | To add to REG-05 AI system inventory                                                   |
 | Engagement           | Internal                                                                               |
 | Model and supplier   | Claude (`claude-opus-5-5`), Anthropic API; fallback to another Claude model on refusal |

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rivet">
+  <defs>
+    <linearGradient id="ra-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B42D1A"/><stop offset=".55" stop-color="#584973"/><stop offset="1" stop-color="#1A7FE2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#ra-g)"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#2B3238" stroke-opacity=".25" stroke-width="2"/>
+  <ellipse cx="22" cy="17" rx="9" ry="5" fill="#fff" fill-opacity=".35" transform="rotate(-30 22 17)"/>
+  <circle cx="23" cy="31" r="4" fill="#fff"/><circle cx="41" cy="31" r="4" fill="#fff"/>
+  <circle cx="24" cy="32" r="2.2" fill="#2B3238"/><circle cx="42" cy="32" r="2.2" fill="#2B3238"/>
+  <path d="M24 41 q8 7 16 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="16" cy="39" r="3" fill="#F6A7A0" fill-opacity=".6"/><circle cx="48" cy="39" r="3" fill="#9CC9F5" fill-opacity=".6"/>
+</svg>

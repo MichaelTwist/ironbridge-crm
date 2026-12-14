@@ -70,7 +70,7 @@ confidential) and the audit trail.
 
 ## 5a. AI (ISO/IEC 42001; POL-10, AI impact assessment REC-AIA-2026-01)
 
-- Use: Ask is a conversation with the assistant about CRM records. For admins and members it can
+- Use: Ask Rivet is a conversation with the assistant about CRM records. For admins and members it can
   also propose moving or cancelling diary entries and draft emails to contacts. It never makes a
   change itself: a proposal is a card, and the diary changes only when the person who asked
   presses Confirm. Emails are drafts the person opens in their own email app and sends
