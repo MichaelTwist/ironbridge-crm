@@ -4,3 +4,4 @@ node_modules
 public/brand
 supabase/.temp
 lib/database.types.ts
+app/diary-grid.css
