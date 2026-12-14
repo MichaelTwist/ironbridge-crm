@@ -1409,17 +1409,23 @@ isOneToOne: false
                   ]
                 },"sales_line": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string,"document_id": string,"id": string,"is_credits": boolean,"net": number | null,"position": number,"quantity": number,"tenant_id": string,"unit_price": number,"updated_at": string,"updated_by": string | null,"vat": number | null,"vat_code": string
+                    "category_id": string | null,"created_at": string,"created_by": string | null,"description": string,"document_id": string,"id": string,"is_credits": boolean,"net": number | null,"position": number,"quantity": number,"tenant_id": string,"unit_price": number,"updated_at": string,"updated_by": string | null,"vat": number | null,"vat_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description": string,"document_id": string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id": string,"unit_price": number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description": string,"document_id": string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id": string,"unit_price": number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"document_id"?: string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id"?: string,"unit_price"?: number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"document_id"?: string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id"?: string,"unit_price"?: number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sales_line_category_fkey"
+      columns: ["tenant_id","category_id"]
+isOneToOne: false
+      referencedRelation: "expense_category"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "sales_line_tenant_id_document_id_fkey"
       columns: ["tenant_id","document_id"]
 isOneToOne: false

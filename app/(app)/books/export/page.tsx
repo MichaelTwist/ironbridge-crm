@@ -63,6 +63,7 @@ export default async function ExportPage({ searchParams }: Props) {
       at,
       invoices: history.filter((h) => h.batch_id === id && h.record_type === 'invoice').length,
       expenses: history.filter((h) => h.batch_id === id && h.record_type === 'expense').length,
+      bills: history.filter((h) => h.batch_id === id && h.record_type === 'bill').length,
     }),
   );
 
@@ -75,9 +76,9 @@ export default async function ExportPage({ searchParams }: Props) {
       </nav>
       <PageHeader title="Send to accounts" eyebrow={system ? label(system) : undefined} />
       <p className="mb-6 max-w-3xl text-sm text-muted">
-        Your accounting system holds the real books. This makes import files of every issued invoice
-        and every expense not sent before, and remembers what went, so nothing is sent twice.
-        Payments are matched in the accounting system from the bank feed.
+        Your accounting system holds the real books. This makes import files of every issued
+        invoice, approved supplier bill and expense not sent before, and remembers what went, so
+        nothing is sent twice. Payments are matched in the accounting system from the bank feed.
         {!chosen &&
           ' The accounting system has not been chosen yet (Settings, then Books), so pick one below to try it.'}
       </p>
@@ -112,12 +113,13 @@ export default async function ExportPage({ searchParams }: Props) {
                   ({batchFiles.invoiceCount}). {STEPS[system].invoices}
                 </li>
               )}
-              {batchFiles.expenseCount > 0 && (
+              {batchFiles.expenseCount + batchFiles.billCount > 0 && (
                 <li>
                   <a className={linkClass} href={`/books/export/${params.batch}?file=expenses`}>
                     Download the bills file
                   </a>{' '}
-                  ({batchFiles.expenseCount} expenses). {STEPS[system].bills}
+                  ({batchFiles.billCount > 0 ? `${batchFiles.billCount} supplier bills, ` : ''}
+                  {batchFiles.expenseCount} expenses). {STEPS[system].bills}
                 </li>
               )}
             </ol>
@@ -128,15 +130,20 @@ export default async function ExportPage({ searchParams }: Props) {
       {system && pending && (
         <div className="mb-6">
           <Panel title="Not sent yet">
-            {pending.invoices.length === 0 && pending.expenses.length === 0 ? (
+            {pending.invoices.length === 0 &&
+            pending.expenses.length === 0 &&
+            pending.bills.length === 0 ? (
               <Empty>Everything is up to date.</Empty>
             ) : (
               <>
                 <p className="mb-4 text-sm">
                   {pending.invoices.length} {pending.invoices.length === 1 ? 'invoice' : 'invoices'}{' '}
-                  ({pending.invoices.map((i) => i.ref).join(', ') || 'none'}) and{' '}
-                  {pending.expenses.length} {pending.expenses.length === 1 ? 'expense' : 'expenses'}
-                  .
+                  ({pending.invoices.map((i) => i.ref).join(', ') || 'none'}),{' '}
+                  {pending.bills.length} supplier {pending.bills.length === 1 ? 'bill' : 'bills'}
+                  {pending.bills.length > 0 &&
+                    ` (${pending.bills.map((b) => b.ref).join(', ')})`}{' '}
+                  and {pending.expenses.length}{' '}
+                  {pending.expenses.length === 1 ? 'expense' : 'expenses'}.
                 </p>
                 <form action={createExport}>
                   <input type="hidden" name="system" value={system} />
@@ -168,8 +175,8 @@ export default async function ExportPage({ searchParams }: Props) {
               {batches.map((b) => (
                 <li key={b.id} className="flex flex-wrap justify-between gap-2 py-2">
                   <span>
-                    {formatDate(b.at)} at {formatTime(b.at)}: {b.invoices} invoices, {b.expenses}{' '}
-                    expenses
+                    {formatDate(b.at)} at {formatTime(b.at)}: {b.invoices} invoices, {b.bills}{' '}
+                    supplier bills, {b.expenses} expenses
                   </span>
                   <span className="flex gap-3">
                     {b.invoices > 0 && (
@@ -177,7 +184,7 @@ export default async function ExportPage({ searchParams }: Props) {
                         Invoices file
                       </a>
                     )}
-                    {b.expenses > 0 && (
+                    {b.expenses + b.bills > 0 && (
                       <a className={linkClass} href={`/books/export/${b.id}?file=expenses`}>
                         Bills file
                       </a>

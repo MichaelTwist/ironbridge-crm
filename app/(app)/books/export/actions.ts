@@ -20,6 +20,7 @@ export async function createExport(formData: FormData) {
   const rows = [
     ...pending.invoices.map((i) => ({ record_type: 'invoice', record_id: i.id })),
     ...pending.expenses.map((e) => ({ record_type: 'expense', record_id: e.id })),
+    ...pending.bills.map((b) => ({ record_type: 'bill', record_id: b.id })),
   ].map((r) => ({ ...r, tenant_id: session.tenantId, batch_id: batchId, system, method: 'file' }));
   if (rows.length === 0) redirect(`/books/export?system=${system}&problem=nothing`);
   const supabase = await supabaseServer();

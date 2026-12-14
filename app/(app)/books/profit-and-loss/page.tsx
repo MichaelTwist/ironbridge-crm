@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { fieldClass, linkClass, PageHeader, Panel, quietButton } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { profitAndLoss, type PnlRow } from '@/lib/books';
-import { loadBooksSetting, loadExpenses, loadInvoiceLines } from '@/lib/data/books';
+import { loadBillLines, loadBooksSetting, loadExpenses, loadInvoiceLines } from '@/lib/data/books';
 import { loadFramework } from '@/lib/data/framework';
 import { loadAllClientIngots } from '@/lib/data/ingots';
 import { ingotPeriod, monthRange, monthsBetween, sumPeriods } from '@/lib/ingots';
@@ -59,11 +59,12 @@ export default async function ProfitAndLossPage({ searchParams }: Props) {
   const [start] = monthRange(from);
   const [, end] = monthRange(to);
 
-  const [{ credits: c }, settings, lines, expenses] = await Promise.all([
+  const [{ credits: c }, settings, lines, expenses, billLines] = await Promise.all([
     loadFramework(),
     loadBooksSetting(),
     loadInvoiceLines(start, end),
     loadExpenses({ from: start }),
+    loadBillLines(start, end),
   ]);
   const clients = await loadAllClientIngots(c);
   const released = new Map<string, number>();
@@ -88,7 +89,8 @@ export default async function ProfitAndLossPage({ searchParams }: Props) {
         vat: e.vat,
         category: e.category?.name ?? 'Other',
         pl_group: e.category?.pl_group ?? 'other',
-      })),
+      }))
+      .concat(billLines),
     vatRegistered: settings.vat_registered,
   });
   const cols = months.length + 2;
@@ -180,7 +182,9 @@ export default async function ProfitAndLossPage({ searchParams }: Props) {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted">
-          Figures are rounded to the pound; brackets are losses. Costs are{' '}
+          Figures are rounded to the pound; brackets are losses. Costs are expenses by the day spent
+          and approved supplier bills by bill date, so don't also record a bill as an expense. They
+          are{' '}
           {settings.vat_registered ? 'before VAT' : 'the full amount paid, as VAT is not reclaimed'}
           .
         </p>

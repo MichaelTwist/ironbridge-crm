@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  billsToPay,
   booksSummary,
+  docState,
   readyToInvoice,
   csvCell,
   expenseRef,
@@ -278,5 +280,54 @@ describe('readyToInvoice', () => {
       doc('o2', 'order', 'cancelled', 'q4'),
     ]);
     expect(ready.map((d) => d.id)).toEqual(['q1', 'q4']);
+  });
+});
+
+describe('purchasing', () => {
+  it('shows an approved bill past its due date as overdue, like an issued invoice', () => {
+    expect(docState('bill', 'approved', '2026-12-01', '2026-12-14')).toBe('overdue');
+    expect(docState('bill', 'approved', '2026-12-20', '2026-12-14')).toBe('approved');
+    expect(docState('bill', 'paid', '2026-12-01', '2026-12-14')).toBe('paid');
+    expect(docState('invoice', 'issued', '2026-12-01', '2026-12-14')).toBe('overdue');
+    expect(docState('purchase_order', 'sent', '2026-12-01', '2026-12-14')).toBe('sent');
+  });
+
+  it('totals bills to pay by overdue, due this week and later, in pence', () => {
+    const today = '2026-12-14';
+    const out = billsToPay(
+      [
+        { status: 'approved', due_date: '2026-12-10', total: 100.1 },
+        { status: 'approved', due_date: '2026-12-21', total: 0.2 },
+        { status: 'approved', due_date: '2027-01-30', total: 50 },
+        { status: 'paid', due_date: '2026-12-01', total: 999 },
+        { status: 'draft', due_date: '2026-12-01', total: 999 },
+      ],
+      today,
+    );
+    expect(out).toEqual({
+      owed: 150.3,
+      overdue: 100.1,
+      dueThisWeek: 0.2,
+      count: 3,
+      overdueCount: 1,
+    });
+  });
+
+  it('gives a supplier bill its own due date in the import files', () => {
+    const bill = {
+      ref: 'SUP-7781',
+      supplier: 'Example Supplies Ltd',
+      spent_on: '2026-12-05',
+      due_date: '2027-01-04',
+      description: 'Laptop (BILL-2026-001)',
+      account_code: 'Small IT equipment',
+      net: 1600,
+      vat: 320,
+      vat_code: 'standard' as const,
+    };
+    expect(quickbooksBillsCsv([bill])).toContain(
+      'SUP-7781,Example Supplies Ltd,05/12/2026,04/01/2027',
+    );
+    expect(xeroBillsCsv([bill])).toContain('Example Supplies Ltd,SUP-7781,05/12/2026,04/01/2027');
   });
 });
