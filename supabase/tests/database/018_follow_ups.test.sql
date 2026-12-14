@@ -27,7 +27,7 @@ select throws_ok($$insert into public.sales_document (tenant_id, kind, organisat
 
 insert into public.deal (tenant_id, title, organisation_id, next_step, next_step_on)
   values ('a0000000-0000-4000-8000-000000000000', 'AI pilot', 'a2000000-0000-4000-8000-000000000001', 'Call about the proposal', '2027-01-05');
-select is((select next_step from public.deal), 'Call about the proposal', 'a deal keeps its next step');
+select is((select next_step from public.deal where tenant_id = 'a0000000-0000-4000-8000-000000000000'), 'Call about the proposal', 'a deal keeps its next step');
 
 select * from finish();
 rollback;

@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"alert_setting": {
                   Row: {
-                    "alert_email": string | null,"created_at": string,"created_by": string | null,"email_on": boolean,"id": string,"report_email_on": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
+                    "alert_email": string | null,"created_at": string,"created_by": string | null,"digest_email_on": boolean,"email_on": boolean,"id": string,"report_email_on": boolean,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp_number": string | null,"whatsapp_on": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"digest_email_on"?: boolean,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
                   }
                   Update: {
-                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
+                    "alert_email"?: string | null,"created_at"?: string,"created_by"?: string | null,"digest_email_on"?: boolean,"email_on"?: boolean,"id"?: string,"report_email_on"?: boolean,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp_number"?: string | null,"whatsapp_on"?: boolean
                   }
                   Relationships: [
                     {
@@ -1581,6 +1581,9 @@ isOneToOne: false
 { Args: { "p_secret": string }; Returns: boolean
                            },
 "check_enquiry_alert_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
+"check_morning_digest_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
 "check_portal_invite_secret":

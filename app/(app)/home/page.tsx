@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { DIARY_SELECT, DiaryList, type DiaryRow } from '@/components/DiaryList';
+import { MorningDigest } from '@/components/MorningDigest';
+import { loadMorningDigest } from '@/lib/data/morning-digest';
 import { Badge, ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { must } from '@/lib/data/db';
@@ -13,7 +15,8 @@ export default async function HomePage() {
   const session = await requireSession('/home');
   const today = londonDate(new Date().toISOString());
   const supabase = await supabaseServer();
-  const [diary, overdue, active, enquiries, recent, marketing] = await Promise.all([
+  const [digest, diary, overdue, active, enquiries, recent, marketing] = await Promise.all([
+    loadMorningDigest(today),
     supabase
       .from('diary_entry')
       .select(DIARY_SELECT)
@@ -69,6 +72,7 @@ export default async function HomePage() {
         title={`Hello, ${session.displayName.split(' ')[0]}`}
         actions={session.canWrite && <ButtonLink href="/diary/new">Add to diary</ButtonLink>}
       />
+      <MorningDigest digest={digest} />
       {newEnquiries > 0 && (
         <p className="mb-6 rounded-tile bg-network-soft px-4 py-3 text-network">
           <Link className="font-semibold underline underline-offset-4" href="/enquiries">

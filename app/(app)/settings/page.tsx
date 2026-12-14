@@ -24,7 +24,7 @@ export default async function SettingsPage({
   const supabase = await supabaseServer();
   const { data: s } = await supabase
     .from('alert_setting')
-    .select('alert_email, whatsapp_number, email_on, whatsapp_on, report_email_on')
+    .select('alert_email, whatsapp_number, email_on, whatsapp_on, report_email_on, digest_email_on')
     .maybeSingle();
   const { data: e } = await supabase
     .from('email_setting')
@@ -70,6 +70,11 @@ export default async function SettingsPage({
             name="report_email_on"
             label="Email me the progress report every Monday at 7am"
             defaultChecked={s?.report_email_on ?? true}
+          />
+          <Checkbox
+            name="digest_email_on"
+            label="Email me Rivet's morning digest at 7am on weekdays"
+            defaultChecked={s?.digest_email_on ?? true}
           />
           <TextInput
             name="whatsapp_number"
