@@ -8,10 +8,12 @@ import { formatDate, formatTime } from '@/lib/time';
 import { addNote, deleteNote } from '@/app/(app)/shared-actions';
 
 type Target = 'organisation' | 'contact' | 'engagement';
+type NoteTarget = Target | 'programme_task';
 const COLUMN = {
   organisation: 'organisation_id',
   contact: 'contact_id',
   engagement: 'engagement_id',
+  programme_task: 'programme_task_id',
 } as const;
 const BASE = {
   organisation: '/organisations',
@@ -29,10 +31,15 @@ export async function NotesPanel({
   target,
   recordId,
   canWrite,
+  backPath,
+  intro,
 }: {
-  target: Target;
+  target: NoteTarget;
   recordId: string;
   canWrite: boolean;
+  /** The page to refresh after a change, when it isn't /<records>/<id> (plan items). */
+  backPath?: string;
+  intro?: string;
 }) {
   const supabase = await supabaseServer();
   const notes = must(
@@ -45,13 +52,15 @@ export async function NotesPanel({
     'notes',
   );
   const names = await userNames();
-  const back = `${BASE[target]}/${recordId}`;
+  const back = backPath ?? `${BASE[target as Target]}/${recordId}`;
   return (
     <Panel title="Notes">
+      {intro && <p className="mb-3 text-sm text-muted">{intro}</p>}
       {canWrite && (
         <ActionForm action={addNote} className="mb-4 space-y-3">
           <input type="hidden" name="target" value={target} />
           <input type="hidden" name="record_id" value={recordId} />
+          <input type="hidden" name="back" value={back} />
           <TextArea name="body" label="Add a note" required />
           <SubmitButton>Add note</SubmitButton>
         </ActionForm>

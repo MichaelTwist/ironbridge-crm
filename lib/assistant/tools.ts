@@ -41,6 +41,7 @@ const link = {
   engagement: (id: string) => `/engagements/${id}`,
   enquiry: (id: string) => `/enquiries/${id}`,
   diary: (id: string) => `/diary/${id}`,
+  planItem: (engagementId: string, id: string) => `/engagements/${engagementId}/programme/${id}`,
 };
 
 type Diary = {
@@ -190,9 +191,16 @@ export function crmTools(db: Db, log: ToolLog) {
     betaZodTool({
       name: 'get_record',
       description:
-        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green). Take the id from a link returned by another tool.',
+        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green) and the notes written on its plan items. A plan item (programme_task) gives its dates, progress and all its notes. Take the id from a link returned by another tool (for a plan item, the last part of /engagements/<id>/programme/<plan item id>).',
       inputSchema: z.object({
-        type: z.enum(['organisation', 'contact', 'engagement', 'enquiry', 'diary_entry']),
+        type: z.enum([
+          'organisation',
+          'contact',
+          'engagement',
+          'programme_task',
+          'enquiry',
+          'diary_entry',
+        ]),
         id: z.string().describe('The record id (the last part of its link)'),
       }),
       run: logged('get_record', async ({ type, id }) => {
@@ -288,7 +296,7 @@ export function crmTools(db: Db, log: ToolLog) {
         }
 
         if (type === 'engagement') {
-          const [e, people, notes, diary, programme] = await Promise.all([
+          const [e, people, notes, diary, programme, planNotes] = await Promise.all([
             db
               .from('engagement')
               .select(
@@ -305,6 +313,14 @@ export function crmTools(db: Db, log: ToolLog) {
             notesFor('engagement_id'),
             diaryFor('engagement_id'),
             programmeStatus(id),
+            db
+              .from('note')
+              .select(
+                'body, created_at, task:programme_task!note_programme_task_fkey!inner(id, name, engagement_id)',
+              )
+              .eq('task.engagement_id', id)
+              .order('created_at', { ascending: false })
+              .limit(40),
           ]);
           if (!e.data) return notFound;
           const org = (e.data as unknown as { organisation: { id: string; name: string } | null })
@@ -334,6 +350,43 @@ export function crmTools(db: Db, log: ToolLog) {
             notes: notes.data ?? [],
             diary: ((diary.data ?? []) as Diary[]).map(diaryOut),
             programme,
+            plan_item_notes: (
+              (planNotes.data ?? []) as unknown as {
+                body: string;
+                created_at: string;
+                task: { id: string; name: string } | null;
+              }[]
+            ).map((n) => ({
+              plan_item: n.task?.name,
+              link: n.task ? link.planItem(id, n.task.id) : undefined,
+              body: n.body,
+              created_at: n.created_at,
+            })),
+          });
+        }
+
+        if (type === 'programme_task') {
+          const [t, notes] = await Promise.all([
+            db
+              .from('programme_task')
+              .select(
+                'id, engagement_id, name, duration_days, start_no_earlier_than, percent_complete, notes',
+              )
+              .eq('id', id)
+              .maybeSingle(),
+            db
+              .from('note')
+              .select('body, created_at')
+              .eq('programme_task_id', id)
+              .order('created_at', { ascending: false })
+              .limit(50),
+          ]);
+          if (!t.data) return notFound;
+          return json({
+            ...t.data,
+            link: link.planItem(t.data.engagement_id, id),
+            engagement_link: link.engagement(t.data.engagement_id),
+            notes: notes.data ?? [],
           });
         }
 
