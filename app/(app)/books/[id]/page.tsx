@@ -14,13 +14,14 @@ import {
   Panel,
   quietButton,
 } from '@/components/ui';
-import { requireSession } from '@/lib/auth/session';
+import { canWriteIn, requireSession } from '@/lib/auth/session';
 import { invoiceState, linesEditable, VAT_CODES, VAT_LABEL, type InvoiceStatus } from '@/lib/books';
 import { loadBooksSetting, loadDocument, loadDocuments } from '@/lib/data/books';
 import { isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
 import { formatGbp } from '@/lib/money';
 import { DocumentTable } from '../DocumentTable';
+import { LineEditor } from '../LineEditor';
 import { label } from '@/lib/schemas';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import {
@@ -30,7 +31,7 @@ import {
   makeFromDocument,
   issueInvoice,
   markInvoicePaid,
-  saveLine,
+  saveLines,
   setDocumentStatus,
   voidInvoice,
 } from '../actions';
@@ -51,6 +52,7 @@ const SAVED: Record<string, string> = {
   accepted: 'Quote accepted. Turn it into an invoice when you are ready to bill.',
   declined: 'Marked as declined.',
   draft: 'Back to draft.',
+  'lines-saved': 'Lines saved.',
   'from-quote': 'Made from the quote. Check the lines before going further.',
   'from-order':
     'Draft invoice made from the sales order. Change the lines to bill part of it, then issue it.',
@@ -72,7 +74,7 @@ const n2 = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 2 }
 export default async function DocumentPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { saved, problem, line: editLineId } = await searchParams;
+  const { saved, problem } = await searchParams;
   const session = await requireSession(`/books/${id}`);
   const [doc, settings, framework] = await Promise.all([
     loadDocument(id),
@@ -100,11 +102,12 @@ export default async function DocumentPage({ params, searchParams }: Props) {
     ? doc.status
     : invoiceState(doc.status as InvoiceStatus, doc.due_date, today);
   const editable = linesEditable(kind, doc.status);
-  const canWrite = session.canWrite;
+  const canWrite = canWriteIn(session, kind === 'invoice' ? 'books' : 'crm');
   const isAdmin = session.role === 'admin';
   const vatOn = settings.vat_registered;
   const showVat = vatOn || doc.vat !== 0;
-  const editLine = doc.lines.find((l) => l.id === editLineId);
+  const editing = canWrite && editable;
+  const creditLines = doc.lines.filter((l) => l.is_credits);
   const listPath = `/books/${kind}s`;
   const heading = doc.ref ?? 'Draft invoice';
   const unit = framework.credits.credit_name;
@@ -218,7 +221,46 @@ export default async function DocumentPage({ params, searchParams }: Props) {
         {doc.title && <p className="mt-8 font-display text-lg font-semibold">{doc.title}</p>}
         {doc.engagement && <p className="text-sm text-muted">Engagement {doc.engagement.ref}</p>}
 
-        <div className="mt-4 overflow-x-auto">
+        {editing && (
+          <div className="mt-4">
+            <LineEditor
+              documentId={id}
+              vatOn={vatOn}
+              action={saveLines}
+              initial={doc.lines
+                .filter((l) => !l.is_credits)
+                .map((l) => ({
+                  id: l.id,
+                  description: l.description,
+                  quantity: String(l.quantity),
+                  unit_price: String(l.unit_price),
+                  vat_code: l.vat_code,
+                }))}
+            />
+            {creditLines.length > 0 && (
+              <ul className="mt-4 space-y-1 text-sm print:hidden">
+                {creditLines.map((l) => (
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {l.description} · {formatGbp(l.net)}
+                    </span>
+                    <form action={deleteLine}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <input type="hidden" name="document_id" value={id} />
+                      <button
+                        type="submit"
+                        className="text-iron underline-offset-4 hover:underline"
+                      >
+                        Remove pack
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        <div className={`mt-4 overflow-x-auto ${editing ? 'hidden print:block' : ''}`}>
           <table className="w-full min-w-[32rem] text-sm">
             <thead className="border-b border-line text-left text-xs text-muted uppercase">
               <tr>
@@ -227,7 +269,6 @@ export default async function DocumentPage({ params, searchParams }: Props) {
                 <th className="py-2 pr-2 text-right">Price</th>
                 {showVat && <th className="py-2 pr-2 text-right">VAT</th>}
                 <th className="py-2 text-right">Amount</th>
-                {canWrite && editable && <th className="py-2 print:hidden" />}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -239,7 +280,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
                 </tr>
               )}
               {doc.lines.map((l) => (
-                <tr key={l.id} className={l.id === editLineId ? 'bg-network-soft' : ''}>
+                <tr key={l.id}>
                   <td className="py-2 pr-2 whitespace-pre-line">{l.description}</td>
                   <td className="py-2 pr-2 text-right tabular-nums">{n2(l.quantity)}</td>
                   <td className="py-2 pr-2 text-right tabular-nums">{formatGbp(l.unit_price)}</td>
@@ -249,30 +290,15 @@ export default async function DocumentPage({ params, searchParams }: Props) {
                     </td>
                   )}
                   <td className="py-2 text-right tabular-nums">{formatGbp(l.net)}</td>
-                  {canWrite && editable && (
-                    <td className="py-2 pl-3 text-right whitespace-nowrap print:hidden">
-                      <Link className={linkClass} href={`/books/${id}?line=${l.id}#line-form`}>
-                        Edit
-                      </Link>{' '}
-                      <form action={deleteLine} className="inline">
-                        <input type="hidden" name="id" value={l.id} />
-                        <input type="hidden" name="document_id" value={id} />
-                        <button
-                          type="submit"
-                          className="ml-2 text-iron underline-offset-4 hover:underline"
-                        >
-                          Remove
-                        </button>
-                      </form>
-                    </td>
-                  )}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <dl className="mt-4 ml-auto w-full max-w-xs space-y-1 text-sm">
+        <dl
+          className={`mt-4 ml-auto w-full max-w-xs space-y-1 text-sm ${editing ? 'hidden print:block' : ''}`}
+        >
           {showVat && (
             <>
               <div className="flex justify-between">
@@ -327,59 +353,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
       {/* Working controls: never printed. */}
       <div className="space-y-6 print:hidden">
         {canWrite && editable && (
-          <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-            <div id="line-form">
-              <Panel title={editLine ? 'Change this line' : 'Add a line'}>
-                <ActionForm key={editLine?.id ?? 'new'} action={saveLine}>
-                  <input type="hidden" name="document_id" value={id} />
-                  {editLine && <input type="hidden" name="id" value={editLine.id} />}
-                  <TextInput
-                    name="description"
-                    label="Description"
-                    required
-                    defaultValue={editLine?.description}
-                  />
-                  <div className={`grid gap-4 ${vatOn ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-                    <TextInput
-                      name="quantity"
-                      label="Quantity"
-                      required
-                      inputMode="decimal"
-                      defaultValue={editLine?.quantity ?? 1}
-                      hint="Days, hours or items"
-                    />
-                    <TextInput
-                      name="unit_price"
-                      label="Price each (£)"
-                      required
-                      inputMode="decimal"
-                      defaultValue={editLine?.unit_price}
-                      hint={
-                        vatOn
-                          ? 'Before VAT. A minus figure for a discount.'
-                          : 'A minus figure for a discount.'
-                      }
-                    />
-                    {vatOn && (
-                      <Select
-                        name="vat_code"
-                        label="VAT"
-                        options={vatOptions}
-                        defaultValue={editLine?.vat_code ?? 'standard'}
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <SubmitButton>{editLine ? 'Save line' : 'Add line'}</SubmitButton>
-                    {editLine && (
-                      <Link className={linkClass} href={`/books/${id}`}>
-                        Cancel
-                      </Link>
-                    )}
-                  </div>
-                </ActionForm>
-              </Panel>
-            </div>
+          <div className="max-w-md">
             <Panel title={`Add a ${unit} pack`}>
               <p className="mb-3 text-sm text-muted">
                 Prepaid credits at {formatGbp(framework.credits.credit_value_gbp)} each.

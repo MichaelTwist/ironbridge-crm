@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import type { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireWriter } from '@/lib/auth/session';
 import { DOC_STATUSES } from '@/lib/books';
@@ -70,37 +71,71 @@ export async function deleteDocument(formData: FormData) {
   redirect(`/books/${kind}?saved=deleted`);
 }
 
-/** Adds a line, or saves changes to one. */
-export async function saveLine(_prev: FormState, formData: FormData): Promise<FormState> {
+/**
+ * Saves every ordinary line of a draft at once, from the in-place line editor: changes the lines
+ * that are still there, adds the new ones and removes the rest, in the order shown. Credit-pack
+ * lines are left alone. The database refuses changes to a document that is no longer a draft.
+ */
+export async function saveLines(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireWriter();
-  const raw = formObject(formData);
-  const documentId = raw.document_id;
+  const documentId = formData.get('document_id');
   if (!isUuid(documentId)) return { error: 'That document no longer exists.' };
-  const settings = await loadBooksSetting();
-  const parsed = salesLineSchema.safeParse({
-    ...raw,
-    vat_code: settings.vat_registered ? raw.vat_code : 'none',
-  });
-  if (!parsed.success) return fieldErrors(parsed.error, raw);
-  const supabase = await supabaseServer();
-  if (raw.id) {
-    if (!isUuid(raw.id)) return { error: 'That line no longer exists.' };
-    const { error } = await supabase.from('sales_line').update(parsed.data).eq('id', raw.id);
-    if (error) return { ...dbErrorState(error, 'line'), values: raw };
-  } else {
-    const { count } = await supabase
-      .from('sales_line')
-      .select('id', { count: 'exact', head: true })
-      .eq('document_id', documentId);
-    const { error } = await supabase.from('sales_line').insert({
-      ...parsed.data,
-      tenant_id: session.tenantId,
-      document_id: documentId,
-      position: Math.min(count ?? 0, 999),
-    });
-    if (error) return { ...dbErrorState(error, 'line'), values: raw };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(formData.get('lines') ?? '[]'));
+  } catch {
+    return { error: 'The lines could not be read. Reload the page and try again.' };
   }
-  done(documentId);
+  if (!Array.isArray(raw) || raw.length > 200) return { error: 'Too many lines (200 at most).' };
+  const settings = await loadBooksSetting();
+  const fieldErrors: Record<string, string> = {};
+  const lines: { id: string | null; data: z.infer<typeof salesLineSchema> }[] = [];
+  raw.forEach((r: Record<string, unknown>, i) => {
+    const clean = (v: unknown) => String(v ?? '').replace(/[£,\s]/g, '');
+    const parsed = salesLineSchema.safeParse({
+      description: String(r?.description ?? ''),
+      quantity: clean(r?.quantity),
+      unit_price: clean(r?.unit_price),
+      vat_code: settings.vat_registered ? r?.vat_code : 'none',
+    });
+    if (!parsed.success) {
+      fieldErrors[`line_${i}`] = parsed.error.issues.map((x) => x.message).join('. ');
+      return;
+    }
+    lines.push({ id: isUuid(r?.id) ? (r.id as string) : null, data: parsed.data });
+  });
+  if (Object.keys(fieldErrors).length)
+    return { error: 'Some lines need fixing (see below).', fieldErrors };
+
+  const supabase = await supabaseServer();
+  const { data: existing, error: readError } = await supabase
+    .from('sales_line')
+    .select('id, is_credits')
+    .eq('document_id', documentId);
+  if (readError) return dbErrorState(readError, 'lines');
+  const mine = new Set((existing ?? []).filter((l) => !l.is_credits).map((l) => l.id));
+  const keep = new Set(lines.map((l) => l.id).filter((id): id is string => !!id && mine.has(id)));
+  const gone = [...mine].filter((id) => !keep.has(id));
+  if (gone.length) {
+    const { error } = await supabase.from('sales_line').delete().in('id', gone);
+    if (error) return dbErrorState(error, 'lines');
+  }
+  for (const [position, l] of lines.entries()) {
+    const { error } =
+      l.id && keep.has(l.id)
+        ? await supabase
+            .from('sales_line')
+            .update({ ...l.data, position })
+            .eq('id', l.id)
+        : await supabase.from('sales_line').insert({
+            ...l.data,
+            position,
+            tenant_id: session.tenantId,
+            document_id: documentId,
+          });
+    if (error) return dbErrorState(error, 'lines');
+  }
+  done(documentId, 'lines-saved');
 }
 
 /** Adds a prepaid credit pack line at the current credit price. */
