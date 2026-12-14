@@ -25,6 +25,7 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { addEngagementContact, removeEngagementContact, setEngagementArchived } from '../actions';
+import { EngagementTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -125,6 +126,7 @@ export default async function EngagementPage({ params }: Props) {
           )
         }
       />
+      <EngagementTabs id={id} current="overview" />
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           <Panel>

@@ -15,6 +15,7 @@ import { weightedPercent } from '@/lib/programme';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate } from '@/lib/time';
+import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -104,6 +105,7 @@ export default async function ClientSummaryPage({ params }: Props) {
         </Link>
       </nav>
       <PageHeader title={`Progress summary: ${org.name}`} eyebrow="What the client sees" />
+      <ClientTabs id={id} current="summary" />
       <p className="mb-6 max-w-2xl text-sm text-muted">
         A plain summary for the client: progress through {f.name}, value found and saved, and their{' '}
         {f.credits.credit_name} balance. No internal notes, time sheets or costs. This is the page

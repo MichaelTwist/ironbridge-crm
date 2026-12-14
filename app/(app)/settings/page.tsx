@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActionForm, Checkbox, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
-import { linkClass, PageHeader, Panel } from '@/components/ui';
+import { PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { supabaseServer } from '@/lib/supabase/server';
 import {
@@ -11,6 +10,7 @@ import {
   saveEmailSettings,
 } from './actions';
 import { formatPlainDate, londonDate } from '@/lib/time';
+import { SettingsTabs } from '@/components/RecordTabs';
 
 export const metadata = { title: 'Settings · IronBridge CRM' };
 
@@ -41,29 +41,7 @@ export default async function SettingsPage({
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="mb-6">
-        <Panel title="Delivery framework">
-          <p className="max-w-2xl text-sm text-muted">
-            The stages every client job follows, their gate checklists and standard tasks.{' '}
-            <Link className={linkClass} href="/settings/framework">
-              Change the framework
-            </Link>
-          </p>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            The questions asked in discovery sessions, which make the Bridge Score.{' '}
-            <Link className={linkClass} href="/settings/discovery">
-              Change the discovery questions
-            </Link>
-          </p>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Company and bank details for quotes and invoices, VAT, the accounting system and expense
-            categories.{' '}
-            <Link className={linkClass} href="/settings/books">
-              Change the book settings
-            </Link>
-          </p>
-        </Panel>
-      </div>
+      <SettingsTabs current="general" />
       <Panel title="New enquiry alerts">
         <p className="mb-4 max-w-2xl text-sm text-muted">
           When someone sends an enquiry from the website, the CRM emails you the full message and
