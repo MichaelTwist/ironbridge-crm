@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireWriter } from '@/lib/auth/session';
 import { DOC_STATUSES } from '@/lib/books';
+import { creditPackDescription } from '@/lib/credits';
 import { loadBooksSetting } from '@/lib/data/books';
 import { dbErrorState, isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
@@ -123,7 +124,11 @@ export async function addCreditPack(_prev: FormState, formData: FormData): Promi
     tenant_id: session.tenantId,
     document_id: documentId,
     position: Math.min(count ?? 0, 999),
-    description: `${parsed.data.credits} ${c.credit_name} (prepaid credits, valid for ${c.credit_expiry_months} months from payment)`,
+    description: creditPackDescription(
+      parsed.data.credits,
+      Number(c.credits_per_hour),
+      c.credit_expiry_months,
+    ),
     quantity: parsed.data.credits,
     unit_price: Number(c.credit_value_gbp),
     vat_code: parsed.data.vat_code,

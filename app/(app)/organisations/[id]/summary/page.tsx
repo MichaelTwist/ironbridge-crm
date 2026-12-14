@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ScoreDial } from '@/components/ScoreDial';
 import { Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
+import { CLIENT_CREDIT_LABEL, clientHours } from '@/lib/credits';
 import { loadClientCredits } from '@/lib/data/credits';
 import { isUuid, must } from '@/lib/data/db';
 import { loadDiscoverySessions } from '@/lib/data/discovery';
@@ -105,13 +106,17 @@ export default async function ClientSummaryPage({ params }: Props) {
       </nav>
       <PageHeader title={`Progress summary: ${org.name}`} eyebrow="What the client sees" />
       <p className="mb-6 max-w-2xl text-sm text-muted">
-        A plain summary for the client: progress through {f.name}, value found and saved, and their{' '}
-        {f.credits.credit_name} balance. No internal notes, time sheets or costs. This is the page
-        the client login will show.
+        A plain summary for the client: progress through {f.name}, value found and saved, and their
+        prepaid time. It never shows the internal {f.credits.credit_name} name. No internal notes,
+        time sheets or costs. This is the page the client login will show.
       </p>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          [`${f.credits.credit_name} available`, n1(b.available), b.low ? 'Running low' : null],
+          [
+            `${CLIENT_CREDIT_LABEL} left`,
+            clientHours(b.available, Number(f.credits.credits_per_hour)),
+            b.low ? 'Running low' : null,
+          ],
           ['Waste found', `${gbp(waste)} a year`, null],
           [
             'Saved so far',
