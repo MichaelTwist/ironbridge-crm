@@ -37,8 +37,9 @@ export const MODULES: Module[] = [
     key: 'crm',
     name: 'CRM',
     blurb: 'Win the work',
-    href: '/enquiries',
+    href: '/pipeline',
     links: [
+      { href: '/pipeline', text: 'Pipeline' },
       { href: '/enquiries', text: 'Enquiries' },
       { href: '/organisations', text: 'Companies' },
       { href: '/contacts', text: 'Contacts' },

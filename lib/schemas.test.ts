@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dealSchema,
   alertSettingSchema,
   contactSchema,
   diarySchema,
@@ -157,5 +158,22 @@ describe('emailSettingSchema', () => {
       sending_on: 'on',
     });
     expect(full.reply_domain).toBe('reply.example.com');
+  });
+});
+
+describe('dealSchema', () => {
+  const base = {
+    title: 'Discovery',
+    organisation_id: '5a3b1e00-0000-4000-8000-000000000001',
+    stage: 'lead',
+  };
+  it('accepts pounds with symbols and leaves chance blank for the stage default', () => {
+    const r = dealSchema.parse({ ...base, value_gbp: '£4,650', probability: '' });
+    expect(r.value_gbp).toBe('4650');
+    expect(r.probability).toBeNull();
+  });
+  it('refuses a chance over 100 and a closed stage', () => {
+    expect(dealSchema.safeParse({ ...base, probability: '120' }).success).toBe(false);
+    expect(dealSchema.safeParse({ ...base, stage: 'won' }).success).toBe(false);
   });
 });

@@ -114,7 +114,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
     <>
       <ModuleHint module={moduleForDocument(kind)} />
       <nav aria-label="Breadcrumb" className="mb-2 text-sm print:hidden">
-        <Link className={linkClass} href={kind === 'invoice' ? '/books' : '/enquiries'}>
+        <Link className={linkClass} href={kind === 'invoice' ? '/books' : '/pipeline'}>
           {kind === 'invoice' ? 'Books' : 'CRM'}
         </Link>{' '}
         /{' '}

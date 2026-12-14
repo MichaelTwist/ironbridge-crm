@@ -32,6 +32,7 @@ describe('activeHref', () => {
 describe('activeModule', () => {
   it('finds the module from the address', () => {
     expect(activeModule('/home')).toBe('home');
+    expect(activeModule('/pipeline/abc')).toBe('crm');
     expect(activeModule('/diary/abc')).toBe('home');
     expect(activeModule('/organisations/abc/registers')).toBe('crm');
     expect(activeModule('/books/quotes')).toBe('crm');

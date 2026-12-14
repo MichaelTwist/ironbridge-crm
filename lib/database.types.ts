@@ -425,6 +425,56 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"deal": {
+                  Row: {
+                    "archived_at": string | null,"closed_on": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"engagement_id": string | null,"enquiry_id": string | null,"expected_close": string | null,"id": string,"lost_reason": string | null,"notes": string | null,"organisation_id": string,"owner_id": string | null,"probability": number | null,"stage": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"closed_on"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"enquiry_id"?: string | null,"expected_close"?: string | null,"id"?: string,"lost_reason"?: string | null,"notes"?: string | null,"organisation_id": string,"owner_id"?: string | null,"probability"?: number | null,"stage"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"closed_on"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"enquiry_id"?: string | null,"expected_close"?: string | null,"id"?: string,"lost_reason"?: string | null,"notes"?: string | null,"organisation_id"?: string,"owner_id"?: string | null,"probability"?: number | null,"stage"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deal_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_enquiry_id_fkey"
+      columns: ["tenant_id","enquiry_id"]
+isOneToOne: false
+      referencedRelation: "enquiry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deal_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_owner_id_fkey"
+      columns: ["tenant_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"diary_entry": {
                   Row: {
                     "all_day": boolean,"contact_id": string | null,"created_at": string,"created_by": string | null,"details": string | null,"done_at": string | null,"ends_at": string | null,"engagement_id": string | null,"id": string,"kind": string,"location": string | null,"organisation_id": string | null,"starts_at": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
