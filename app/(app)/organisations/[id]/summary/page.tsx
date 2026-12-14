@@ -20,7 +20,7 @@ import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Client summary · IronBridge CRM' };
+export const metadata = { title: 'Client summary · IronBridge HQ' };
 
 const gbp = (v: number) =>
   new Intl.NumberFormat('en-GB', {

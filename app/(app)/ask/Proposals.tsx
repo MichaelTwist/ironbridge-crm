@@ -103,7 +103,7 @@ function Email({ draft }: { draft: EmailDraft }) {
         </button>
       </div>
       <p className="text-xs text-muted">
-        The CRM doesn&apos;t send this. It opens in your own email app for you to check and send.
+        HQ doesn&apos;t send this. It opens in your own email app for you to check and send.
       </p>
     </div>
   );

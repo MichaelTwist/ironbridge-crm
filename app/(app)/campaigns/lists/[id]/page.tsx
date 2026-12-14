@@ -195,7 +195,7 @@ export default async function ListPage({ params, searchParams }: Props) {
               </div>
               <div>
                 <label htmlFor="kind" className="text-sm font-medium">
-                  Organisation type
+                  Company type
                 </label>
                 <select id="kind" name="kind" defaultValue={kind} className={fieldClass}>
                   <option value="">Any</option>

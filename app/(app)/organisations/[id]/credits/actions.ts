@@ -14,7 +14,7 @@ export async function addCreditEntry(_prev: FormState, formData: FormData): Prom
   const session = await requireWriter();
   const raw = formObject(formData);
   const organisationId = raw.organisation_id;
-  if (!isUuid(organisationId)) return { error: 'That organisation no longer exists.' };
+  if (!isUuid(organisationId)) return { error: 'That company no longer exists.' };
   if (session.role !== 'admin')
     return { error: 'Only an admin can add or correct credits.', values: raw };
   const parsed = creditEntrySchema.safeParse(raw);

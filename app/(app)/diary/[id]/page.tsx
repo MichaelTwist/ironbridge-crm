@@ -99,7 +99,7 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
             ['When', when],
             ['Where', e.location],
             [
-              'Organisation',
+              'Company',
               e.organisation && (
                 <Link className={linkClass} href={`/organisations/${e.organisation.id}`}>
                   {e.organisation.name}

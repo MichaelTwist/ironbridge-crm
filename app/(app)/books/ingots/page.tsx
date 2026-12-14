@@ -9,7 +9,7 @@ import { formatPlainDate, londonDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<{ asof?: string; month?: string }> };
 
-export const metadata = { title: 'Ingots summary · IronBridge CRM' };
+export const metadata = { title: 'Ingots summary · IronBridge HQ' };
 
 const n1 = (v: number) => (Math.round(v * 10) / 10).toLocaleString('en-GB');
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

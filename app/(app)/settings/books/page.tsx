@@ -17,7 +17,7 @@ import { SettingsTabs } from '@/components/RecordTabs';
 
 type Props = { searchParams: Promise<{ saved?: string; category?: string }> };
 
-export const metadata = { title: 'Book settings · IronBridge CRM' };
+export const metadata = { title: 'Book settings · IronBridge HQ' };
 
 export default async function BooksSettingsPage({ searchParams }: Props) {
   const session = await requireSession('/settings/books');

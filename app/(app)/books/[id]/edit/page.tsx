@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { ModuleHint } from '@/components/ModuleContext';
 import { linkClass, PageHeader } from '@/components/ui';
+import { moduleForDocument } from '@/lib/nav';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -8,7 +10,7 @@ import { DocumentForm } from '../../DocumentForm';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Edit · IronBridge CRM' };
+export const metadata = { title: 'Edit · IronBridge HQ' };
 
 export default async function EditDocumentPage({ params }: Props) {
   const { id } = await params;
@@ -31,6 +33,7 @@ export default async function EditDocumentPage({ params }: Props) {
   const kind = doc.kind as 'quote' | 'order' | 'invoice';
   return (
     <>
+      <ModuleHint module={moduleForDocument(kind)} />
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
         <Link className={linkClass} href={`/books/${id}`}>
           {doc.ref ?? 'Draft invoice'}

@@ -8,7 +8,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { saveDiscoveryQuestions } from './actions';
 import { SettingsTabs } from '@/components/RecordTabs';
 
-export const metadata = { title: 'Discovery questions · Settings · IronBridge CRM' };
+export const metadata = { title: 'Discovery questions · Settings · IronBridge HQ' };
 
 export default async function DiscoverySettingsPage({
   searchParams,

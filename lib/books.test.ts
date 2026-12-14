@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   booksSummary,
+  readyToInvoice,
   csvCell,
   expenseRef,
   expenseVatCode,
@@ -239,5 +240,43 @@ describe('profitAndLoss', () => {
       vatRegistered: true,
     });
     expect(p.costTotal.total).toBe(20);
+  });
+});
+
+describe('readyToInvoice', () => {
+  const doc = (id: string, kind: string, status: string, source_id: string | null = null) => ({
+    id,
+    kind,
+    status,
+    source_id,
+  });
+  it('lists confirmed and completed orders with no invoice', () => {
+    const ready = readyToInvoice([
+      doc('o1', 'order', 'confirmed'),
+      doc('o2', 'order', 'completed'),
+      doc('o3', 'order', 'draft'),
+      doc('o4', 'order', 'cancelled'),
+    ]);
+    expect(ready.map((d) => d.id)).toEqual(['o1', 'o2']);
+  });
+  it('drops an order once it has an invoice, but not a void one', () => {
+    const ready = readyToInvoice([
+      doc('o1', 'order', 'confirmed'),
+      doc('i1', 'invoice', 'draft', 'o1'),
+      doc('o2', 'order', 'confirmed'),
+      doc('i2', 'invoice', 'void', 'o2'),
+    ]);
+    expect(ready.map((d) => d.id)).toEqual(['o2']);
+  });
+  it('lists accepted quotes only when nothing was made from them', () => {
+    const ready = readyToInvoice([
+      doc('q1', 'quote', 'accepted'),
+      doc('q2', 'quote', 'accepted'),
+      doc('o1', 'order', 'draft', 'q2'),
+      doc('q3', 'quote', 'sent'),
+      doc('q4', 'quote', 'accepted'),
+      doc('o2', 'order', 'cancelled', 'q4'),
+    ]);
+    expect(ready.map((d) => d.id)).toEqual(['q1', 'q4']);
   });
 });

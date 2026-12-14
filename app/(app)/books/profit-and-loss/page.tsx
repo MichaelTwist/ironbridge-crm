@@ -10,7 +10,7 @@ import { londonDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<{ from?: string; to?: string }> };
 
-export const metadata = { title: 'Profit and loss · IronBridge CRM' };
+export const metadata = { title: 'Profit and loss · IronBridge HQ' };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const money = (v: number) =>

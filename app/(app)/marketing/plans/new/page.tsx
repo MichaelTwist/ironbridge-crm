@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { PlanForm } from '../../PlanForm';
 
-export const metadata = { title: 'New marketing plan · IronBridge CRM' };
+export const metadata = { title: 'New marketing plan · IronBridge HQ' };
 
 export default async function NewPlanPage() {
   const session = await requireSession('/marketing/plans/new');

@@ -18,7 +18,7 @@ type Props = {
   searchParams: Promise<{ saved?: string }>;
 };
 
-export const metadata = { title: 'Credits · IronBridge CRM' };
+export const metadata = { title: 'Credits · IronBridge HQ' };
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const n1 = (v: number) => (Math.round(v * 10) / 10).toLocaleString('en-GB');
@@ -52,7 +52,7 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
         <Link className={linkClass} href="/organisations">
-          Organisations
+          Companies
         </Link>{' '}
         /{' '}
         <Link className={linkClass} href={`/organisations/${id}`}>

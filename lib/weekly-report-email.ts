@@ -66,7 +66,7 @@ export function reportText(r: WeeklyReport, crmUrl: string, reportId?: string): 
       ? r.engagements.map((e) => engagementText(e, crmUrl)).join('\n\n')
       : 'No active engagements.',
     '',
-    crmUrl && reportId ? `Open the report in the CRM: ${base(crmUrl)}/reports/${reportId}` : '',
+    crmUrl && reportId ? `Open the report in HQ: ${base(crmUrl)}/reports/${reportId}` : '',
   ].join('\n');
 }
 
@@ -98,7 +98,7 @@ export function reportHtml(r: WeeklyReport, crmUrl: string, reportId?: string): 
   const { red, amber, green } = r.counts;
   const open =
     crmUrl && reportId
-      ? `<p style="margin:16px 0 0"><a href="${esc(base(crmUrl))}/reports/${esc(reportId)}" style="color:#1565b8">Open the report in the CRM</a></p>`
+      ? `<p style="margin:16px 0 0"><a href="${esc(base(crmUrl))}/reports/${esc(reportId)}" style="color:#1565b8">Open the report in HQ</a></p>`
       : '';
   return `<div style="font-family:Montserrat,Arial,sans-serif;color:#2b3238;max-width:680px">
 <h2 style="margin:0 0 4px">Progress report</h2>

@@ -8,7 +8,7 @@ import { addDays, formatPlainDate, londonDate } from '@/lib/time';
 import { CampaignsNav } from '../campaigns/CampaignsNav';
 import { ITEM_SELECT, ItemList, ProgressBar, type ListItem } from './ItemList';
 
-export const metadata = { title: 'Marketing · IronBridge CRM' };
+export const metadata = { title: 'Marketing · IronBridge HQ' };
 
 export default async function MarketingPage() {
   const session = await requireSession('/marketing');

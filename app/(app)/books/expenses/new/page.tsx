@@ -4,7 +4,7 @@ import { linkClass, PageHeader } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { ExpenseForm } from '../ExpenseForm';
 
-export const metadata = { title: 'New expense · IronBridge CRM' };
+export const metadata = { title: 'New expense · IronBridge HQ' };
 
 export default async function NewExpensePage() {
   const session = await requireSession('/books/expenses/new');

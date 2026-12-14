@@ -10,7 +10,7 @@ import { DocumentTable } from './DocumentTable';
 
 type Props = { searchParams: Promise<{ period?: string }> };
 
-export const metadata = { title: 'Books · IronBridge CRM' };
+export const metadata = { title: 'Books · IronBridge HQ' };
 
 const PERIODS = { month: 'This month', year: 'Last 12 months', all: 'All time' } as const;
 type Period = keyof typeof PERIODS;
@@ -52,11 +52,8 @@ export default async function BooksPage({ searchParams }: Props) {
         actions={
           session.canWrite && (
             <>
-              <ButtonLink href="/books/new?kind=quote" quiet>
-                New quote
-              </ButtonLink>
-              <ButtonLink href="/books/new?kind=order" quiet>
-                New sales order
+              <ButtonLink href="/books/ready-to-invoice" quiet>
+                Ready to invoice
               </ButtonLink>
               <ButtonLink href="/books/new?kind=invoice" quiet>
                 New invoice
@@ -68,31 +65,6 @@ export default async function BooksPage({ searchParams }: Props) {
           )
         }
       />
-      <nav aria-label="Books sections" className="mb-6 flex flex-wrap gap-2">
-        <ButtonLink href="/books/quotes" quiet>
-          Quotes
-        </ButtonLink>
-        <ButtonLink href="/books/orders" quiet>
-          Sales orders
-        </ButtonLink>
-        <ButtonLink href="/books/invoices" quiet>
-          Invoices
-        </ButtonLink>
-        <ButtonLink href="/books/ingots" quiet>
-          Ingots
-        </ButtonLink>
-        <ButtonLink href="/books/profit-and-loss" quiet>
-          Profit and loss
-        </ButtonLink>
-        <ButtonLink href="/books/expenses" quiet>
-          Expenses
-        </ButtonLink>
-        {session.role === 'admin' && (
-          <ButtonLink href="/books/export" quiet>
-            Send to accounts
-          </ButtonLink>
-        )}
-      </nav>
 
       <nav aria-label="Period" className="mb-3 flex flex-wrap gap-2 text-sm">
         {(Object.keys(PERIODS) as Period[]).map((k) => (

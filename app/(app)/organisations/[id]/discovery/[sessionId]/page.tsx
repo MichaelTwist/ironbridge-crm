@@ -22,7 +22,7 @@ type Props = {
   searchParams: Promise<{ saved?: string }>;
 };
 
-export const metadata = { title: 'Discovery session · IronBridge CRM' };
+export const metadata = { title: 'Discovery session · IronBridge HQ' };
 
 const SCORES = [
   [0, 'Nothing in place'],

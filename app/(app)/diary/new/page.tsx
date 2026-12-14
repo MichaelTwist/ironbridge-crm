@@ -6,7 +6,7 @@ import { DiaryForm } from '../DiaryForm';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Add to diary · IronBridge CRM' };
+export const metadata = { title: 'Add to diary · IronBridge HQ' };
 
 export default async function NewDiaryEntryPage({ searchParams }: Props) {
   const session = await requireSession('/diary/new');

@@ -29,8 +29,8 @@ export async function ContactForm({
       </div>
       <Select
         name="organisation_id"
-        label="Organisation"
-        blank="No organisation"
+        label="Company"
+        blank="No company"
         options={orgs}
         defaultValue={contact?.organisation_id ?? organisationId ?? ''}
       />

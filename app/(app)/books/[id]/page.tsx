@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ModuleHint } from '@/components/ModuleContext';
+import { moduleForDocument } from '@/lib/nav';
 import { notFound } from 'next/navigation';
 import { ActionForm, Select, SubmitButton, TextInput } from '@/components/ActionForm';
 import { Logo } from '@/components/Logo';
@@ -38,7 +40,7 @@ type Props = {
   searchParams: Promise<{ saved?: string; problem?: string; line?: string }>;
 };
 
-export const metadata = { title: 'Quote or invoice · IronBridge CRM' };
+export const metadata = { title: 'Quote or invoice · IronBridge HQ' };
 
 const SAVED: Record<string, string> = {
   details: 'Details saved.',
@@ -110,9 +112,10 @@ export default async function DocumentPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <ModuleHint module={moduleForDocument(kind)} />
       <nav aria-label="Breadcrumb" className="mb-2 text-sm print:hidden">
-        <Link className={linkClass} href="/books">
-          Books
+        <Link className={linkClass} href={kind === 'invoice' ? '/books' : '/enquiries'}>
+          {kind === 'invoice' ? 'Books' : 'CRM'}
         </Link>{' '}
         /{' '}
         <Link className={linkClass} href={listPath}>

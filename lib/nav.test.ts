@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { activeHref, NAV_GROUPS, NAV_TOP } from './nav';
+import {
+  activeHref,
+  activeModule,
+  CREDIT_NAME,
+  linkText,
+  MODULES,
+  moduleForDocument,
+  visibleModules,
+} from './nav';
 
-const all = [
-  ...NAV_TOP,
-  ...NAV_GROUPS.flatMap((g) => g.links),
-  { href: '/settings', text: 'Settings' },
-];
+const all = MODULES.flatMap((m) => m.links);
 
 describe('activeHref', () => {
   it('picks the longest matching link', () => {
     expect(activeHref('/books/quotes', all)).toBe('/books/quotes');
     expect(activeHref('/books/ingots', all)).toBe('/books/ingots');
-    expect(activeHref('/books/expenses/new', all)).toBe('/books');
+    expect(activeHref('/books/expenses/new', all)).toBe('/books/expenses');
     expect(activeHref('/books', all)).toBe('/books');
-  });
-  it('lights Marketing for campaign pages', () => {
-    expect(activeHref('/campaigns/lists', all)).toBe('/marketing');
+    expect(activeHref('/campaigns/lists/abc', all)).toBe('/campaigns/lists');
   });
   it('matches whole path segments only', () => {
     expect(activeHref('/diaryx', all)).toBeNull();
@@ -24,5 +26,39 @@ describe('activeHref', () => {
   it('lists every link once', () => {
     const hrefs = all.map((l) => l.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+});
+
+describe('activeModule', () => {
+  it('finds the module from the address', () => {
+    expect(activeModule('/home')).toBe('home');
+    expect(activeModule('/diary/abc')).toBe('home');
+    expect(activeModule('/organisations/abc/registers')).toBe('crm');
+    expect(activeModule('/books/quotes')).toBe('crm');
+    expect(activeModule('/books/orders')).toBe('crm');
+    expect(activeModule('/books/invoices')).toBe('books');
+    expect(activeModule('/books/expenses/new')).toBe('books');
+    expect(activeModule('/engagements/abc/programme')).toBe('delivery');
+    expect(activeModule('/campaigns/abc')).toBe('marketing');
+    expect(activeModule('/settings/framework/xyz')).toBe('settings');
+  });
+  it('lets a page say which module it belongs to', () => {
+    expect(activeModule('/books/abc', moduleForDocument('quote'))).toBe('crm');
+    expect(activeModule('/books/abc', moduleForDocument('order'))).toBe('crm');
+    expect(activeModule('/books/abc', moduleForDocument('invoice'))).toBe('books');
+  });
+  it('falls back to Home', () => {
+    expect(activeModule('/nowhere')).toBe('home');
+  });
+});
+
+describe('modules', () => {
+  it('shows Settings to admins only', () => {
+    expect(visibleModules(false).map((m) => m.key)).not.toContain('settings');
+    expect(visibleModules(true).map((m) => m.key)).toContain('settings');
+  });
+  it('never hard-codes the credit name', () => {
+    expect(all.some((l) => l.text.includes('Ingots'))).toBe(false);
+    expect(linkText(`Framework and ${CREDIT_NAME}`, 'Bolts')).toBe('Framework and Bolts');
   });
 });

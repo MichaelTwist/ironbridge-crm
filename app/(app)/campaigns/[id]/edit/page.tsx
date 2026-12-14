@@ -7,7 +7,7 @@ import { CampaignForm } from '../../CampaignForm';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Edit campaign · IronBridge CRM' };
+export const metadata = { title: 'Edit campaign · IronBridge HQ' };
 
 export default async function EditCampaignPage({ params }: Props) {
   const { id } = await params;

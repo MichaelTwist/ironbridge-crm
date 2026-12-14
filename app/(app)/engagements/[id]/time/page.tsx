@@ -18,7 +18,7 @@ type Props = {
   searchParams: Promise<{ logged?: string }>;
 };
 
-export const metadata = { title: 'Time · IronBridge CRM' };
+export const metadata = { title: 'Time · IronBridge HQ' };
 
 export default async function EngagementTimePage({ params, searchParams }: Props) {
   const { id } = await params;

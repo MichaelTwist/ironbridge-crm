@@ -5,7 +5,7 @@ import { requireSession } from '@/lib/auth/session';
 import { previewWeeklyReport } from '@/lib/data/weekly-report';
 import { formatPlainDate } from '@/lib/time';
 
-export const metadata = { title: 'This week · IronBridge CRM' };
+export const metadata = { title: 'This week · IronBridge HQ' };
 export const dynamic = 'force-dynamic';
 
 export default async function ThisWeekPage() {

@@ -56,7 +56,7 @@ export default async function OrganisationPage({ params }: Props) {
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
         <Link className={linkClass} href="/organisations">
-          Organisations
+          Companies
         </Link>
       </nav>
       <PageHeader
@@ -70,6 +70,9 @@ export default async function OrganisationPage({ params }: Props) {
         actions={
           session.canWrite && (
             <>
+              <ButtonLink href={`/books/new?kind=quote&organisation_id=${id}`}>
+                New quote
+              </ButtonLink>
               <ButtonLink href={`/organisations/${id}/edit`} quiet>
                 Edit
               </ButtonLink>
@@ -160,7 +163,7 @@ export default async function OrganisationPage({ params }: Props) {
             }
           >
             {people.length === 0 ? (
-              <Empty>No contacts at this organisation yet.</Empty>
+              <Empty>No contacts at this company yet.</Empty>
             ) : (
               <ul className="divide-y divide-line">
                 {people.map((c) => (

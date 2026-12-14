@@ -7,7 +7,7 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { addDays, formatPlainDate, londonDate, londonToUtc } from '@/lib/time';
 
-export const metadata = { title: 'Home · IronBridge CRM' };
+export const metadata = { title: 'Home · IronBridge HQ' };
 
 export default async function HomePage() {
   const session = await requireSession('/home');

@@ -490,3 +490,30 @@ export function profitAndLoss(input: {
   };
   return { months, income, incomeTotal, costGroups, costTotal, profit };
 }
+
+/**
+ * What sales has won and Books hasn't invoiced yet: confirmed or completed sales orders, and
+ * accepted quotes that went straight to work without an order, that no invoice (other than a
+ * void one) was made from. Pure, so it is unit-tested.
+ */
+export function readyToInvoice<
+  T extends { id: string; kind: string; status: string; source_id: string | null },
+>(docs: T[]): T[] {
+  const madeFrom = new Map<string, string[]>();
+  for (const d of docs) {
+    if (!d.source_id) continue;
+    if (d.kind === 'invoice' && d.status === 'void') continue;
+    if (d.kind === 'order' && d.status === 'cancelled') continue;
+    madeFrom.set(d.source_id, [...(madeFrom.get(d.source_id) ?? []), d.kind]);
+  }
+  return docs.filter((d) => {
+    const children = madeFrom.get(d.id) ?? [];
+    if (d.kind === 'order') {
+      return (
+        (d.status === 'confirmed' || d.status === 'completed') && !children.includes('invoice')
+      );
+    }
+    if (d.kind === 'quote') return d.status === 'accepted' && children.length === 0;
+    return false;
+  });
+}

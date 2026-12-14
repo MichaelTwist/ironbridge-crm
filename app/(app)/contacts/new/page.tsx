@@ -6,7 +6,7 @@ import { ContactForm } from '../ContactForm';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Add contact · IronBridge CRM' };
+export const metadata = { title: 'Add contact · IronBridge HQ' };
 
 export default async function NewContactPage({ searchParams }: Props) {
   const session = await requireSession('/contacts/new');

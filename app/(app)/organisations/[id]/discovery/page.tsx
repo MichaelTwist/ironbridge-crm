@@ -15,7 +15,7 @@ import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Discovery · IronBridge CRM' };
+export const metadata = { title: 'Discovery · IronBridge HQ' };
 
 export default async function DiscoveryPage({ params }: Props) {
   const { id } = await params;
@@ -40,7 +40,7 @@ export default async function DiscoveryPage({ params }: Props) {
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
         <Link className={linkClass} href="/organisations">
-          Organisations
+          Companies
         </Link>{' '}
         /{' '}
         <Link className={linkClass} href={`/organisations/${id}`}>

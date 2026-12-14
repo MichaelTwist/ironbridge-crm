@@ -16,7 +16,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Contacts · IronBridge CRM' };
+export const metadata = { title: 'Contacts · IronBridge HQ' };
 
 const PATH = '/contacts';
 const COLUMNS = ['name', 'organisation', 'job_title', 'email'] as const;
@@ -79,7 +79,7 @@ export default async function ContactsPage({ searchParams }: Props) {
               <tr>
                 <SortHeader label="Name" column="name" sort={sort} path={PATH} params={params} />
                 <SortHeader
-                  label="Organisation"
+                  label="Company"
                   column="organisation"
                   sort={sort}
                   path={PATH}

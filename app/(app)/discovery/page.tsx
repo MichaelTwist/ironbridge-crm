@@ -6,7 +6,7 @@ import { CATEGORIES, CATEGORY_LABELS, suggestedStart } from '@/lib/discovery';
 import { loadFramework } from '@/lib/data/framework';
 import { formatPlainDate } from '@/lib/time';
 
-export const metadata = { title: 'Discovery · IronBridge CRM' };
+export const metadata = { title: 'Discovery · IronBridge HQ' };
 
 const show = (n: number | null) => (n === null ? '–' : String(n));
 

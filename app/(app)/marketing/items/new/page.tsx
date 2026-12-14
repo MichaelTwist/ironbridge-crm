@@ -7,7 +7,7 @@ import { ItemForm } from '../../ItemForm';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Add activity · IronBridge CRM' };
+export const metadata = { title: 'Add activity · IronBridge HQ' };
 
 /** Suggests the next ref after the highest number in use, keeping its prefix (MKT-049 → MKT-050). */
 function nextRef(refs: string[]): string {

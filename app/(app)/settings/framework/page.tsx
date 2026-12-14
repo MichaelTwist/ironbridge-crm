@@ -13,7 +13,7 @@ import {
   saveFrameworkName,
 } from './actions';
 
-export const metadata = { title: 'Framework · Settings · IronBridge CRM' };
+export const metadata = { title: 'Framework · Settings · IronBridge HQ' };
 
 export default async function FrameworkSettingsPage({
   searchParams,

@@ -51,7 +51,7 @@ describe('weekly report email', () => {
       '- Survey: planned to finish 8 Jan 2027, 60% done, 1 working day late (critical)',
     );
     expect(text).toContain('https://crm.example/engagements/e1/programme');
-    expect(text).toContain('Open the report in the CRM: https://crm.example/reports/r1');
+    expect(text).toContain('Open the report in HQ: https://crm.example/reports/r1');
   });
 
   it('escapes names in the HTML version', () => {

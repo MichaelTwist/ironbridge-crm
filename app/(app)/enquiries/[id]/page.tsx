@@ -11,7 +11,7 @@ import { convertEnquiry, setEnquiryStatus } from '../actions';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Enquiry · IronBridge CRM' };
+export const metadata = { title: 'Enquiry · IronBridge HQ' };
 
 export default async function EnquiryPage({ params }: Props) {
   const { id } = await params;

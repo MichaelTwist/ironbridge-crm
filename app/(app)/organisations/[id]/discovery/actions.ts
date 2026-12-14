@@ -12,7 +12,7 @@ export async function startDiscovery(_prev: FormState, formData: FormData): Prom
   const session = await requireWriter();
   const raw = formObject(formData);
   const organisationId = raw.organisation_id;
-  if (!isUuid(organisationId)) return { error: 'That organisation no longer exists.' };
+  if (!isUuid(organisationId)) return { error: 'That company no longer exists.' };
   const parsed = discoverySessionSchema.safeParse(raw);
   if (!parsed.success) return fieldErrors(parsed.error, raw);
   const supabase = await supabaseServer();

@@ -5,7 +5,7 @@ import { must } from '@/lib/data/db';
 import { supabaseServer } from '@/lib/supabase/server';
 import { CampaignsNav } from '../CampaignsNav';
 
-export const metadata = { title: 'Mailing lists · IronBridge CRM' };
+export const metadata = { title: 'Mailing lists · IronBridge HQ' };
 
 export default async function ListsPage() {
   const session = await requireSession('/campaigns/lists');

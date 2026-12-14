@@ -11,7 +11,7 @@ import { SettingsTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ stageId: string }> };
 
-export const metadata = { title: 'Framework stage · Settings · IronBridge CRM' };
+export const metadata = { title: 'Framework stage · Settings · IronBridge HQ' };
 
 export default async function FrameworkStagePage({ params }: Props) {
   const { stageId } = await params;

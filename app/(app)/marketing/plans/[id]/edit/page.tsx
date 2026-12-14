@@ -7,7 +7,7 @@ import { PlanForm } from '../../../PlanForm';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Edit marketing plan · IronBridge CRM' };
+export const metadata = { title: 'Edit marketing plan · IronBridge HQ' };
 
 export default async function EditPlanPage({ params }: Props) {
   const { id } = await params;

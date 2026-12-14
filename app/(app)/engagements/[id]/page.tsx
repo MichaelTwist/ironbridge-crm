@@ -112,6 +112,11 @@ export default async function EngagementPage({ params }: Props) {
         actions={
           session.canWrite && (
             <>
+              <ButtonLink
+                href={`/books/new?kind=quote&organisation_id=${e.organisation_id}&engagement_id=${id}`}
+              >
+                New quote
+              </ButtonLink>
               <ButtonLink href={`/engagements/${id}/edit`} quiet>
                 Edit
               </ButtonLink>

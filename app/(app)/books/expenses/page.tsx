@@ -7,7 +7,7 @@ import { formatPlainDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<{ saved?: string }> };
 
-export const metadata = { title: 'Expenses · IronBridge CRM' };
+export const metadata = { title: 'Expenses · IronBridge HQ' };
 
 export default async function ExpensesPage({ searchParams }: Props) {
   const { saved } = await searchParams;

@@ -9,7 +9,7 @@ import { convertEnquiry, setEnquiryStatus } from './actions';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Enquiries · IronBridge CRM' };
+export const metadata = { title: 'Enquiries · IronBridge HQ' };
 
 export default async function EnquiriesPage({ searchParams }: Props) {
   const session = await requireSession('/enquiries');
