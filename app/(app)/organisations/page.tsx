@@ -17,7 +17,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Organisations · IronBridge CRM' };
+export const metadata = { title: 'Companies · IronBridge HQ' };
 
 const PATH = '/organisations';
 const COLUMNS = ['name', 'kind', 'sector'] as const;
@@ -50,10 +50,8 @@ export default async function OrganisationsPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title={archived ? 'Archived organisations' : 'Organisations'}
-        actions={
-          session.canWrite && <ButtonLink href="/organisations/new">Add organisation</ButtonLink>
-        }
+        title={archived ? 'Archived companies' : 'Companies'}
+        actions={session.canWrite && <ButtonLink href="/organisations/new">Add company</ButtonLink>}
       />
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
         <div className="min-w-56 flex-1">

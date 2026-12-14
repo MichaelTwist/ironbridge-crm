@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 const ITEMS: [href: string, text: string][] = [
+  ['/pipeline/new', 'Deal'],
   ['/contacts/new', 'Contact'],
-  ['/organisations/new', 'Organisation'],
+  ['/organisations/new', 'Company'],
   ['/engagements/new', 'Engagement'],
   ['/diary/new', 'Diary entry'],
   ['/books/new?kind=quote', 'Quote'],

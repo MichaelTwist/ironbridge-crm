@@ -10,9 +10,8 @@ import {
   saveEmailSettings,
 } from './actions';
 import { formatPlainDate, londonDate } from '@/lib/time';
-import { SettingsTabs } from '@/components/RecordTabs';
 
-export const metadata = { title: 'Settings · IronBridge CRM' };
+export const metadata = { title: 'Settings · IronBridge HQ' };
 
 export default async function SettingsPage({
   searchParams,
@@ -41,11 +40,10 @@ export default async function SettingsPage({
   return (
     <>
       <PageHeader title="Settings" />
-      <SettingsTabs current="general" />
       <Panel title="New enquiry alerts">
         <p className="mb-4 max-w-2xl text-sm text-muted">
-          When someone sends an enquiry from the website, the CRM emails you the full message and
-          sends a WhatsApp alert with just their name and company.
+          When someone sends an enquiry from the website, HQ emails you the full message and sends a
+          WhatsApp alert with just their name and company.
         </p>
         {saved && (
           <p

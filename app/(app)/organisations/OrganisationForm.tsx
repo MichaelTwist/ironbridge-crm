@@ -44,7 +44,7 @@ export function OrganisationForm({ org }: { org?: Org }) {
         defaultValue={org?.folder_url}
         hint="The client's folder in Google Drive (or another store): paste the full https:// link"
       />
-      <SubmitButton>{org ? 'Save changes' : 'Add organisation'}</SubmitButton>
+      <SubmitButton>{org ? 'Save changes' : 'Add company'}</SubmitButton>
     </ActionForm>
   );
 }

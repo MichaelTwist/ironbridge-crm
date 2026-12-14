@@ -24,7 +24,7 @@ type Props = {
   searchParams: Promise<{ added?: string }>;
 };
 
-export const metadata = { title: 'Registers · IronBridge CRM' };
+export const metadata = { title: 'Registers · IronBridge HQ' };
 
 const gbp = (v: number | null) =>
   v === null
@@ -141,7 +141,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
     <>
       <nav aria-label="Breadcrumb" className="mb-2 text-sm">
         <Link className={linkClass} href="/organisations">
-          Organisations
+          Companies
         </Link>{' '}
         /{' '}
         <Link className={linkClass} href={`/organisations/${id}`}>

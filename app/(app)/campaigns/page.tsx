@@ -8,7 +8,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { formatDate } from '@/lib/time';
 import { CampaignsNav, SetupNotice } from './CampaignsNav';
 
-export const metadata = { title: 'Campaigns · IronBridge CRM' };
+export const metadata = { title: 'Campaigns · IronBridge HQ' };
 
 const TONE: Record<string, string> = { draft: 'proposed', sending: 'amber', sent: 'green' };
 

@@ -10,7 +10,7 @@ import type { WeeklyReport } from '@/lib/weekly-report';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Progress report · IronBridge CRM' };
+export const metadata = { title: 'Progress report · IronBridge HQ' };
 
 export default async function ReportPage({ params }: Props) {
   const { id } = await params;

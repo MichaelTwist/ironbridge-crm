@@ -13,11 +13,10 @@ import { requireSession } from '@/lib/auth/session';
 import { PL_GROUP_LABEL, PL_GROUPS, type PlGroup } from '@/lib/books';
 import { loadBooksSetting, loadExpenseCategories } from '@/lib/data/books';
 import { saveBooksSetting, saveCategory } from './actions';
-import { SettingsTabs } from '@/components/RecordTabs';
 
 type Props = { searchParams: Promise<{ saved?: string; category?: string }> };
 
-export const metadata = { title: 'Book settings · IronBridge CRM' };
+export const metadata = { title: 'Book settings · IronBridge HQ' };
 
 export default async function BooksSettingsPage({ searchParams }: Props) {
   const session = await requireSession('/settings/books');
@@ -34,7 +33,6 @@ export default async function BooksSettingsPage({ searchParams }: Props) {
         </Link>
       </nav>
       <PageHeader title="Book settings" />
-      <SettingsTabs current="books" />
       {saved && (
         <p
           role="status"

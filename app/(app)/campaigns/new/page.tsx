@@ -6,7 +6,7 @@ import { CampaignForm } from '../CampaignForm';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'New campaign · IronBridge CRM' };
+export const metadata = { title: 'New campaign · IronBridge HQ' };
 
 export default async function NewCampaignPage({ searchParams }: Props) {
   const session = await requireSession('/campaigns/new');

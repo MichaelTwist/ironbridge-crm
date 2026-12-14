@@ -14,7 +14,7 @@ function Submit() {
       </button>
       {pending && (
         <p role="status" className="text-sm text-muted">
-          Reading the CRM. This usually takes a few seconds.
+          Reading HQ. This usually takes a few seconds.
         </p>
       )}
     </div>

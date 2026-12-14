@@ -7,7 +7,7 @@ import { ListForm } from '../../ListForm';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Edit mailing list · IronBridge CRM' };
+export const metadata = { title: 'Edit mailing list · IronBridge HQ' };
 
 export default async function EditListPage({ params }: Props) {
   const { id } = await params;

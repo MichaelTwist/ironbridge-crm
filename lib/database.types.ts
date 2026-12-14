@@ -425,6 +425,56 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"deal": {
+                  Row: {
+                    "archived_at": string | null,"closed_on": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"engagement_id": string | null,"enquiry_id": string | null,"expected_close": string | null,"id": string,"lost_reason": string | null,"notes": string | null,"organisation_id": string,"owner_id": string | null,"probability": number | null,"stage": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"closed_on"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"enquiry_id"?: string | null,"expected_close"?: string | null,"id"?: string,"lost_reason"?: string | null,"notes"?: string | null,"organisation_id": string,"owner_id"?: string | null,"probability"?: number | null,"stage"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"closed_on"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_id"?: string | null,"enquiry_id"?: string | null,"expected_close"?: string | null,"id"?: string,"lost_reason"?: string | null,"notes"?: string | null,"organisation_id"?: string,"owner_id"?: string | null,"probability"?: number | null,"stage"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deal_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_enquiry_id_fkey"
+      columns: ["tenant_id","enquiry_id"]
+isOneToOne: false
+      referencedRelation: "enquiry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deal_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_tenant_id_owner_id_fkey"
+      columns: ["tenant_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"diary_entry": {
                   Row: {
                     "all_day": boolean,"contact_id": string | null,"created_at": string,"created_by": string | null,"details": string | null,"done_at": string | null,"ends_at": string | null,"engagement_id": string | null,"id": string,"kind": string,"location": string | null,"organisation_id": string | null,"starts_at": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -1025,6 +1075,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"module_access": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"level": string,"module": string,"reason": string | null,"tenant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"level": string,"module": string,"reason"?: string | null,"tenant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"level"?: string,"module"?: string,"reason"?: string | null,"tenant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "module_access_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "module_access_tenant_id_user_id_fkey"
+      columns: ["tenant_id","user_id"]
+isOneToOne: false
+      referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"non_working_day": {
                   Row: {
                     "created_at": string,"created_by": string | null,"day": string,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
@@ -1450,6 +1526,11 @@ isOneToOne: false
               "role": string,"tenant_id": string,"user_id": string
             }[]
                            },
+"my_modules":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "level": string,"module": string
+            }[]
+                           },
 "queue_campaign":
 { Args: { "p_campaign": string }; Returns: number
                            },
@@ -1484,6 +1565,11 @@ isOneToOne: false
                            },
 "submit_enquiry":
 { Args: { "p_business_size"?: string,"p_company"?: string,"p_email": string,"p_honeypot"?: string,"p_message": string,"p_name": string }; Returns: boolean
+                           },
+"team_access":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string,"email": string,"level": string,"module": string,"role": string,"user_id": string
+            }[]
                            },
 "unsubscribe_email":
 { Args: { "p_token": string }; Returns: boolean

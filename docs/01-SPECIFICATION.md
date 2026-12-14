@@ -1,8 +1,14 @@
-# IronBridge CRM: specification
+# IronBridge HQ: specification
 
 The full slice 1 specification is **CRM-REQ-001** in the company folders:
 `08 Products and internal systems/02 CRM platform/01 Requirements/CRM-REQ-001 Slice 1 specification v0.1.md`.
 This page records what the code does today.
+
+## IronBridge HQ layout (14 Dec 2026)
+
+A bar along the top switches module; the side menu lists that module's pages (`lib/nav.ts`). Home: Today, Diary, Ask Rivet, Search. CRM: Enquiries, Companies, Contacts, Quotes, Sales orders. Delivery: Engagements, Discovery, Time, Weekly report. Books: Overview, Ready to invoice (won work with no invoice yet), Invoices, Expenses, prepaid credits, Profit and loss, QuickBooks export. Marketing: Plan and schedule, Campaigns, Mailing lists. Settings (admins): alerts and working days, framework, discovery questions, Books, Users and access. Each company and engagement has a Money tab (quotes, orders, invoices, what's owed) and a New quote button. Organisations are labelled Companies.
+
+**Pipeline (CRM):** deals (company, main contact, value, chance, expected decision, owner) on a board with a column per open stage (Lead, Qualified, Proposal sent, Negotiation), totals and weighted totals (lib/pipeline.ts). Arrows move a deal between stages. "Won: start the engagement" closes the deal, creates an active engagement (ENG-YYYY-NNN) with the deal's value and contact, marks a prospect company as a client and opens the engagement's stages to apply FORGE. "Mark as lost" keeps a reason. An enquiry's "Add as a deal" creates company, contact and deal in one go. The deal form only lists the chosen company's people.
 
 ## Slice 1 (built)
 
@@ -39,11 +45,11 @@ This page records what the code does today.
 ## Next (candidates, in rough order)
 
 1. Google Calendar sync for the diary.
-2. Leads and pipeline (enquiry → lead → engagement).
+2. Pipeline follow-ups: link quotes to a deal, drag cards between columns, win/loss report.
 3. Proposals (quotes are built; proposal documents and e-signature to come).
 4. Client login (magic link plus two-factor, a separate client role that sees only its own summary), online gate sign-off, proposals with e-signature.
 5. A live Xero or QuickBooks connection (today: import files from Books > Send to accounts, which records what was sent so nothing goes twice). Part payments, credit notes and receipt uploads.
 6. IMS registers in the app (risk, incidents, nonconformities, suppliers, audits).
 7. Gmail logging on contact timelines.
 8. Subject access export and erasure for a contact (including audit redaction).
-9. An admin screen for users and roles (today: SQL in the runbook).
+9. Inviting new people from the app (roles and module access are set on Settings > Users and access; adding a sign-in is still the runbook).

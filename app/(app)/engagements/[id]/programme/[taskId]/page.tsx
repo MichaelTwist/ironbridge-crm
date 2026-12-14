@@ -14,7 +14,7 @@ import { TaskForm } from '../TaskForm';
 
 type Props = { params: Promise<{ id: string; taskId: string }> };
 
-export const metadata = { title: 'Task · IronBridge CRM' };
+export const metadata = { title: 'Task · IronBridge HQ' };
 
 export default async function TaskPage({ params }: Props) {
   const { id, taskId } = await params;

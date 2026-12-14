@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { SettingsTabs } from '@/components/RecordTabs';
 import { redirect } from 'next/navigation';
 import { ActionForm, Checkbox, SubmitButton, TextInput } from '@/components/ActionForm';
 import { Badge, linkClass, PageHeader, Panel } from '@/components/ui';
@@ -13,7 +12,7 @@ import {
   saveFrameworkName,
 } from './actions';
 
-export const metadata = { title: 'Framework · Settings · IronBridge CRM' };
+export const metadata = { title: 'Framework · Settings · IronBridge HQ' };
 
 export default async function FrameworkSettingsPage({
   searchParams,
@@ -41,7 +40,6 @@ export default async function FrameworkSettingsPage({
         </Link>
       </nav>
       <PageHeader title="Delivery framework" />
-      <SettingsTabs current="framework" />
       {saved && (
         <p
           role="status"

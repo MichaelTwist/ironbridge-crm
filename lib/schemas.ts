@@ -623,3 +623,32 @@ export const booksSettingSchema = z
     message: 'Add the VAT number to turn VAT on',
     path: ['vat_number'],
   });
+
+/** A deal on the sales pipeline (CRM). Won and lost are set by their own buttons, not this form. */
+export const dealSchema = z.object({
+  title: required(120, 'Title'),
+  organisation_id: z.uuid('Choose the company'),
+  contact_id: optionalUuid,
+  owner_id: optionalUuid,
+  stage: z.enum(['lead', 'qualified', 'proposal', 'negotiation']),
+  value_gbp: z.preprocess(
+    (v) =>
+      v === '' || v === undefined ? '0' : typeof v === 'string' ? v.replace(/[£,\s]/g, '') : v,
+    z.string().regex(/^\d{1,9}(\.\d{1,2})?$/, 'Enter an amount in pounds, e.g. 4650'),
+  ),
+  probability: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    z.coerce
+      .number({ error: 'Enter a percentage from 0 to 100' })
+      .int('Enter a whole percentage')
+      .min(0, 'Enter a percentage from 0 to 100')
+      .max(100, 'Enter a percentage from 0 to 100')
+      .nullable(),
+  ),
+  expected_close: optionalDate,
+  notes: optional(2000),
+});
+
+export const lostDealSchema = z.object({
+  lost_reason: required(300, 'Reason'),
+});

@@ -12,7 +12,7 @@ import { createExport } from './actions';
 
 type Props = { searchParams: Promise<{ system?: string; batch?: string; problem?: string }> };
 
-export const metadata = { title: 'Send to accounts · IronBridge CRM' };
+export const metadata = { title: 'Send to accounts · IronBridge HQ' };
 
 const PROBLEM: Record<string, string> = {
   nothing: 'Everything has already been sent. Nothing new to export.',

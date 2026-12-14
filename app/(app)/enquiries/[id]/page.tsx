@@ -11,7 +11,7 @@ import { convertEnquiry, setEnquiryStatus } from '../actions';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Enquiry · IronBridge CRM' };
+export const metadata = { title: 'Enquiry · IronBridge HQ' };
 
 export default async function EnquiryPage({ params }: Props) {
   const { id } = await params;
@@ -56,14 +56,27 @@ export default async function EnquiryPage({ params }: Props) {
           </span>
         }
         actions={
-          !contact &&
           session.canWrite && (
-            <form action={convertEnquiry}>
-              <input type="hidden" name="id" value={e.id} />
-              <button type="submit" className={primaryButton}>
-                Add as contact
-              </button>
-            </form>
+            <>
+              <form action={convertEnquiry}>
+                <input type="hidden" name="id" value={e.id} />
+                <input type="hidden" name="then" value="deal" />
+                <button type="submit" className={primaryButton}>
+                  {contact ? 'Add a deal' : 'Add as a deal'}
+                </button>
+              </form>
+              {!contact && (
+                <form action={convertEnquiry}>
+                  <input type="hidden" name="id" value={e.id} />
+                  <button
+                    type="submit"
+                    className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold hover:bg-paper"
+                  >
+                    Contact only
+                  </button>
+                </form>
+              )}
+            </>
           )
         }
       />

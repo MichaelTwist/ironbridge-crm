@@ -10,7 +10,7 @@ import { addDays, formatPlainDate, londonDate, weekStart } from '@/lib/time';
 
 type Props = { searchParams: Promise<{ week?: string; client?: string }> };
 
-export const metadata = { title: 'Time · IronBridge CRM' };
+export const metadata = { title: 'Time · IronBridge HQ' };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 

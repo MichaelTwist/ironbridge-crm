@@ -68,7 +68,7 @@ export async function ItemForm({
       <Select
         name="owner_id"
         label="Owner"
-        blank={item?.owner_name ? `Not a CRM user (${item.owner_name})` : 'No owner'}
+        blank={item?.owner_name ? `Not an HQ user (${item.owner_name})` : 'No owner'}
         options={(users ?? []).map((u) => ({ value: u.id, label: u.display_name }))}
         defaultValue={item?.owner_id ?? ''}
       />

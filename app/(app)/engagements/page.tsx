@@ -19,7 +19,7 @@ import { formatPlainDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Engagements · IronBridge CRM' };
+export const metadata = { title: 'Engagements · IronBridge HQ' };
 
 const PATH = '/engagements';
 const COLUMNS = ['ref', 'title', 'client', 'status', 'start_date', 'value_gbp'] as const;

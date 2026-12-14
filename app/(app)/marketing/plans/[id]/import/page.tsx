@@ -9,7 +9,7 @@ import { importPlan } from '../../../actions';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Load plan from CSV · IronBridge CRM' };
+export const metadata = { title: 'Load plan from CSV · IronBridge HQ' };
 
 export default async function ImportPlanPage({ params }: Props) {
   const { id } = await params;
@@ -61,7 +61,7 @@ export default async function ImportPlanPage({ params }: Props) {
             <li>channel: {ITEM_CHANNELS.join(', ')} or blank</li>
             <li>status: {ITEM_STATUSES.join(', ')} or blank</li>
             <li>start and due: dates like 2027-01-13 (or 13/01/2027)</li>
-            <li>owner: a name; it&apos;s linked to a CRM user when it matches one</li>
+            <li>owner: a name; it&apos;s linked to an HQ user when it matches one</li>
             <li>depends_on: refs separated by semicolons</li>
             <li>link: an https:// address</li>
           </ul>

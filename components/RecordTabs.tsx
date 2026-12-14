@@ -37,7 +37,7 @@ function Tabs({
   );
 }
 
-export type ClientTab = 'overview' | 'discovery' | 'registers' | 'credits' | 'summary';
+export type ClientTab = 'overview' | 'money' | 'discovery' | 'registers' | 'credits' | 'summary';
 
 /** Tabs across the top of every page about one client organisation. */
 export async function ClientTabs({ id, current }: { id: string; current: ClientTab }) {
@@ -48,6 +48,7 @@ export async function ClientTabs({ id, current }: { id: string; current: ClientT
       current={current}
       tabs={[
         ['overview', base, 'Overview'],
+        ['money', `${base}/money`, 'Money'],
         ['discovery', `${base}/discovery`, 'Discovery'],
         ['registers', `${base}/registers`, 'Registers'],
         ['credits', `${base}/credits`, await loadCreditName()],
@@ -57,7 +58,7 @@ export async function ClientTabs({ id, current }: { id: string; current: ClientT
   );
 }
 
-export type EngagementTab = 'overview' | 'programme' | 'framework' | 'time';
+export type EngagementTab = 'overview' | 'programme' | 'framework' | 'time' | 'money';
 
 /** Tabs across the top of every page about one engagement. */
 export function EngagementTabs({ id, current }: { id: string; current: EngagementTab }) {
@@ -71,24 +72,7 @@ export function EngagementTabs({ id, current }: { id: string; current: Engagemen
         ['programme', `${base}/programme`, 'Plan'],
         ['framework', `${base}/framework`, 'Stages and gates'],
         ['time', `${base}/time`, 'Time'],
-      ]}
-    />
-  );
-}
-
-export type SettingsTab = 'general' | 'framework' | 'discovery' | 'books';
-
-/** Tabs across the top of the Settings pages. */
-export async function SettingsTabs({ current }: { current: SettingsTab }) {
-  return (
-    <Tabs
-      label="Settings"
-      current={current}
-      tabs={[
-        ['general', '/settings', 'Alerts, email and working days'],
-        ['framework', '/settings/framework', `Framework and ${await loadCreditName()}`],
-        ['discovery', '/settings/discovery', 'Discovery questions'],
-        ['books', '/settings/books', 'Books'],
+        ['money', `${base}/money`, 'Money'],
       ]}
     />
   );

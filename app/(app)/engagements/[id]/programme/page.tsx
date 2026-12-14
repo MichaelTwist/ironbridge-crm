@@ -15,7 +15,7 @@ import { EngagementTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Programme · IronBridge CRM' };
+export const metadata = { title: 'Programme · IronBridge HQ' };
 
 export default async function ProgrammePage({ params }: Props) {
   const { id } = await params;

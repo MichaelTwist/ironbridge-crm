@@ -19,7 +19,7 @@ type Props = {
   searchParams: Promise<{ applied?: string; error?: string }>;
 };
 
-export const metadata = { title: 'Framework · IronBridge CRM' };
+export const metadata = { title: 'Framework · IronBridge HQ' };
 
 const STATUS: Record<StageStatus, { tone: string; text: string }> = {
   not_started: { tone: 'none', text: 'Not started' },

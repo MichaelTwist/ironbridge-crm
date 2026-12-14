@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/time';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Search · IronBridge CRM' };
+export const metadata = { title: 'Search · IronBridge HQ' };
 
 type Hit = { href: string; title: string; detail?: string | null; tone?: string; badge?: string };
 
@@ -60,7 +60,7 @@ export default async function SearchPage({ searchParams }: Props) {
     ]);
     groups.push(
       [
-        'Organisations',
+        'Companies',
         must(orgs, 'organisations').map((o) => ({
           href: `/organisations/${o.id}`,
           title: o.name,

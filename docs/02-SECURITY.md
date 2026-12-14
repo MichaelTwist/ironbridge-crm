@@ -13,6 +13,10 @@ confidential) and the audit trail.
 - No public sign-up; people are invited and given a role by an admin (runbook §3).
 - Two-factor sign-in is required: the database returns no tenant until the session is `aal2`.
 - Roles: admin, member, viewer. Enforced in row-level security, not just the app.
+- Access per module (CRM, Delivery, Books, Marketing): none, view, edit or manage, held in the
+  append-only `module_access` table and set on Settings > Users and access. A level can lower what
+  the role allows, never raise it; with no row the role decides. Quotes and orders need CRM,
+  invoices and expenses Books. Companies, contacts, diary and notes are shared.
 - Sign-in attempt limits: 5 codes per email, 5 authenticator codes per user (escalating lock),
   per-IP limits; keys are HMACs, so the database never stores emails or IPs for this.
 - Sessions: 15-minute access tokens, refresh rotation, HTTP-only secure cookies.

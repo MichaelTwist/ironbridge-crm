@@ -9,7 +9,7 @@ import { ExpenseForm } from '../ExpenseForm';
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata = { title: 'Expense · IronBridge CRM' };
+export const metadata = { title: 'Expense · IronBridge HQ' };
 
 export default async function ExpensePage({ params }: Props) {
   const { id } = await params;

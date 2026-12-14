@@ -6,7 +6,7 @@ import { EngagementForm } from '../EngagementForm';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'New engagement · IronBridge CRM' };
+export const metadata = { title: 'New engagement · IronBridge HQ' };
 
 export default async function NewEngagementPage({ searchParams }: Props) {
   const session = await requireSession('/engagements/new');

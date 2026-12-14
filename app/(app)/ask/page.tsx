@@ -14,7 +14,7 @@ import { Proposals, type ProposalView } from './Proposals';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export const metadata = { title: 'Ask Rivet · IronBridge CRM' };
+export const metadata = { title: 'Ask Rivet · IronBridge HQ' };
 
 const EXAMPLES = [
   "What's in my diary on Monday?",
@@ -155,8 +155,8 @@ export default async function AskPage({ searchParams }: Props) {
         icon={<RivetAvatar size={40} />}
         eyebrow={
           session.canWrite
-            ? 'Rivet is your CRM assistant: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
-            : 'Questions about your clients, projects and diary, answered from the CRM'
+            ? 'Rivet is your HQ assistant: ask about clients, projects and your diary, or ask it to move things. You confirm every change.'
+            : 'Questions about your clients, projects and diary, answered from HQ'
         }
         actions={
           (conversation || questionId) && (
@@ -169,8 +169,8 @@ export default async function AskPage({ searchParams }: Props) {
       {!assistantConfigured() ? (
         <Panel>
           <p>
-            The assistant isn&apos;t switched on yet. It needs an Anthropic API key in the
-            CRM&apos;s settings on Vercel.
+            The assistant isn&apos;t switched on yet. It needs an Anthropic API key in the HQ&apos;s
+            settings on Vercel.
           </p>
         </Panel>
       ) : (

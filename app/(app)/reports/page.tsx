@@ -5,7 +5,7 @@ import { must } from '@/lib/data/db';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatDate, formatPlainDate, formatTime } from '@/lib/time';
 
-export const metadata = { title: 'Progress reports · IronBridge CRM' };
+export const metadata = { title: 'Progress reports · IronBridge HQ' };
 
 export default async function ReportsPage() {
   await requireSession('/reports');

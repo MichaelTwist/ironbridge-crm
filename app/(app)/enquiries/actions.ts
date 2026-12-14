@@ -25,7 +25,23 @@ export async function setEnquiryStatus(formData: FormData) {
   revalidatePath('/enquiries', 'layout');
 }
 
-/** Turns an enquiry into a contact (and an organisation, if a company was given). */
+/**
+ * Turns an enquiry into a contact (and a company, if one was given). With "then=deal" it goes on
+ * to a new deal for them, so an enquiry becomes company, contact and deal in one go.
+ */
+function nextStep(
+  then: FormDataEntryValue | null,
+  enquiryId: string,
+  contactId: string,
+  organisationId: string | null,
+  title: string,
+): never {
+  if (then !== 'deal') redirect(`/contacts/${contactId}`);
+  const q = new URLSearchParams({ enquiry_id: enquiryId, contact_id: contactId, title });
+  if (organisationId) q.set('organisation_id', organisationId);
+  redirect(`/pipeline/new?${q}`);
+}
+
 export async function convertEnquiry(formData: FormData) {
   const session = await requireWriter();
   const id = formData.get('id');
@@ -37,7 +53,18 @@ export async function convertEnquiry(formData: FormData) {
     .eq('id', id)
     .maybeSingle();
   if (error || !enq) throw new Error('Could not load the enquiry');
-  if (enq.contact_id) redirect(`/contacts/${enq.contact_id}`);
+  const then = formData.get('then');
+  const title = enq.company
+    ? `Enquiry from ${enq.company}`.slice(0, 120)
+    : `Enquiry from ${enq.name}`.slice(0, 120);
+  if (enq.contact_id) {
+    const { data: known } = await supabase
+      .from('contact')
+      .select('organisation_id')
+      .eq('id', enq.contact_id)
+      .maybeSingle();
+    nextStep(then, id, enq.contact_id, known?.organisation_id ?? null, title);
+  }
 
   let organisationId: string | null = null;
   if (enq.company) {
@@ -85,5 +112,5 @@ export async function convertEnquiry(formData: FormData) {
     .update({ status: 'converted', contact_id: contact.id })
     .eq('id', id);
   revalidatePath('/enquiries', 'layout');
-  redirect(`/contacts/${contact.id}`);
+  nextStep(then, id, contact.id, organisationId, title);
 }
