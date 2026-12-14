@@ -1,6 +1,6 @@
--- Notes on plan items (run with: supabase test db). Rolled back at the end. Fictional data only.
+-- Notes on plan items and diary entries (run with: supabase test db). Rolled back at the end. Fictional data only.
 begin;
-select plan(7);
+select plan(10);
 
 -- Fixtures: tenant A (admin, member, viewer) and tenant B (admin).
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data) values
@@ -44,12 +44,22 @@ insert into public.engagement (id, tenant_id, title, organisation_id) values
 insert into public.programme_task (id, tenant_id, engagement_id, name) values
   ('a5000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000000', 'a4000000-0000-4000-8000-000000000001', 'Process mapping'),
   ('b5000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000000', 'b4000000-0000-4000-8000-000000000001', 'B task');
+insert into public.diary_entry (id, tenant_id, kind, title, starts_at, organisation_id, engagement_id) values
+  ('a6000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000000', 'meeting', 'Workshop', '2027-01-12 10:00+00', 'a2000000-0000-4000-8000-000000000001', 'a4000000-0000-4000-8000-000000000001');
 
 -- 1. A member adds a note to a plan item.
 select pg_temp.sign_in('aaaaaaaa-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000000');
 select lives_ok($$insert into public.note (tenant_id, body, programme_task_id)
   values ('a0000000-0000-4000-8000-000000000000', 'Client wants the as-is map first', 'a5000000-0000-4000-8000-000000000001')$$,
   'a member can add a note to a plan item');
+
+-- Meeting notes on a diary entry.
+select lives_ok($$insert into public.note (tenant_id, body, diary_entry_id)
+  values ('a0000000-0000-4000-8000-000000000000', 'Agreed to map the order process first', 'a6000000-0000-4000-8000-000000000001')$$,
+  'a member can add a note to a diary entry');
+select is((select count(*)::int from public.note n join public.diary_entry d on d.id = n.diary_entry_id
+  where d.organisation_id = 'a2000000-0000-4000-8000-000000000001'), 1,
+  'a meeting note can be found through the company the meeting is linked to');
 
 -- 2. A note still belongs to exactly one record.
 select throws_ok($$insert into public.note (tenant_id, body, engagement_id, programme_task_id)
@@ -81,6 +91,10 @@ reset role;
 delete from public.programme_task where id = 'a5000000-0000-4000-8000-000000000001';
 select is((select count(*)::int from public.note where programme_task_id = 'a5000000-0000-4000-8000-000000000001'), 0,
   'deleting a plan item deletes its notes');
+
+delete from public.diary_entry where id = 'a6000000-0000-4000-8000-000000000001';
+select is((select count(*)::int from public.note where diary_entry_id = 'a6000000-0000-4000-8000-000000000001'), 0,
+  'deleting a diary entry deletes its notes');
 
 select * from finish();
 rollback;

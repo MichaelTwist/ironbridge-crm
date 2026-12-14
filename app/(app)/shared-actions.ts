@@ -11,6 +11,7 @@ const TARGETS = {
   contact: ['contact_id', '/contacts'],
   engagement: ['engagement_id', '/engagements'],
   programme_task: ['programme_task_id', ''],
+  diary_entry: ['diary_entry_id', '/diary'],
 } as const;
 // A plan item's page lives under its engagement: /engagements/<id>/programme/<task id>.
 const PLAN_ITEM_PAGE = /^\/engagements\/[0-9a-f-]{36}\/programme\/[0-9a-f-]{36}$/;
@@ -33,6 +34,7 @@ export async function addNote(_prev: FormState, formData: FormData): Promise<For
     contact_id: column === 'contact_id' ? recordId : null,
     engagement_id: column === 'engagement_id' ? recordId : null,
     programme_task_id: column === 'programme_task_id' ? recordId : null,
+    diary_entry_id: column === 'diary_entry_id' ? recordId : null,
   });
   if (error) return { ...dbErrorState(error, 'note'), values: formObject(formData) };
   const back = formData.get('back');
@@ -53,7 +55,7 @@ export async function deleteNote(formData: FormData) {
   if (error) throw new Error(`Could not delete the note (${error.code})`);
   if (
     typeof back === 'string' &&
-    (/^\/(contacts|organisations|engagements)\/[0-9a-f-]{36}$/.test(back) ||
+    (/^\/(contacts|organisations|engagements|diary)\/[0-9a-f-]{36}$/.test(back) ||
       PLAN_ITEM_PAGE.test(back))
   )
     revalidatePath(back);

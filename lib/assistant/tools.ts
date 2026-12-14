@@ -191,7 +191,7 @@ export function crmTools(db: Db, log: ToolLog) {
     betaZodTool({
       name: 'get_record',
       description:
-        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green) and the notes written on its plan items. A plan item (programme_task) gives its dates, progress and all its notes. Take the id from a link returned by another tool (for a plan item, the last part of /engagements/<id>/programme/<plan item id>).',
+        'Everything about one record: its details, related people and engagements, notes, diary, and for an engagement its programme status (behind plan, due this week, milestones, red/amber/green) and the notes written on its plan items. Notes include meeting notes written on linked diary entries. A diary entry gives its meeting notes. A plan item (programme_task) gives its dates, progress and all its notes. Take the id from a link returned by another tool (for a plan item, the last part of /engagements/<id>/programme/<plan item id>).',
       inputSchema: z.object({
         type: z.enum([
           'organisation',
@@ -206,13 +206,38 @@ export function crmTools(db: Db, log: ToolLog) {
       run: logged('get_record', async ({ type, id }) => {
         if (!isUuid(id)) return json({ error: 'Not a record id' });
         const notFound = json({ error: `No ${type} with that id that you can see` });
-        const notesFor = (col: string) =>
-          db
-            .from('note')
-            .select('body, created_at')
-            .eq(col, id)
-            .order('created_at', { ascending: false })
-            .limit(10);
+        // A record's own notes, plus meeting notes written on diary entries linked to it.
+        const notesFor = async (col: string) => {
+          const [own, meetings] = await Promise.all([
+            db
+              .from('note')
+              .select('body, created_at')
+              .eq(col, id)
+              .order('created_at', { ascending: false })
+              .limit(10),
+            db
+              .from('note')
+              .select(
+                'body, created_at, meeting:diary_entry!note_diary_entry_fkey!inner(id, title, starts_at)',
+              )
+              .eq(`meeting.${col}`, id)
+              .order('created_at', { ascending: false })
+              .limit(15),
+          ]);
+          const fromMeetings = (
+            (meetings.data ?? []) as unknown as {
+              body: string;
+              created_at: string;
+              meeting: { id: string; title: string; starts_at: string };
+            }[]
+          ).map(({ meeting, ...n }) => ({
+            ...n,
+            meeting: meeting.title,
+            meeting_at: meeting.starts_at,
+            meeting_link: link.diary(meeting.id),
+          }));
+          return { data: [...(own.data ?? []), ...fromMeetings] };
+        };
         const diaryFor = (col: string) =>
           db
             .from('diary_entry')
@@ -406,15 +431,24 @@ export function crmTools(db: Db, log: ToolLog) {
           });
         }
 
-        const d = await db
-          .from('diary_entry')
-          .select(`${DIARY_COLS}, details, organisation_id, contact_id, engagement_id`)
-          .eq('id', id)
-          .maybeSingle();
+        const [d, dNotes] = await Promise.all([
+          db
+            .from('diary_entry')
+            .select(`${DIARY_COLS}, details, organisation_id, contact_id, engagement_id`)
+            .eq('id', id)
+            .maybeSingle(),
+          db
+            .from('note')
+            .select('body, created_at')
+            .eq('diary_entry_id', id)
+            .order('created_at', { ascending: false })
+            .limit(30),
+        ]);
         if (!d.data) return notFound;
         return json({
           ...diaryOut(d.data as Diary),
           details: d.data.details,
+          meeting_notes: dNotes.data ?? [],
           organisation_link: d.data.organisation_id
             ? link.organisation(d.data.organisation_id)
             : null,

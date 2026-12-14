@@ -9,7 +9,7 @@ import {
   Panel,
   quietButton,
 } from '@/components/ui';
-import { ActivityPanel } from '@/components/RecordPanels';
+import { ActivityPanel, NotesPanel } from '@/components/RecordPanels';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { label } from '@/lib/schemas';
@@ -126,6 +126,18 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
         />
         {e.details && <p className="mt-4 whitespace-pre-wrap">{e.details}</p>}
       </Panel>
+      <div id="notes" className="mt-6 scroll-mt-40">
+        <NotesPanel
+          target="diary_entry"
+          recordId={id}
+          canWrite={session.canWrite}
+          intro={
+            e.organisation || e.contact || e.engagement
+              ? 'Meeting notes also show on the linked company, contact and engagement, and Rivet reads them.'
+              : 'Link this entry to a company, contact or engagement and its notes show there too.'
+          }
+        />
+      </div>
       <div className="mt-6">
         <ActivityPanel entityType="diary_entry" entityId={id} />
       </div>
