@@ -9,6 +9,7 @@ import {
   Panel,
   quietButton,
 } from '@/components/ui';
+import { MinutesPanel } from '@/components/MinutesPanel';
 import { ActivityPanel, NotesPanel } from '@/components/RecordPanels';
 import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
@@ -17,6 +18,9 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { formatDate, formatTime, londonDate } from '@/lib/time';
 import { deleteDiaryEntry, setDiaryDone } from '../actions';
 import { DiaryForm } from '../DiaryForm';
+
+// Drafting minutes from a long transcript can take a minute or two.
+export const maxDuration = 300;
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -33,7 +37,7 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
     await supabase
       .from('diary_entry')
       .select(
-        '*, organisation:organisation!diary_entry_tenant_id_organisation_id_fkey(id, name), contact:contact!diary_entry_tenant_id_contact_id_fkey(id, first_name, last_name), engagement:engagement!diary_entry_tenant_id_engagement_id_fkey(id, ref, title)',
+        '*, organisation:organisation!diary_entry_tenant_id_organisation_id_fkey(id, name, no_recording), contact:contact!diary_entry_tenant_id_contact_id_fkey(id, first_name, last_name, organisation:organisation!contact_tenant_id_organisation_id_fkey(name, no_recording)), engagement:engagement!diary_entry_tenant_id_engagement_id_fkey(id, ref, title, no_recording)',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -54,6 +58,17 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
   const when = e.all_day
     ? formatDate(e.starts_at)
     : `${formatDate(e.starts_at)}, ${formatTime(e.starts_at)}${e.ends_at ? ` to ${londonDate(e.ends_at) === londonDate(e.starts_at) ? formatTime(e.ends_at) : `${formatDate(e.ends_at)}, ${formatTime(e.ends_at)}`}` : ''}`;
+
+  // A meeting with a "Don't record" company or engagement can't have a transcript (the database
+  // refuses it too).
+  const blockedBy = e.organisation?.no_recording
+    ? e.organisation.name
+    : e.engagement?.no_recording
+      ? `${e.engagement.ref} ${e.engagement.title}`
+      : e.contact?.organisation?.no_recording
+        ? e.contact.organisation.name
+        : null;
+  const isMeeting = e.kind === 'meeting' || e.kind === 'call';
 
   return (
     <>
@@ -126,6 +141,11 @@ export default async function DiaryEntryPage({ params, searchParams }: Props) {
         />
         {e.details && <p className="mt-4 whitespace-pre-wrap">{e.details}</p>}
       </Panel>
+      {isMeeting && (
+        <div id="minutes" className="mt-6 scroll-mt-40">
+          <MinutesPanel entry={e} canWrite={session.canWrite} blockedBy={blockedBy} />
+        </div>
+      )}
       <div id="notes" className="mt-6 scroll-mt-40">
         <NotesPanel
           target="diary_entry"

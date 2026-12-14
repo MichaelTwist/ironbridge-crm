@@ -1,4 +1,11 @@
-import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
+import {
+  ActionForm,
+  Checkbox,
+  Select,
+  SubmitButton,
+  TextArea,
+  TextInput,
+} from '@/components/ActionForm';
 import { label, ORGANISATION_KINDS } from '@/lib/schemas';
 import type { Database } from '@/lib/database.types';
 import { saveOrganisation } from './actions';
@@ -43,6 +50,12 @@ export function OrganisationForm({ org }: { org?: Org }) {
         type="url"
         defaultValue={org?.folder_url}
         hint="The client's folder in Google Drive (or another store): paste the full https:// link"
+      />
+      <Checkbox
+        name="no_recording"
+        label="Don’t record"
+        defaultChecked={org?.no_recording ?? false}
+        hint="No meeting transcripts for meetings linked to this company (for example, the client has asked, or the contract forbids recording)."
       />
       <SubmitButton>{org ? 'Save changes' : 'Add company'}</SubmitButton>
     </ActionForm>

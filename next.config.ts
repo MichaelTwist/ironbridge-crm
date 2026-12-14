@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  experimental: {
+    // Meeting transcripts can be uploaded as files (up to 1.5 MB, see lib/minutes.ts).
+    serverActions: { bodySizeLimit: '3mb' },
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

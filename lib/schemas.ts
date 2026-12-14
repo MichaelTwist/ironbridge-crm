@@ -161,6 +161,7 @@ export const organisationSchema = z.object({
     ),
   sector: optional(100),
   folder_url: optionalUrl(/^https:\/\//, 'Paste the full folder link (https://...)'),
+  no_recording: checkbox,
 });
 
 export const contactSchema = z.object({
@@ -200,6 +201,7 @@ export const engagementSchema = z
     ),
     summary: optional(4000),
     folder_url: optionalUrl(/^https:\/\//, 'Paste the full folder link (https://...)'),
+    no_recording: checkbox,
   })
   .refine((e) => !e.start_date || !e.end_date || e.end_date >= e.start_date, {
     message: 'The end date must be on or after the start date',

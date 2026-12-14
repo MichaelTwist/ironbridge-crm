@@ -695,14 +695,14 @@ isOneToOne: true
                   ]
                 },"engagement": {
                   Row: {
-                    "archived_at": string | null,"billing_mode": string,"created_at": string,"created_by": string | null,"end_date": string | null,"folder_url": string | null,"id": string,"lead_contact_id": string | null,"organisation_id": string,"ref": string,"start_date": string | null,"status": string,"summary": string | null,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number | null
+                    "archived_at": string | null,"billing_mode": string,"created_at": string,"created_by": string | null,"end_date": string | null,"folder_url": string | null,"id": string,"lead_contact_id": string | null,"no_recording": boolean,"organisation_id": string,"ref": string,"start_date": string | null,"status": string,"summary": string | null,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id": string,"ref": string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"no_recording"?: boolean,"organisation_id": string,"ref": string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"organisation_id"?: string,"ref"?: string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
+                    "archived_at"?: string | null,"billing_mode"?: string,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"folder_url"?: string | null,"id"?: string,"lead_contact_id"?: string | null,"no_recording"?: boolean,"organisation_id"?: string,"ref"?: string,"start_date"?: string | null,"status"?: string,"summary"?: string | null,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp"?: number | null
                   }
                   Relationships: [
                     {
@@ -1113,6 +1113,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meeting_minutes": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"diary_entry_id": string | null,"draft": Json,"final_body": string | null,"id": string,"input_tokens": number | null,"model": string,"note_id": string | null,"output_tokens": number | null,"status": string,"task_ids": string[],"tenant_id": string,"transcript_id": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"diary_entry_id"?: string | null,"draft": Json,"final_body"?: string | null,"id"?: string,"input_tokens"?: number | null,"model": string,"note_id"?: string | null,"output_tokens"?: number | null,"status"?: string,"task_ids"?: string[],"tenant_id": string,"transcript_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"diary_entry_id"?: string | null,"draft"?: Json,"final_body"?: string | null,"id"?: string,"input_tokens"?: number | null,"model"?: string,"note_id"?: string | null,"output_tokens"?: number | null,"status"?: string,"task_ids"?: string[],"tenant_id"?: string,"transcript_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meeting_minutes_tenant_id_diary_entry_id_fkey"
+      columns: ["tenant_id","diary_entry_id"]
+isOneToOne: false
+      referencedRelation: "diary_entry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "meeting_minutes_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meeting_minutes_tenant_id_note_id_fkey"
+      columns: ["tenant_id","note_id"]
+isOneToOne: false
+      referencedRelation: "note"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "meeting_minutes_tenant_id_transcript_id_fkey"
+      columns: ["tenant_id","transcript_id"]
+isOneToOne: false
+      referencedRelation: "meeting_transcript"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"meeting_transcript": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"delete_after": string,"diary_entry_id": string,"file_name": string | null,"id": string,"people_told": boolean,"source": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"delete_after"?: string,"diary_entry_id": string,"file_name"?: string | null,"id"?: string,"people_told": boolean,"source": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"delete_after"?: string,"diary_entry_id"?: string,"file_name"?: string | null,"id"?: string,"people_told"?: boolean,"source"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meeting_transcript_tenant_id_diary_entry_id_fkey"
+      columns: ["tenant_id","diary_entry_id"]
+isOneToOne: false
+      referencedRelation: "diary_entry"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "meeting_transcript_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"module_access": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"level": string,"module": string,"reason": string | null,"tenant_id": string,"user_id": string
@@ -1211,14 +1275,14 @@ isOneToOne: false
                   ]
                 },"organisation": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
+                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"no_recording": boolean,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"no_recording"?: boolean,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"no_recording"?: boolean,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -1581,7 +1645,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "assistant_apply":
+            "confirm_meeting_minutes":
+{ Args: { "p_actions"?: Json,"p_body": string,"p_id": string }; Returns: string
+                           },
+"dismiss_meeting_minutes":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"assistant_apply":
 { Args: { "p_action": string }; Returns: string
                            },
 "campaign_audience":

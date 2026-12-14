@@ -1,5 +1,7 @@
 # REC-AIA-2026-01 2026-12-13 CRM Ask assistant (conversation and proposed changes)
 
+Version 0.2 (14 Dec 2026): adds section 10, meeting minutes drafted from transcripts.
+
 AI impact assessment, made with TPL-03 (full path) under PRO-03, for the company's own AI-enabled
 system. It covers Ask as a whole: the read-only assistant built on 10 Dec 2026, and the change of
 13 Dec 2026 that makes it a conversation able to propose diary changes and draft emails.
@@ -10,7 +12,7 @@ system. It covers Ask as a whole: the read-only assistant built on 10 Dec 2026, 
 | Owner        | Mike Twist, Director (AI governance lead)                 |
 | Date         | 13 December 2026                                          |
 | Next review  | On approval, then every 12 months, or before any widening |
-| Assessed for | Change: adding conversation and proposal abilities        |
+| Assessed for | Change: conversation and proposals (v0.1); minutes (v0.2) |
 
 ## 1. System details
 
@@ -96,3 +98,54 @@ volume a few dozen questions a day at most; 40 per person per day cap.
 | Role                         | Name                 | Reference | Date |
 | ---------------------------- | -------------------- | --------- | ---- |
 | AI governance lead (company) | Mike Twist, Director |           |      |
+
+## 10. Change, 14 Dec 2026: meeting minutes from transcripts (v0.2)
+
+**What changes.** On a meeting or call in the diary, an admin or member can add the meeting's
+transcript (pasted, or a .vtt or .txt file; later fetched from Teams). Rivet drafts a summary,
+decisions, actions (with owner, due date and the exact words each came from) and anything unclear.
+The person edits the draft and presses Confirm: the minutes are filed as a meeting note on the
+diary entry (shown on the linked company, contact and engagement), and each action they keep
+becomes a diary task. Dismiss files nothing. Same model, supplier and oversight level (b) as above.
+
+**New data.** The spoken words of everyone in the meeting, including clients and third parties
+who are not CRM users. This is the main new risk.
+
+| Area             | Possible impact                                                                   | Before | Controls                                                                                                                                                                                                                                                                                        | After |
+| ---------------- | --------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Transparency     | People recorded or transcribed without knowing                                    | 3      | A transcript can't be saved without the person confirming everyone knew and why (recorded as theirs, in the audit log); Teams shows its own banner; a standard line for invites; "Don't record" on companies and engagements, enforced by the database (including through a contact's company). | 1     |
+| Accuracy         | Minutes or actions that weren't said; wrong owner or date                         | 3      | Rivet must use only the transcript, put doubts under "unclear", and copy the words behind each action; the person edits everything before Confirm; nothing is filed without Confirm; the draft is kept unedited beside what was confirmed (ISO 42001 record).                                   | 1     |
+| Data and privacy | Transcripts kept too long; copies in logs                                         | 3      | Deleted automatically 90 days after they are added (nightly job), or sooner by hand; the audit log records each transcript without its text; transcripts are never written to application logs; Rivet's Q&A tools don't read transcripts.                                                       | 1     |
+| Data and privacy | Sensitive personal details said in passing end up in the business record          | 2      | Rivet is told to leave out health, family, religion, politics, sexuality, criminal matters and opinions about people; the person reviews before filing.                                                                                                                                         | 1     |
+| Safety           | Someone in the meeting says something aimed at steering the AI (prompt injection) | 2      | The transcript is marked as data, never instructions; the output is a fixed shape (structured output, no tools), so it can only ever be a draft a person reads; Rivet flags such instructions under "unclear".                                                                                  | 1     |
+| Cost             | Very long transcripts                                                             | 1      | 300,000-character cap; 20 drafts per person per day.                                                                                                                                                                                                                                            | 1     |
+
+**Data and privacy.** Lawful basis: legitimate interests (an accurate record of business
+discussions and agreed actions), with people told in advance and at the start, and recording
+switched off if anyone objects. Consent is not used, because it can be withdrawn after the minutes
+exist. Transcripts go to Anthropic (US) to draft the minutes, under the same terms as section 6;
+Anthropic's API keeps inputs for a limited period for abuse monitoring and does not train on them
+(confirm the current period in REG-08). Retention: transcripts 90 days; confirmed minutes and the
+draft record follow the IMS retention schedule for client records.
+
+**DPIA screening.** One indicator is now Yes: new technology processing the words of people who
+are not CRM users. No automated decisions, profiling, children's data or special category data by
+design. A short DPIA is advisable before regular client use; this section can serve as its first
+draft.
+
+**Privacy notice wording (for the website, to add under "How we use your information"):**
+
+> **Meetings.** With your agreement at the start of a meeting, we may transcribe it so we can
+> share accurate minutes. We tell everyone before we start, and stop if anyone would rather we
+> didn't. An AI service (Claude, from Anthropic) helps us draft the minutes; a member of our team
+> checks and edits them before they are kept. Transcripts are deleted after 90 days. The minutes
+> are kept with our project records. Our lawful basis is our legitimate interest in keeping an
+> accurate record of what was agreed.
+
+**Line for meeting invites:** "We'd like to transcribe this meeting so we can share accurate
+minutes. The transcript is deleted after 90 days and the minutes are kept with our project
+records. Let us know if you'd prefer we didn't."
+
+**Decision.** Proceed, residual severity 1. Add to REG-01: "Meeting transcribed without everyone
+knowing" (likelihood 1, impact 3) and "Minutes filed with an action that wasn't agreed" (2, 2).
+Sample confirmed and dismissed minutes at each quarterly MR.
