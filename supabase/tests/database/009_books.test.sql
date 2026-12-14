@@ -1,6 +1,6 @@
 -- Books tests (run with: supabase test db). Rolled back at the end. Fictional data only.
 begin;
-select plan(29);
+select plan(31);
 
 -- Fixtures: tenant A (admin, member, viewer) and tenant B (admin).
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data) values
@@ -163,7 +163,16 @@ select throws_ok($$insert into public.books_sync (tenant_id, batch_id, system, m
     'a5000000-0000-4000-8000-000000000002')$$,
   '42501', null, 'a member cannot record an export');
 
--- 9. Another tenant sees none of it.
+-- 9. A reference (title) is optional: the number identifies the document.
+reset role;
+select pg_temp.sign_in('aaaaaaaa-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000000');
+select lives_ok($$insert into public.sales_document (tenant_id, kind, organisation_id, issue_date)
+  values ('a0000000-0000-4000-8000-000000000000', 'quote', 'a2000000-0000-4000-8000-000000000001', '2027-01-05')$$,
+  'a quote needs no title');
+select is((select ref from public.sales_document where issue_date = '2027-01-05' and title is null),
+  'QUO-2027-001', 'an untitled quote is still numbered');
+
+-- 10. Another tenant sees none of it.
 reset role;
 select pg_temp.sign_in('bbbbbbbb-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000000');
 select is((select count(*)::int from public.sales_document) + (select count(*)::int from public.sales_line)
