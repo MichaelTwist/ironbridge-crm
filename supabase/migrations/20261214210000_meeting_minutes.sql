@@ -33,8 +33,8 @@ create table public.meeting_transcript (
   body text not null check (char_length(body) between 20 and 300000),
   -- The person adding it confirms everyone in the meeting was told. Recorded as theirs.
   people_told boolean not null check (people_told),
-  -- Set by the database on insert (90 days), not by the app.
-  delete_after timestamptz not null,
+  -- Set by the database on insert (app.transcript_retention()), whatever the app sends.
+  delete_after timestamptz not null default now() + interval '90 days',
   created_at timestamptz not null default now(),
   created_by uuid default auth.uid(),
   updated_at timestamptz not null default now(),
