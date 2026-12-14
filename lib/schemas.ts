@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { toInternational } from './phone';
 import { londonToUtc } from './time';
+import { MERGE_FIELDS, unknownMergeFields } from './campaign-email';
+import { ITEM_CHANNELS, ITEM_KINDS, ITEM_STATUSES } from './marketing-plan';
 
 /**
  * Form shapes for every CRM record. The database enforces the same limits; these give people a
@@ -65,6 +67,36 @@ export const LABELS: Record<string, string> = {
   new: 'New',
   contacted: 'Contacted',
   converted: 'Converted',
+  content: 'Content',
+  campaign: 'Campaign',
+  event: 'Event',
+  milestone: 'Milestone',
+  build: 'Build',
+  website: 'Website',
+  linkedin: 'LinkedIn',
+  email: 'Email',
+  events: 'Events',
+  pr: 'PR',
+  partners: 'Partners',
+  print: 'Print',
+  planned: 'Planned',
+  in_progress: 'In progress',
+  done: 'Done',
+  blocked: 'Blocked',
+  draft: 'Draft',
+  sending: 'Sending',
+  sent: 'Sent',
+  stopped: 'Stopped',
+  queued: 'Waiting to send',
+  delivered: 'Delivered',
+  bounced: 'Bounced',
+  complained: 'Marked as spam',
+  failed: 'Failed',
+  no_email: 'No email address',
+  archived: 'Archived',
+  do_not_contact: 'Do not contact',
+  unsubscribed: 'Unsubscribed',
+  no_consent: 'No consent recorded',
   admin: 'Admin',
   member: 'Member',
   viewer: 'Viewer',
@@ -83,6 +115,23 @@ export const LABELS: Record<string, string> = {
   embed: 'Embed',
   change: 'Change and re-run',
   stop: 'Stop',
+  quote: 'Quote',
+  order: 'Sales order',
+  invoice: 'Invoice',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  issued: 'Issued',
+  paid: 'Paid',
+  void: 'Void',
+  overdue: 'Overdue',
+  company: 'Company',
+  personal: 'Personally (to reclaim)',
+  none: 'Not chosen yet',
+  xero: 'Xero',
+  quickbooks: 'QuickBooks',
 };
 export const PROCESS_STATUSES = ['mapped', 'improving', 'improved'] as const;
 export const RAGS = ['red', 'amber', 'green'] as const;
@@ -328,6 +377,56 @@ export const askSchema = z.object({
   conversation: optionalUuid,
 });
 
+const knownMergeFields = (v: string | null) => v === null || unknownMergeFields(v).length === 0;
+const mergeMessage = `Use only these merge fields: ${MERGE_FIELDS.map((f) => `{{${f}}}`).join(', ')}`;
+
+/** A campaign draft. The database refuses changes once it has been sent. */
+export const campaignSchema = z.object({
+  name: required(200, 'Name'),
+  subject: required(200, 'Subject').refine(knownMergeFields, mergeMessage),
+  preheader: optional(200).refine(knownMergeFields, mergeMessage),
+  body: required(20000, 'Message').refine(knownMergeFields, mergeMessage),
+  list_id: optionalUuid,
+  consent_only: checkbox,
+});
+
+export const mailingListSchema = z.object({
+  name: required(120, 'Name'),
+  description: optional(500),
+});
+
+const domain = optional(200)
+  .transform((v) => v?.toLowerCase().replace(/^@/, '') ?? null)
+  .refine(
+    (v) => v === null || /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(v),
+    'Enter a domain, e.g. reply.example.com',
+  );
+
+/** Who campaign email comes from and where replies go (Settings, admins). */
+export const emailSettingSchema = z
+  .object({
+    from_name: required(100, 'Sender name').refine(
+      (v) => !/[<>"\r\n]/.test(v),
+      'Leave out < > and quotation marks',
+    ),
+    from_email: optionalEmail,
+    reply_domain: domain,
+    forward_replies_to: optionalEmail,
+    footer_text: optional(1000),
+    sending_on: checkbox,
+  })
+  .superRefine((s, ctx) => {
+    if (!s.sending_on) return;
+    const need = [
+      ['from_email', 'Needed before sending is switched on'],
+      ['reply_domain', 'Needed before sending is switched on'],
+      ['forward_replies_to', 'Needed before sending is switched on'],
+      ['footer_text', 'Needed before sending is switched on (UK law asks for company details)'],
+    ] as const;
+    for (const [key, message] of need)
+      if (!s[key]) ctx.addIssue({ code: 'custom', message, path: [key] });
+  });
+
 /** An optional number (empty becomes null). */
 const optionalDecimal = (label: string, min: number, max: number, places = 2) =>
   z.preprocess(
@@ -387,3 +486,140 @@ export const trialResultSchema = z.object({
   decision: z.enum(TRIAL_DECISIONS).default('pending'),
   note: optional(2000),
 });
+
+/** A marketing plan. */
+export const marketingPlanSchema = z
+  .object({
+    name: required(200, 'Name'),
+    summary: optional(4000),
+    starts_on: optionalDate,
+    ends_on: optionalDate,
+  })
+  .refine((p) => !p.starts_on || !p.ends_on || p.ends_on >= p.starts_on, {
+    message: 'The end must be on or after the start',
+    path: ['ends_on'],
+  });
+
+/** An activity or build task in a marketing plan. */
+export const marketingItemSchema = z
+  .object({
+    ref: z
+      .string({ error: 'Ref is required' })
+      .trim()
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,29}$/, 'Letters, numbers, dots or dashes, e.g. MKT-050'),
+    workstream: optional(60),
+    title: required(200, 'Title'),
+    kind: z.enum(ITEM_KINDS),
+    channel: z.preprocess((v) => (v === '' ? null : v), z.enum(ITEM_CHANNELS).nullable()),
+    start_on: optionalDate,
+    due_on: optionalDate,
+    owner_id: optionalUuid,
+    status: z.enum(ITEM_STATUSES),
+    notes: optional(2000),
+    link_url: optionalUrl(/^https:\/\//, 'Paste the full link (https://...)'),
+    campaign_id: optionalUuid,
+  })
+  .refine((i) => !i.start_on || !i.due_on || i.due_on >= i.start_on, {
+    message: 'The due date must be on or after the start',
+    path: ['due_on'],
+  });
+
+// ------------------------------------------------------------------------------------ books
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date');
+const pounds = (label: string, min: number, max: number) => decimal(label, min, max, 2);
+
+/** A quote or invoice's heading details. Lines are added on the document page. */
+export const salesDocumentSchema = z.object({
+  kind: z.enum(['quote', 'order', 'invoice']),
+  organisation_id: z.uuid('Choose the client'),
+  contact_id: optionalUuid,
+  engagement_id: optionalUuid,
+  title: required(120, 'Title'),
+  issue_date: optionalDate,
+  due_date: optionalDate,
+  valid_until: optionalDate,
+  customer_reference: optional(60),
+  notes: optional(2000),
+});
+
+export const salesLineSchema = z.object({
+  description: required(500, 'Description'),
+  quantity: decimal('Quantity', 0.01, 100000),
+  unit_price: pounds('Price', -1000000, 1000000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+/** A prepaid credit pack added to an invoice: the number of credits. */
+export const creditPackSchema = z.object({
+  credits: wholeNumber('Credits', 1, 100000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+export const issueInvoiceSchema = z.object({ issue_date: isoDate });
+export const paidInvoiceSchema = z.object({ paid_on: isoDate });
+export const voidInvoiceSchema = z.object({ void_reason: required(300, 'Reason') });
+
+export const PAID_BY = ['company', 'personal'] as const;
+
+export const expenseSchema = z
+  .object({
+    spent_on: isoDate,
+    supplier: required(120, 'Supplier'),
+    description: required(300, 'What it was for'),
+    category_id: z.uuid('Choose a category'),
+    net: pounds('Amount', 0, 1000000),
+    vat: z.preprocess((v) => (v === '' || v === undefined ? '0' : v), pounds('VAT', 0, 1000000)),
+    paid_by: z.enum(PAID_BY).default('company'),
+    engagement_id: optionalUuid,
+    rechargeable: checkbox,
+    receipt_url: optionalUrl(/^https:\/\//, 'Paste a link starting https://'),
+  })
+  .refine((e) => e.vat <= e.net, { message: "VAT can't be more than the amount", path: ['vat'] })
+  .refine((e) => !e.rechargeable || e.engagement_id !== null, {
+    message: 'Choose the engagement to recharge',
+    path: ['engagement_id'],
+  });
+
+const optionalPattern = (max: number, pattern: RegExp, message: string, tidy = (v: string) => v) =>
+  optional(max)
+    .transform((v) => (v === null ? null : tidy(v)))
+    .refine((v) => v === null || pattern.test(v), message);
+
+export const booksSettingSchema = z
+  .object({
+    legal_name: required(120, 'Company name'),
+    address: optional(400),
+    company_number: optionalPattern(20, /^[A-Z0-9]{8}$/, 'A company number is 8 characters', (v) =>
+      v.toUpperCase().replace(/\s/g, ''),
+    ),
+    email: optionalEmail,
+    vat_registered: checkbox,
+    vat_number: optionalPattern(
+      20,
+      /^GB[0-9]{9}([0-9]{3})?$/,
+      'Enter the VAT number, e.g. GB123456789',
+      (v) => v.toUpperCase().replace(/\s/g, ''),
+    ),
+    payment_terms_days: wholeNumber('Payment terms', 0, 120),
+    quote_valid_days: wholeNumber('Quotes valid for', 1, 365),
+    bank_name: optional(80),
+    bank_account_name: optional(120),
+    bank_sort_code: optionalPattern(
+      12,
+      /^[0-9]{2}-[0-9]{2}-[0-9]{2}$/,
+      'Enter the sort code, e.g. 12-34-56',
+      (v) => v.replace(/\D/g, '').replace(/^(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3'),
+    ),
+    bank_account_number: optionalPattern(12, /^[0-9]{8}$/, 'An account number is 8 digits', (v) =>
+      v.replace(/\s/g, ''),
+    ),
+    invoice_note: optional(600),
+    accounting_system: z.enum(['none', 'xero', 'quickbooks']),
+    sales_account_code: required(100, 'Where invoiced work goes'),
+    credits_account_code: required(100, 'Where Ingot packs go'),
+  })
+  .refine((s) => !s.vat_registered || s.vat_number !== null, {
+    message: 'Add the VAT number to turn VAT on',
+    path: ['vat_number'],
+  });

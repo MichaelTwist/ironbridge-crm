@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { EmailPanel } from '@/components/EmailPanel';
 import { ActivityPanel, DiaryPanel, NotesPanel } from '@/components/RecordPanels';
 import {
   Badge,
@@ -64,6 +65,7 @@ export default async function ContactPage({ params }: Props) {
               </>
             )}
             {c.do_not_contact && <Badge tone="do_not_contact">Do not contact</Badge>}
+            {c.email_opt_out_at && <Badge tone="do_not_contact">Unsubscribed</Badge>}
             {c.archived_at && <Badge tone="on_hold">Archived</Badge>}
           </span>
         }
@@ -158,6 +160,13 @@ export default async function ContactPage({ params }: Props) {
             )}
           </Panel>
           <NotesPanel target="contact" recordId={id} canWrite={session.canWrite} />
+          <EmailPanel
+            contactId={id}
+            optOutAt={c.email_opt_out_at}
+            bouncedAt={c.email_bounced_at}
+            canWrite={session.canWrite}
+            isAdmin={session.role === 'admin'}
+          />
         </div>
         <div className="space-y-6">
           <DiaryPanel target="contact" recordId={id} canWrite={session.canWrite} />

@@ -30,6 +30,14 @@ confidential) and the audit trail.
   a second database-generated secret. It reads one tenant at a time (every query filtered by
   `tenant_id`) and writes only through `record_weekly_report()` and
   `record_weekly_report_email()`. Stored reports are read-only for signed-in users.
+- Campaign email adds two more Edge Functions. `send-campaign` is called by the database with a
+  third database-generated secret and reads and writes only through `claim_campaign_messages()`
+  and `record_campaign_sends()`. `email-events` accepts only webhooks signed with Resend's signing
+  secret (`RESEND_WEBHOOK_SECRET`, checked before anything is read) and writes only through
+  `record_email_event()`, `record_email_reply()` and `record_reply_forward()`. The send log,
+  events and replies are read-only for signed-in users; a sent campaign can't be changed.
+- The public unsubscribe page and one-click address call `unsubscribe_email()` with a random
+  48-character token; it reveals nothing and only ever opts a person out.
 - The Ask assistant has no service role and no write tools. Each tool runs a query through the
   asking person's own Supabase session, so row-level security decides what it can see.
 
@@ -51,6 +59,12 @@ confidential) and the audit trail.
 - Enquiry alerts: the email carries the enquiry; the WhatsApp alert carries only the name and
   company (data minimisation). The alert number is visible to admins only. Resend and Meta are
   processors to record in REG-08.
+- Campaign email (PECR and UK GDPR): every email has an unsubscribe link and the one-click
+  unsubscribe header; an unsubscribe or a spam complaint stops all campaign email to that contact,
+  and only an admin can clear it. "Do not contact", bounced and archived contacts are never
+  emailed; a campaign can be limited to contacts whose lawful basis is consent (for sole traders
+  and personal addresses). The footer carries the company details. Open tracking uses a pixel and
+  is a guide only. Resend is a processor (sending, tracking and receiving replies).
 - Not yet built: subject access export and erasure (spec "Next" 7). Until then, handle requests
   by hand and log them.
 

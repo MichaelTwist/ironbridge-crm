@@ -31,7 +31,10 @@ export function ActionForm({
   return (
     <form action={act} noValidate>
       {state?.error && (
-        <p role="alert" className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm text-iron">
+        <p
+          role="alert"
+          className="mb-4 rounded-tile bg-iron-soft px-3 py-2 text-sm whitespace-pre-line text-iron"
+        >
           {state.error}
         </p>
       )}
@@ -60,6 +63,7 @@ type InputProps = {
   hint?: string;
   autoComplete?: string;
   inputMode?: 'numeric' | 'decimal' | 'email' | 'tel' | 'url' | 'text';
+  rows?: number;
 };
 
 export function TextInput({
@@ -97,7 +101,7 @@ export function TextInput({
   );
 }
 
-export function TextArea({ name, label, defaultValue, required, hint }: InputProps) {
+export function TextArea({ name, label, defaultValue, required, hint, rows = 4 }: InputProps) {
   const error = useContext(ErrorsContext)[name];
   const value = useTyped(name, defaultValue);
   return (
@@ -110,7 +114,7 @@ export function TextArea({ name, label, defaultValue, required, hint }: InputPro
       <textarea
         id={name}
         name={name}
-        rows={4}
+        rows={rows}
         defaultValue={value}
         required={required}
         aria-invalid={error ? true : undefined}

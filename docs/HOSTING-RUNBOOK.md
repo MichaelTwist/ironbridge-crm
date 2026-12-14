@@ -111,6 +111,27 @@ Ask page says the assistant isn't switched on. The `assistant_question` table ne
 Conversations and proposed changes (Confirm / Dismiss) need migration
 `20261213180000_assistant_conversation` as well; nothing else to set up.
 
+## 7a. Campaign email
+
+How it works: a campaign is queued by `queue_campaign()` when someone presses Send. The database
+calls the `send-campaign` Edge Function straight away and pg_cron calls it every minute while
+anything is waiting (`campaign-send` job); it sends through Resend's batch API from the sending
+address in Settings. Resend calls the `email-events` Edge Function with deliveries, opens, clicks,
+bounces, complaints and inbound replies. Replies go to `r-<token>@<reply domain>`, are kept on the
+contact, and are forwarded to "Forward replies to" in Settings. Unsubscribe links point at
+`<CRM_URL>/unsubscribe/<token>` (public, no sign-in).
+
+Needs, once (Mike, with Claude giving the steps): the company's own domain verified in Resend for
+sending (with open and click tracking switched on for it), a reply subdomain set up in Resend for
+receiving, a Resend webhook to the `email-events` function with the events `email.delivered`,
+`email.delivery_delayed`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained`,
+`email.failed` and `email.received`, and its signing secret saved as the Edge Function secret
+`RESEND_WEBHOOK_SECRET`. Then Settings → Campaign email, and tick "switched on".
+
+Claude does (through the Supabase connector, after Mike's go-ahead): apply the migration, deploy
+`send-campaign` and `email-events` with JWT verification off, and store the sender's address:
+`select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-campaign', 'campaign_send_url');`
+
 ## 8. Sample data
 
 `scripts/hosted/sample-data.sql` adds fictional companies, people, engagements, programmes,
@@ -119,5 +140,5 @@ takes them all out again.
 
 ## 9. Before real client data
 
-- Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend, Meta (WhatsApp) and Anthropic in REG-08 Suppliers and REG-02
+- Restore test recorded (TPL-11), Supabase, Vercel, GitHub, Resend (sending, tracking and receiving replies), Meta (WhatsApp) and Anthropic in REG-08 Suppliers and REG-02
   Assets, two-factor on all three accounts.

@@ -128,3 +128,34 @@ describe('alertSettingSchema', () => {
     expect(alertSettingSchema.safeParse({ whatsapp_number: 'not a number' }).success).toBe(false);
   });
 });
+
+describe('campaignSchema', () => {
+  it('accepts a draft and refuses unknown merge fields', async () => {
+    const { campaignSchema } = await import('./schemas');
+    expect(
+      campaignSchema.safeParse({ name: 'N', subject: 'Hi {{first_name}}', body: 'B', list_id: '' })
+        .success,
+    ).toBe(true);
+    const bad = campaignSchema.safeParse({ name: 'N', subject: 'Hi {{nick}}', body: 'B' });
+    expect(bad.success).toBe(false);
+  });
+});
+
+describe('emailSettingSchema', () => {
+  it('needs the sender, reply domain, forwarding address and footer before sending is on', async () => {
+    const { emailSettingSchema } = await import('./schemas');
+    const off = emailSettingSchema.safeParse({ from_name: 'IronBridge Applied Solutions' });
+    expect(off.success).toBe(true);
+    const on = emailSettingSchema.safeParse({ from_name: 'IronBridge', sending_on: 'on' });
+    expect(on.success).toBe(false);
+    const full = emailSettingSchema.parse({
+      from_name: 'IronBridge',
+      from_email: 'hello@example.com',
+      reply_domain: '@Reply.Example.com',
+      forward_replies_to: 'inbox@example.com',
+      footer_text: 'Example Ltd',
+      sending_on: 'on',
+    });
+    expect(full.reply_domain).toBe('reply.example.com');
+  });
+});
