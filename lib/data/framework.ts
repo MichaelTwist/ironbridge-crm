@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { must } from '@/lib/data/db';
 import type { FrameworkStage, GateTemplate, TaskTemplate } from '@/lib/framework';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -81,3 +82,10 @@ export async function loadGateChecks(engagementId: string): Promise<GateCheck[]>
     'gate checks',
   );
 }
+
+/** The tenant's name for credits (Ingots unless renamed in Settings), read once per request. */
+export const loadCreditName = cache(async (): Promise<string> => {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from('framework_setting').select('credit_name').maybeSingle();
+  return data?.credit_name ?? 'Credits';
+});

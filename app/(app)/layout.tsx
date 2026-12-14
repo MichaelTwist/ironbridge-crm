@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { NavLinks } from '@/components/NavLinks';
+import { NewMenu } from '@/components/NewMenu';
+import { loadCreditName } from '@/lib/data/framework';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { requireSession } from '@/lib/auth/session';
 import { label } from '@/lib/schemas';
@@ -8,6 +10,7 @@ import { signOut } from '@/app/sign-in/actions';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
+  const creditName = await loadCreditName();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[280px_1fr] print:block">
       <aside className="border-b border-line print:hidden bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
@@ -44,7 +47,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             className="min-h-11 w-full rounded-tile border border-line bg-paper px-3 text-sm"
           />
         </form>
-        <NavLinks isAdmin={session.role === 'admin'} />
+        {session.canWrite && <NewMenu />}
+        <NavLinks isAdmin={session.role === 'admin'} creditName={creditName} />
         {/* Pinned under the menu, never over it: the menu scrolls if the screen is short. */}
         <div className="hidden shrink-0 border-t border-line px-5 py-4 text-sm lg:block">
           <p className="font-medium">{session.displayName}</p>

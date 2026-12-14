@@ -7,6 +7,7 @@ import { isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
 import { formatTemplateLines } from '@/lib/framework';
 import { deleteFrameworkStage, saveFrameworkStage } from '../actions';
+import { SettingsTabs } from '@/components/RecordTabs';
 
 type Props = { params: Promise<{ stageId: string }> };
 
@@ -39,6 +40,7 @@ export default async function FrameworkStagePage({ params }: Props) {
         </Link>
       </nav>
       <PageHeader title={`Stage ${stage.position}: ${stage.name}`} />
+      <SettingsTabs current="framework" />
       <div className="space-y-6">
         <Panel>
           <ActionForm action={saveFrameworkStage} className="max-w-2xl space-y-4">

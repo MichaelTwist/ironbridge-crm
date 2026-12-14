@@ -11,6 +11,7 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { addCreditEntry } from './actions';
+import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -59,6 +60,7 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
         </Link>
       </nav>
       <PageHeader title={`${unit}: ${org.name}`} eyebrow="Prepaid credit" />
+      <ClientTabs id={id} current="credits" />
       {saved && (
         <p
           role="status"
