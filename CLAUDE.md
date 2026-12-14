@@ -1,7 +1,8 @@
-# CLAUDE.md: IronBridge CRM
+# CLAUDE.md: IronBridge HQ
 
-You are building the internal CRM for **IronBridge Applied Solutions**: contacts, organisations,
-engagements (client projects), a diary, and the website enquiry inbox. The product owner is Mike
+You are building **IronBridge HQ** (formerly IronBridge CRM), the internal operations platform for
+**IronBridge Applied Solutions**: modules for CRM, Delivery, Books and Marketing (see `lib/nav.ts`)
+sharing companies, contacts and the diary. The product owner is Mike
 Twist. He is not a developer, so explain decisions in plain English and keep him in control of
 direction. The foundations are adapted from his earlier Project Vystra (repo `vystraiq`).
 
@@ -21,7 +22,8 @@ Tailwind CSS · Zod · Vitest · pgTAP · Vercel. Single app at the repo root; p
 1. **Tenant isolation.** Every table has `tenant_id`, row-level security via `app.apply_spine_rules`,
    and tenant-scoped composite foreign keys. Add a pgTAP test for every new table.
 2. **Roles in the database.** Writes need `app.can_write()` (admin or member); viewers only read.
-   The app hides buttons, but the database is the gate.
+   Module-owned tables use `app.can_write('<module>')` / `app.can_read('<module>')` via
+   `app.apply_module_rules` (migration 20261214120000). The app hides buttons, but the database is the gate.
 3. **Audit everything.** Writes go through the signed-in user's Supabase client so the
    `write_audit` trigger records them. Never use the service-role key in the app (lint and a
    runtime guard refuse it).

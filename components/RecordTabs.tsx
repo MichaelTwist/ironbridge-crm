@@ -77,22 +77,3 @@ export function EngagementTabs({ id, current }: { id: string; current: Engagemen
     />
   );
 }
-
-export type SettingsTab = 'general' | 'framework' | 'discovery' | 'books' | 'users';
-
-/** Tabs across the top of the Settings pages. */
-export async function SettingsTabs({ current }: { current: SettingsTab }) {
-  return (
-    <Tabs
-      label="Settings"
-      current={current}
-      tabs={[
-        ['general', '/settings', 'Alerts, email and working days'],
-        ['framework', '/settings/framework', `Framework and ${await loadCreditName()}`],
-        ['discovery', '/settings/discovery', 'Discovery questions'],
-        ['books', '/settings/books', 'Books'],
-        ['users', '/settings/users', 'Users and access'],
-      ]}
-    />
-  );
-}

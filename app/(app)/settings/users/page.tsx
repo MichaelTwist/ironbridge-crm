@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ActionForm, Select, SubmitButton } from '@/components/ActionForm';
-import { SettingsTabs } from '@/components/RecordTabs';
 import { Badge, linkClass, PageHeader, Panel } from '@/components/ui';
 import {
   ceiling,
@@ -62,7 +61,6 @@ export default async function UsersPage({ searchParams }: Props) {
         </Link>
       </nav>
       <PageHeader title="Users and access" />
-      <SettingsTabs current="users" />
       {saved && (
         <p
           role="status"

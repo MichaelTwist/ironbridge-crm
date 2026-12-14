@@ -1,4 +1,4 @@
-# IronBridge CRM: hosting runbook
+# IronBridge HQ: hosting runbook
 
 Supabase project **ironbridge-crm** (ref `zujakfovkqydvdbrduzz`, London eu-west-2, Pro org).
 Already done (10 Dec 2026): migrations up to `20261210120400` applied, tenant "IronBridge Applied

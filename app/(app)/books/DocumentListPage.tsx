@@ -67,11 +67,13 @@ export async function DocumentListPage({
   };
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-2 text-sm">
-        <Link className={linkClass} href="/books">
-          Books
-        </Link>
-      </nav>
+      {kind === 'invoice' && (
+        <nav aria-label="Breadcrumb" className="mb-2 text-sm">
+          <Link className={linkClass} href="/books">
+            Books
+          </Link>
+        </nav>
+      )}
       <PageHeader
         title={NAMES[kind][0]}
         eyebrow={orgName ? `For ${orgName}` : undefined}
