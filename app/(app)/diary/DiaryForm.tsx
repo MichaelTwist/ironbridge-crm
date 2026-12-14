@@ -73,6 +73,7 @@ export async function DiaryForm({
         />
         <Select
           name="contact_id"
+          filterBy="organisation_id"
           label="Contact"
           blank="None"
           options={people}
@@ -80,6 +81,7 @@ export async function DiaryForm({
         />
         <Select
           name="engagement_id"
+          filterBy="organisation_id"
           label="Engagement"
           blank="None"
           options={work}

@@ -58,6 +58,7 @@ export async function DocumentForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Select
           name="contact_id"
+          filterBy="organisation_id"
           label="For the attention of"
           blank="Nobody in particular"
           options={people}
@@ -65,6 +66,7 @@ export async function DocumentForm({
         />
         <Select
           name="engagement_id"
+          filterBy="organisation_id"
           label="Engagement"
           blank="Not linked"
           options={engagements}
