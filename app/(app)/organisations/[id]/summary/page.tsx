@@ -1,7 +1,16 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { ScoreDial } from '@/components/ScoreDial';
-import { Empty, linkClass, PageHeader, Panel } from '@/components/ui';
+import {
+  Badge,
+  Empty,
+  fieldClass,
+  linkClass,
+  PageHeader,
+  Panel,
+  quietButton,
+} from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { CLIENT_CREDIT_LABEL, clientHours } from '@/lib/credits';
 import { loadClientCredits } from '@/lib/data/credits';
@@ -17,8 +26,12 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate } from '@/lib/time';
 import { ClientTabs } from '@/components/RecordTabs';
+import { grantPortalAccess, revokePortalAccess } from './actions';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ portal?: string }>;
+};
 
 export const metadata = { title: 'Client summary · IronBridge HQ' };
 
@@ -28,16 +41,24 @@ const gbp = (v: number) =>
     currency: 'GBP',
     maximumFractionDigits: 0,
   }).format(v);
+const PORTAL_MESSAGES: Record<string, string> = {
+  granted: 'Access given. Their sign-in is being set up; tell them the portal address below.',
+  revoked: 'Access removed. They can no longer see anything.',
+  taken: 'That email already has portal access.',
+  noemail: 'That contact needs an email address first.',
+  failed: 'That did not save. Please try again.',
+};
 const n1 = (v: number) => (Math.round(v * 10) / 10).toLocaleString('en-GB');
 
 /**
  * The client's progress at a glance: summaries only, no internal notes, time sheets or costs.
  * It is the page the client login (phase 5b) will show, so it reads only what a client may see.
  */
-export default async function ClientSummaryPage({ params }: Props) {
+export default async function ClientSummaryPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  await requireSession(`/organisations/${id}/summary`);
+  const session = await requireSession(`/organisations/${id}/summary`);
+  const { portal } = await searchParams;
   const supabase = await supabaseServer();
   const org = must(
     await supabase.from('organisation').select('id, name').eq('id', id).maybeSingle(),
@@ -45,6 +66,30 @@ export default async function ClientSummaryPage({ params }: Props) {
   );
   if (!org) notFound();
   const f = await loadFramework();
+  const [access, people, host] = await Promise.all([
+    supabase
+      .from('portal_access')
+      .select(
+        'id, email, account_ready_at, revoked_at, created_at, contact:contact!portal_access_tenant_id_contact_id_fkey(first_name, last_name)',
+      )
+      .eq('organisation_id', id)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('contact')
+      .select('id, first_name, last_name, email')
+      .eq('organisation_id', id)
+      .is('archived_at', null)
+      .not('email', 'is', null)
+      .order('last_name'),
+    headers().then((h) => h.get('host')),
+  ]);
+  const accessRows = must(access, 'portal access');
+  const live = accessRows.filter((a) => !a.revoked_at);
+  const liveEmails = new Set(live.map((a) => a.email));
+  const invitable = must(people, 'contacts').filter(
+    (c) => c.email && !liveEmails.has(c.email.trim().toLowerCase()),
+  );
+  const portalUrl = host ? `https://${host}/portal` : '/portal';
   const [credits, sessions, registers, engRes] = await Promise.all([
     loadClientCredits(id, f.credits),
     loadDiscoverySessions(id),
@@ -110,8 +155,86 @@ export default async function ClientSummaryPage({ params }: Props) {
       <p className="mb-6 max-w-2xl text-sm text-muted">
         A plain summary for the client: progress through {f.name}, value found and saved, and their
         prepaid time. It never shows the internal {f.credits.credit_name} name. No internal notes,
-        time sheets or costs. This is the page the client login will show.
+        time sheets or costs. This is what the client sees in the portal.
       </p>
+      <div className="mb-6">
+        <Panel title="Client portal">
+          {portal && (
+            <p
+              role="status"
+              className="mb-3 rounded-tile bg-network-soft px-3 py-2 text-sm text-network"
+            >
+              {PORTAL_MESSAGES[portal] ?? ''}
+            </p>
+          )}
+          <p className="mb-3 max-w-2xl text-sm text-muted">
+            Contacts given access sign in at{' '}
+            <span className="font-medium text-charcoal">{portalUrl}</span> with their email and a
+            code, then an authenticator app. They see this page for their own company only, and can
+            sign off finished stages.
+          </p>
+          {accessRows.length === 0 ? (
+            <Empty>Nobody has portal access yet.</Empty>
+          ) : (
+            <ul className="mb-3 divide-y divide-line text-sm">
+              {accessRows.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    {a.contact ? `${a.contact.first_name} ${a.contact.last_name}` : 'Contact'}{' '}
+                    <span className="text-muted">{a.email}</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {a.revoked_at ? (
+                      <Badge tone="on_hold">Removed</Badge>
+                    ) : a.account_ready_at ? (
+                      <Badge tone="active">Can sign in</Badge>
+                    ) : (
+                      <Badge tone="proposed">Setting up</Badge>
+                    )}
+                    {!a.revoked_at && session.role === 'admin' && (
+                      <form action={revokePortalAccess}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <input type="hidden" name="organisation_id" value={id} />
+                        <button
+                          type="submit"
+                          className="min-h-11 text-sm text-iron underline underline-offset-4"
+                        >
+                          Remove access
+                        </button>
+                      </form>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {session.role === 'admin' &&
+            (invitable.length === 0 ? (
+              <p className="text-sm text-muted">
+                To give someone access, add them as a contact of this company with an email address.
+              </p>
+            ) : (
+              <form action={grantPortalAccess} className="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="organisation_id" value={id} />
+                <div>
+                  <label htmlFor="contact_id" className="block text-sm font-medium">
+                    Contact
+                  </label>
+                  <select id="contact_id" name="contact_id" className={fieldClass} required>
+                    {invitable.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.first_name} {c.last_name} ({c.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button type="submit" className={quietButton}>
+                  Give portal access
+                </button>
+              </form>
+            ))}
+        </Panel>
+      </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           [

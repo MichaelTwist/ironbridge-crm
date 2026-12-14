@@ -44,13 +44,24 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
     'engagement',
   );
   if (!e) notFound();
-  const [f, checks, programme, users, timeRes] = await Promise.all([
+  const [f, checks, programme, users, timeRes, signRes] = await Promise.all([
     loadFramework(),
     loadGateChecks(id),
     loadProgramme(id, e.start_date),
     userOptions(),
     supabase.from('time_entry').select('task_id, minutes').eq('engagement_id', id),
+    supabase
+      .from('gate_signoff')
+      .select('stage_id, kind, signed_name, note, created_at')
+      .eq('engagement_id', id)
+      .order('seq'),
   ]);
+  // The client's latest word on each stage, from the portal.
+  const clientSignoff = new Map<
+    string,
+    { kind: string; signed_name: string; note: string | null; created_at: string }
+  >();
+  for (const x of must(signRes, 'sign-offs')) clientSignoff.set(x.stage_id, x);
   const minutesOf = new Map<string, number>();
   for (const t of must(timeRes, 'time'))
     if (t.task_id) minutesOf.set(t.task_id, (minutesOf.get(t.task_id) ?? 0) + t.minutes);
@@ -158,6 +169,22 @@ export default async function EngagementFrameworkPage({ params, searchParams }: 
                 <Badge tone={STATUS[status].tone}>{STATUS[status].text}</Badge>
               </div>
               {s.summary && <p className="mt-1 text-sm text-muted">{s.summary}</p>}
+              {clientSignoff.get(s.id) && (
+                <p
+                  className={`mt-2 rounded-tile px-2 py-1 text-sm ${
+                    clientSignoff.get(s.id)!.kind === 'sign'
+                      ? 'bg-ok-soft text-ok'
+                      : 'bg-amber-soft text-amber'
+                  }`}
+                >
+                  {clientSignoff.get(s.id)!.kind === 'sign'
+                    ? 'Client signed off'
+                    : 'Client withdrew sign-off'}
+                  : {clientSignoff.get(s.id)!.signed_name},{' '}
+                  {formatPlainDate(londonDate(clientSignoff.get(s.id)!.created_at))}
+                  {clientSignoff.get(s.id)!.note ? ` · "${clientSignoff.get(s.id)!.note}"` : ''}
+                </p>
+              )}
               <p className="mt-3 text-sm">
                 {tasks.length
                   ? `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} · ${percent}% done`

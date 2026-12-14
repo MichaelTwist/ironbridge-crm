@@ -652,3 +652,11 @@ export const dealSchema = z.object({
 export const lostDealSchema = z.object({
   lost_reason: required(300, 'Reason'),
 });
+
+/** A client signing off (or withdrawing) a stage gate in the portal. */
+export const gateSignoffSchema = z.object({
+  engagement_id: z.string().uuid(),
+  stage_id: z.string().uuid(),
+  signed_name: z.string().trim().min(1, 'Type your name to sign').max(120),
+  note: z.string().trim().max(500).optional().or(z.literal('')),
+});

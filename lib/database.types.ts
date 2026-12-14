@@ -965,6 +965,44 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"gate_signoff": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"engagement_id": string,"id": string,"kind": string,"note": string | null,"portal_access_id": string,"seq": number,"signed_name": string,"stage_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id": string,"id"?: string,"kind": string,"note"?: string | null,"portal_access_id": string,"seq"?: never,"signed_name": string,"stage_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"engagement_id"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"portal_access_id"?: string,"seq"?: never,"signed_name"?: string,"stage_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gate_signoff_tenant_id_engagement_id_fkey"
+      columns: ["tenant_id","engagement_id"]
+isOneToOne: false
+      referencedRelation: "engagement"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "gate_signoff_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gate_signoff_tenant_id_portal_access_id_fkey"
+      columns: ["tenant_id","portal_access_id"]
+isOneToOne: false
+      referencedRelation: "portal_access"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "gate_signoff_tenant_id_stage_id_fkey"
+      columns: ["tenant_id","stage_id"]
+isOneToOne: false
+      referencedRelation: "framework_stage"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"mailing_list": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
@@ -1177,6 +1215,38 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenant"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_access": {
+                  Row: {
+                    "account_ready_at": string | null,"contact_id": string,"created_at": string,"created_by": string | null,"email": string,"id": string,"organisation_id": string,"revoked_at": string | null,"revoked_by": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_ready_at"?: string | null,"contact_id": string,"created_at"?: string,"created_by"?: string | null,"email": string,"id"?: string,"organisation_id": string,"revoked_at"?: string | null,"revoked_by"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "account_ready_at"?: string | null,"contact_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string,"id"?: string,"organisation_id"?: string,"revoked_at"?: string | null,"revoked_by"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "portal_access_tenant_id_contact_id_fkey"
+      columns: ["tenant_id","contact_id"]
+isOneToOne: false
+      referencedRelation: "contact"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "portal_access_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "portal_access_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"programme_link": {
@@ -1513,6 +1583,9 @@ isOneToOne: false
 "check_enquiry_alert_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
+"check_portal_invite_secret":
+{ Args: { "p_secret": string }; Returns: boolean
+                           },
 "check_weekly_report_secret":
 { Args: { "p_secret": string }; Returns: boolean
                            },
@@ -1530,6 +1603,18 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "level": string,"module": string
             }[]
+                           },
+"portal_me":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"portal_sign_gate":
+{ Args: { "p_engagement": string,"p_name": string,"p_note"?: string,"p_stage": string }; Returns: undefined
+                           },
+"portal_view":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"portal_withdraw_gate":
+{ Args: { "p_engagement": string,"p_name": string,"p_note"?: string,"p_stage": string }; Returns: undefined
                            },
 "queue_campaign":
 { Args: { "p_campaign": string }; Returns: number

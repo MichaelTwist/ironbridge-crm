@@ -132,6 +132,23 @@ Claude does (through the Supabase connector, after Mike's go-ahead): apply the m
 `send-campaign` and `email-events` with JWT verification off, and store the sender's address:
 `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-campaign', 'campaign_send_url');`
 
+## 7b. Client portal
+
+Clients given access (Client view tab of a company → Give portal access) sign in at
+`<site>/portal` with their email and a code, then an authenticator app. They are not staff: their
+sign-in carries no tenant, so HQ shows them nothing; the portal reads only `public.portal_view()`.
+
+Their sign-in is created by the `portal-invite` Edge Function, which the database calls when access
+is given (migration 20261214160000). Once, after that migration:
+
+1. Deploy `supabase/functions/portal-invite` with JWT verification **off**.
+2. In the SQL editor:
+   `select vault.create_secret('https://<ref>.supabase.co/functions/v1/portal-invite', 'portal_invite_url');`
+
+The shared secret `portal_invite_secret` is created by the migration. Until step 2 is done, new
+access shows "Setting up" and the client can't sign in yet. No email is sent: tell the client the
+portal address yourself.
+
 ## 8. Sample data
 
 `scripts/hosted/sample-data.sql` adds fictional companies, people, engagements, programmes,
