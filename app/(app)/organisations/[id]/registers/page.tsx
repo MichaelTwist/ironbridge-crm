@@ -17,6 +17,8 @@ import {
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { addRegisterRow, deleteRegisterRow, setRegisterStatus } from './actions';
+import { createMap } from '@/app/(app)/maps/actions';
+import { canWriteIn } from '@/lib/auth/session';
 import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = {
@@ -131,6 +133,11 @@ export default async function RegistersPage({ params, searchParams }: Props) {
   const saved = r.trials
     .filter((t) => t.decision === 'embed')
     .reduce((s, t) => s + (t.gbp_saved_month ?? 0), 0);
+  // A published "to be" process map counts as a saving too (decision T33, open with Mike).
+  const mapSaved = r.processes.reduce((s, p) => s + (p.map_saving_gbp_year ?? 0), 0) / 12;
+  const seesMaps = session.modules.delivery !== 'none';
+  const writesMaps = canWriteIn(session, 'delivery');
+  const mapsFor = (processId: string) => r.maps.filter((m) => m.process_id === processId);
   const processName = new Map(r.processes.map((p) => [p.id, p.name]));
   const oppName = new Map(r.opportunities.map((o) => [o.id, o.title]));
   const rankedOpps = [...r.opportunities].sort(
@@ -160,7 +167,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
             } amber`,
           ],
           ['AI ideas', String(r.opportunities.filter((o) => o.status !== 'dropped').length)],
-          ['Saved (embedded)', `${gbp(saved)} a month`],
+          ['Saved (embedded)', `${gbp(saved + mapSaved)} a month`],
         ].map(([k, v]) => (
           <div key={k} className="rounded-panel border border-line bg-surface p-4">
             <p className="text-xs font-medium tracking-wide text-muted uppercase">{k}</p>
@@ -183,6 +190,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
                   'Waste',
                   'Waste £/year',
                   'Status',
+                  ...(seesMaps ? ['Map'] : []),
                   '',
                 ],
                 r.processes.map((p) => (
@@ -212,6 +220,27 @@ export default async function RegistersPage({ params, searchParams }: Props) {
                     <td className="py-2 pr-2">
                       {statusForm('client_process', p.id, p.status, PROCESS_STATUSES)}
                     </td>
+                    {seesMaps && (
+                      <td className="py-2 pr-2">
+                        {mapsFor(p.id).map((m) => (
+                          <Link key={m.id} className={`${linkClass} block`} href={`/maps/${m.id}`}>
+                            {m.kind === 'to_be' ? 'To be' : 'As is'} ({label(m.status)})
+                          </Link>
+                        ))}
+                        {mapsFor(p.id).length === 0 && writesMaps && (
+                          <form
+                            action={createMap.bind(null, p.id, `/organisations/${id}/registers`)}
+                          >
+                            <button
+                              type="submit"
+                              className="min-h-9 text-sm text-network underline"
+                            >
+                              Make a map
+                            </button>
+                          </form>
+                        )}
+                      </td>
+                    )}
                     <td className="py-2">{removeForm('client_process', p.id)}</td>
                   </tr>
                 )),
