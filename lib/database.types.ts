@@ -1613,14 +1613,14 @@ isOneToOne: false
                   ]
                 },"sales_line": {
                   Row: {
-                    "category_id": string | null,"created_at": string,"created_by": string | null,"description": string,"document_id": string,"id": string,"is_credits": boolean,"net": number | null,"position": number,"quantity": number,"tenant_id": string,"unit_price": number,"updated_at": string,"updated_by": string | null,"vat": number | null,"vat_code": string
+                    "category_id": string | null,"created_at": string,"created_by": string | null,"description": string,"document_id": string,"id": string,"is_credits": boolean,"net": number | null,"position": number,"quantity": number,"service_item_id": string | null,"tenant_id": string,"unit_price": number,"updated_at": string,"updated_by": string | null,"vat": number | null,"vat_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description": string,"document_id": string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id": string,"unit_price": number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description": string,"document_id": string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"service_item_id"?: string | null,"tenant_id": string,"unit_price": number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"document_id"?: string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"tenant_id"?: string,"unit_price"?: number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"document_id"?: string,"id"?: string,"is_credits"?: boolean,"net"?: never,"position"?: number,"quantity"?: number,"service_item_id"?: string | null,"tenant_id"?: string,"unit_price"?: number,"updated_at"?: string,"updated_by"?: string | null,"vat"?: never,"vat_code"?: string
                   }
                   Relationships: [
                     {
@@ -1628,6 +1628,12 @@ isOneToOne: false
       columns: ["tenant_id","category_id"]
 isOneToOne: false
       referencedRelation: "expense_category"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "sales_line_service_item_fkey"
+      columns: ["tenant_id","service_item_id"]
+isOneToOne: false
+      referencedRelation: "service_item"
       referencedColumns: ["tenant_id","id"]
     },{
       foreignKeyName: "sales_line_tenant_id_document_id_fkey"
@@ -1643,6 +1649,26 @@ isOneToOne: false
       referencedColumns: ["tenant_id","document_id"]
     },{
       foreignKeyName: "sales_line_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"service_item": {
+                  Row: {
+                    "archived": boolean,"code": string,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"sort_order": number,"tenant_id": string,"unit": string | null,"unit_price": number,"updated_at": string,"updated_by": string | null,"vat_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"tenant_id": string,"unit"?: string | null,"unit_price": number,"updated_at"?: string,"updated_by"?: string | null,"vat_code"?: string
+                  }
+                  Update: {
+                    "archived"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"tenant_id"?: string,"unit"?: string | null,"unit_price"?: number,"updated_at"?: string,"updated_by"?: string | null,"vat_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_item_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenant"

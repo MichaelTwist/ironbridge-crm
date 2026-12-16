@@ -1,6 +1,6 @@
 import { ActionForm, Select, SubmitButton, TextArea, TextInput } from '@/components/ActionForm';
 import { DOC_KIND, isPurchase, type DocKind } from '@/lib/books';
-import { categoryOptions, loadBooksSetting } from '@/lib/data/books';
+import { categoryOptions, loadBooksSetting, loadServiceItems } from '@/lib/data/books';
 import { contactOptions, engagementOptions, organisationOptions } from '@/lib/data/options';
 import { LineRows } from './LineEditor';
 import { saveDocument } from './actions';
@@ -36,12 +36,13 @@ export async function DocumentForm({
   engagementId?: string | null;
 }) {
   const buying = isPurchase(kind);
-  const [orgs, people, engagements, settings, categories] = await Promise.all([
+  const [orgs, people, engagements, settings, categories, services] = await Promise.all([
     organisationOptions(),
     contactOptions(),
     engagementOptions(),
     loadBooksSetting(),
     buying ? categoryOptions() : Promise.resolve([]),
+    buying ? Promise.resolve([]) : loadServiceItems(),
   ]);
   const creating = !doc;
   const party = DOC_KIND[kind].party.toLowerCase();
@@ -182,6 +183,7 @@ export async function DocumentForm({
               initial={[]}
               vatOn={settings.vat_registered}
               categories={buying ? categories : undefined}
+              services={buying ? undefined : services}
             />
           </section>
           <details className="rounded-tile border border-line bg-surface p-4">

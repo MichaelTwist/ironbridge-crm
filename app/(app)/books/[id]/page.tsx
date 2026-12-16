@@ -24,7 +24,13 @@ import {
   VAT_CODES,
   VAT_LABEL,
 } from '@/lib/books';
-import { categoryOptions, loadBooksSetting, loadDocument, loadDocuments } from '@/lib/data/books';
+import {
+  categoryOptions,
+  loadBooksSetting,
+  loadDocument,
+  loadDocuments,
+  loadServiceItems,
+} from '@/lib/data/books';
 import { isUuid } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
 import { formatGbp } from '@/lib/money';
@@ -122,6 +128,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             ...(await loadDocuments('invoice', { sourceId: id })),
           ];
   const categories = buying ? await categoryOptions() : [];
+  const services = buying ? [] : await loadServiceItems();
   const categoryName = new Map(categories.map((c) => [c.value, c.label]));
   const invoicedSoFar =
     derived
@@ -268,6 +275,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
               vatOn={vatOn}
               action={saveLines}
               categories={buying ? categories : undefined}
+              services={buying ? undefined : services}
               initial={doc.lines
                 .filter((l) => !l.is_credits)
                 .map((l) => ({
@@ -277,6 +285,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
                   unit_price: String(l.unit_price),
                   vat_code: l.vat_code,
                   category_id: l.category_id,
+                  service_item_id: l.service_item_id,
                 }))}
             />
             {creditLines.length > 0 && (

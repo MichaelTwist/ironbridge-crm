@@ -242,6 +242,33 @@ export async function loadBillLines(from: string, to: string) {
 }
 
 /** Expense categories as dropdown choices for purchase lines (current ones only). */
+export type ServiceItem = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  unit: string | null;
+  unit_price: number;
+  vat_code: VatCode;
+  archived: boolean;
+};
+
+/** The price list of service codes, by code. Hidden codes only when asked for. */
+export async function loadServiceItems(includeArchived = false): Promise<ServiceItem[]> {
+  const supabase = await supabaseServer();
+  let q = supabase
+    .from('service_item')
+    .select('id, code, name, description, unit, unit_price, vat_code, archived')
+    .order('sort_order')
+    .order('code');
+  if (!includeArchived) q = q.eq('archived', false);
+  return must(await q, 'service codes').map((s) => ({
+    ...s,
+    unit_price: num(s.unit_price),
+    vat_code: s.vat_code as VatCode,
+  }));
+}
+
 export async function categoryOptions() {
   const rows = await loadExpenseCategories();
   return rows.map((c) => ({ value: c.id, label: c.name }));

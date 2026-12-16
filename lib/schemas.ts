@@ -553,9 +553,30 @@ export const salesLineSchema = z.object({
   description: required(500, 'Description'),
   /** Purchase orders and bills only: the expense category (the accounting account). */
   category_id: optionalUuid.default(null),
+  /** Quotes, orders and invoices: the service code the line was filled from, if any. */
+  service_item_id: optionalUuid.default(null),
   quantity: decimal('Quantity', 0.01, 100000),
   unit_price: pounds('Price', -1000000, 1000000),
   vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+/** A service code on the price list, e.g. DR (day rate) or FORGE (framework delivery). */
+export const serviceItemSchema = z.object({
+  code: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().toUpperCase() : v),
+    z
+      .string()
+      .regex(
+        /^[A-Z0-9][A-Z0-9-]{0,19}$/,
+        'Use up to 20 capital letters, numbers or dashes, e.g. DR or FORGE',
+      ),
+  ),
+  name: required(120, 'Name'),
+  description: optional(500),
+  unit: optional(20),
+  unit_price: pounds('Price', 0, 1000000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('standard'),
+  archived: checkbox,
 });
 
 /** A prepaid credit pack added to an invoice: the number of credits. */

@@ -62,6 +62,7 @@ function parseLines(
       unit_price: clean(r?.unit_price),
       vat_code: vatRegistered ? r?.vat_code : 'none',
       category_id: withCategory ? String(r?.category_id ?? '') : '',
+      service_item_id: withCategory ? '' : String(r?.service_item_id ?? ''),
     });
     if (!parsed.success) {
       fieldErrors[`line_${i}`] = parsed.error.issues.map((x) => x.message).join('. ');
@@ -282,7 +283,9 @@ export async function makeFromDocument(formData: FormData) {
   if (!source) redirect(`/books/${id}?problem=status`);
   const { data: lines } = await supabase
     .from('sales_line')
-    .select('position, description, quantity, unit_price, vat_code, is_credits, category_id')
+    .select(
+      'position, description, quantity, unit_price, vat_code, is_credits, category_id, service_item_id',
+    )
     .eq('document_id', id)
     .order('position');
   const { data: made, error } = await supabase
