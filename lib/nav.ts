@@ -55,7 +55,7 @@ export const MODULES: Module[] = [
     href: '/delivery',
     links: [
       { href: '/delivery', text: 'Dashboard' },
-      { href: '/engagements', text: 'Engagements' },
+      { href: '/engagements', text: 'Engagements', also: ['/maps'] },
       { href: '/discovery', text: 'Discovery' },
       { href: '/time', text: 'Time' },
       { href: '/reports', text: 'Weekly report' },

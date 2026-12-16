@@ -73,7 +73,14 @@ export const portalViewSchema = z.object({
     }),
   ),
   processes: z.array(
-    z.object({ hours_per_month: optNum, cost_per_hour_gbp: optNum, waste_percent: optNum }),
+    z.object({
+      hours_per_month: optNum,
+      cost_per_hour_gbp: optNum,
+      waste_percent: optNum,
+      map_waste_gbp_year: optNum.optional(),
+      map_saving_gbp_year: optNum.optional(),
+      map_saving_hours_month: optNum.optional(),
+    }),
   ),
   compliance: z.array(z.object({ rag: z.enum(['red', 'amber', 'green']) })),
   trials: z.array(
@@ -126,6 +133,8 @@ export type PortalSummary = {
   wasteGbpYear: number;
   savedGbpMonth: number;
   savedHoursMonth: number;
+  /** Of the savings, what published "to be" process maps show, a year. */
+  mapSavingGbpYear: number;
   improvements: { id: string; title: string; hours: number | null; gbp: number | null }[];
   compliance: { red: number; amber: number; green: number };
 };
@@ -205,8 +214,14 @@ export function portalSummary(v: PortalView, today: string): PortalSummary {
     engagements,
     score: latest ? { latest, first } : null,
     wasteGbpYear: v.processes.reduce((s, p) => s + (processWasteGbpYear(p) ?? 0), 0),
-    savedGbpMonth: v.trials.reduce((s, t) => s + (t.gbp_saved_month ?? 0), 0),
-    savedHoursMonth: v.trials.reduce((s, t) => s + (t.hours_saved_month ?? 0), 0),
+    // Embedded trials, plus the saving each published "to be" process map shows (a year ÷ 12).
+    savedGbpMonth:
+      v.trials.reduce((s, t) => s + (t.gbp_saved_month ?? 0), 0) +
+      v.processes.reduce((s, p) => s + (p.map_saving_gbp_year ?? 0), 0) / 12,
+    savedHoursMonth:
+      v.trials.reduce((s, t) => s + (t.hours_saved_month ?? 0), 0) +
+      v.processes.reduce((s, p) => s + (p.map_saving_hours_month ?? 0), 0),
+    mapSavingGbpYear: v.processes.reduce((s, p) => s + (p.map_saving_gbp_year ?? 0), 0),
     improvements: v.trials.map((t) => ({
       id: t.id,
       title: t.title,
