@@ -307,3 +307,82 @@ export function Tabs({
     </nav>
   );
 }
+
+/** A labelled input, select or text box (used by the build catalogue settings). */
+export function Field({
+  label,
+  name,
+  type = 'text',
+  defaultValue,
+  required,
+  hint,
+  options,
+  step,
+  rows,
+  placeholder,
+  autoComplete,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  defaultValue?: string | number | null;
+  required?: boolean;
+  hint?: string;
+  options?: { value: string; label: string }[];
+  step?: string;
+  rows?: number;
+  placeholder?: string;
+  autoComplete?: string;
+}) {
+  const id = `f-${name}`;
+  const value =
+    defaultValue === null || defaultValue === undefined ? undefined : String(defaultValue);
+  return (
+    <div className="mb-3">
+      <label htmlFor={id} className="block text-sm font-medium text-charcoal">
+        {label}
+        {required ? <span className="text-iron"> *</span> : null}
+      </label>
+      {options ? (
+        <select id={id} name={name} defaultValue={value} required={required} className={inputCls}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      ) : type === 'textarea' ? (
+        <textarea
+          id={id}
+          name={name}
+          defaultValue={value}
+          required={required}
+          rows={rows ?? 4}
+          placeholder={placeholder}
+          className={inputCls}
+        />
+      ) : type === 'checkbox' ? (
+        <input
+          id={id}
+          name={name}
+          type="checkbox"
+          defaultChecked={value === 'true'}
+          className="mt-1"
+        />
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          defaultValue={value}
+          required={required}
+          step={step}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          className={inputCls}
+        />
+      )}
+      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+    </div>
+  );
+}

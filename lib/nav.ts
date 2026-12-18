@@ -97,6 +97,7 @@ export const MODULES: Module[] = [
       { href: '/settings', text: 'Alerts, email and working days' },
       { href: '/settings/framework', text: `Framework and ${CREDIT_NAME}` },
       { href: '/settings/discovery', text: 'Discovery questions' },
+      { href: '/settings/build-catalogue', text: 'Build catalogue' },
       { href: '/settings/books', text: 'Books' },
       { href: '/settings/users', text: 'Users and access' },
     ],
