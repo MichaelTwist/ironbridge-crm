@@ -138,7 +138,7 @@ export type PortalSummary = {
   wasteGbpYear: number;
   savedGbpMonth: number;
   savedHoursMonth: number;
-  /** Of the savings, what published "to be" process maps show, a year. */
+  /** Of the savings, what published "to be" process maps show, per year. */
   mapSavingGbpYear: number;
   improvements: { id: string; title: string; hours: number | null; gbp: number | null }[];
   compliance: { red: number; amber: number; green: number };

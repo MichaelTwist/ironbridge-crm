@@ -71,14 +71,14 @@ export default async function PortalPage({ searchParams }: Props) {
             clientHours(Math.max(0, b.available), p.perHour),
             b.low ? 'Running low' : null,
           ],
-          ['Waste found', `${gbp(p.wasteGbpYear)} a year`, null],
+          ['Waste found', `${gbp(p.wasteGbpYear)} per year`, null],
           [
             'Saved so far',
             `${gbp(p.savedGbpMonth)} a month`,
             [
               p.savedHoursMonth ? `${n1(p.savedHoursMonth)} hours a month` : null,
               p.mapSavingGbpYear
-                ? `includes ${gbp(p.mapSavingGbpYear)} a year from improved processes`
+                ? `includes ${gbp(p.mapSavingGbpYear)} per year from improved processes`
                 : null,
             ]
               .filter(Boolean)

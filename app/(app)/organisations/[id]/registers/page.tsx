@@ -159,7 +159,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
       <ClientTabs id={id} current="registers" />
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         {[
-          ['Waste found', `${gbp(totalWaste)} a year`],
+          ['Waste found', `${gbp(totalWaste)} per year`],
           [
             'Compliance',
             `${r.compliance.filter((c) => c.rag === 'red').length} red · ${
@@ -365,7 +365,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
               )
             )}
             <p className="mt-2 text-xs text-muted">
-              Priority is the value a year divided by effort plus risk (each scored 1 to 5): the
+              Priority is the value per year divided by effort plus risk (each scored 1 to 5): the
               higher, the better the idea for the effort.
             </p>
             {addForm(
@@ -374,7 +374,7 @@ export default async function RegistersPage({ params, searchParams }: Props) {
               <>
                 <TextInput name="title" label="Idea" required />
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <TextInput name="value_gbp_year" label="Value a year (£)" />
+                  <TextInput name="value_gbp_year" label="Value per year (£)" />
                   <TextInput name="effort" label="Effort (1-5)" />
                   <TextInput name="risk" label="Risk (1-5)" />
                 </div>

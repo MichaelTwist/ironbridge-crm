@@ -193,9 +193,9 @@ export default async function MapPage({
             f.rework_hours_per_month ? `${hours(f.rework_hours_per_month)} of it rework` : undefined
           }
         />
-        <Tile label="Cost a year" value={formatPenceWhole(f.cost_per_year_pence)} />
+        <Tile label="Cost per year" value={formatPenceWhole(f.cost_per_year_pence)} />
         <Tile
-          label="Waste a year"
+          label="Waste per year"
           value={formatPenceWhole(f.waste_per_year_pence)}
           note={`${f.waste_percent}% of the cost`}
         />
@@ -242,9 +242,9 @@ export default async function MapPage({
             <dd>{f.cycle_efficiency_percent}%</dd>
             <dt className="text-muted">Handoffs</dt>
             <dd>{f.handoffs}</dd>
-            <dt className="text-muted">Cost a year</dt>
+            <dt className="text-muted">Cost per year</dt>
             <dd>{formatPence(f.cost_per_year_pence)}</dd>
-            <dt className="text-muted">Waste a year</dt>
+            <dt className="text-muted">Waste per year</dt>
             <dd>{formatPence(f.waste_per_year_pence)}</dd>
           </dl>
         </Panel>
@@ -308,7 +308,7 @@ function StepsTab({
     <>
       {added ? (
         <Notice tone="good">
-          Added to the AI opportunities register with its cost a year as the value.
+          Added to the AI opportunities register with its cost per year as the value.
         </Notice>
       ) : null}
       <Panel title="Steps">
@@ -356,7 +356,7 @@ function StepsTab({
             },
             {
               key: 'c',
-              label: 'Cost a year',
+              label: 'Cost per year',
               align: 'right',
               render: (s) => formatPence(fig.get(s.id)?.cost_per_year_pence ?? 0),
             },
@@ -413,7 +413,7 @@ function StepsTab({
         {f.rework_per_year_pence ? (
           <p className="mt-2 text-sm text-muted">
             Rework loops add {hours(f.rework_hours_per_month)} a month and{' '}
-            {formatPence(f.rework_per_year_pence)} a year, all counted as waste.
+            {formatPence(f.rework_per_year_pence)} per year, all counted as waste.
           </p>
         ) : null}
       </Panel>
@@ -482,7 +482,7 @@ function SwimlaneTab({
               {VALUE_LABEL[s.value]}
               {s.value === 'needed' && s.waste_share ? ` (${s.waste_share}% waste)` : ''}
             </dd>
-            <dt className="text-muted">Hours a month, cost a year</dt>
+            <dt className="text-muted">Hours a month, cost per year</dt>
             <dd>
               {hours(fig?.hours_per_month ?? 0)}, {formatPence(fig?.cost_per_year_pence ?? 0)}
             </dd>
@@ -589,7 +589,7 @@ async function CompareTab({
       <Tiles>
         <Tile label="Saving: hours a month" value={hours(savingH)} />
         <Tile
-          label="Saving: a year"
+          label="Saving per year"
           value={formatPenceWhole(savingP)}
           note={formatPence(savingP)}
         />

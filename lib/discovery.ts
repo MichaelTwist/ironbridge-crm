@@ -94,7 +94,7 @@ export function processWasteGbpYear(p: {
 }
 
 /**
- * Priority of an AI opportunity: value for the effort and risk. Value in £ a year divided by
+ * Priority of an AI opportunity: value for the effort and risk. Value in £ per year divided by
  * (effort + risk), each 1 to 5. Higher is better; null when anything is missing.
  */
 export function opportunityPriority(o: {
