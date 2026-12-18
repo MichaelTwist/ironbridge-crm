@@ -77,6 +77,7 @@ const catalogue: BuildType[] = [
 ];
 const settings = {
   ingotPricePence: 10000,
+  creditUnit: 1,
   quickWinMonths: 3,
   biggerBuildMonths: 12,
   shortlistThreshold: 14,
@@ -180,6 +181,28 @@ describe('the rules', () => {
       settings,
     ).list;
     expect(r.map((x) => x.band)).toEqual(['fix_first']);
+  });
+  it("rounds effort up to the client's charging unit, at least one unit (CRM-DEC-001)", () => {
+    // Fix first over 2 steps: 2 + 0.5 x (2 - 1) = 2.5 Ingots before rounding.
+    const steps = () => [
+      step({ value: 'waste', work_type: 'reading' }),
+      step({ value: 'waste', work_type: 'reading' }),
+    ];
+    const whole = companyRecommendations([map(steps())], catalogue, settings).list[0]!;
+    expect(whole.ingots).toBe(3);
+    expect(whole.effortPence).toBe(30000);
+    const halves = companyRecommendations([map(steps())], catalogue, {
+      ...settings,
+      creditUnit: 0.5,
+    }).list[0]!;
+    expect(halves.ingots).toBe(2.5);
+    expect(halves.effortPence).toBe(25000);
+    const twos = companyRecommendations([map(steps())], catalogue, {
+      ...settings,
+      creditUnit: 2,
+    }).list[0]!;
+    expect(twos.ingots).toBe(4);
+    expect(twos.effortPence).toBe(40000);
   });
   it('drops typing steps through to checks when they name fewer than 2 systems (T44)', () => {
     const one = companyRecommendations(

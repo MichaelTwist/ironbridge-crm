@@ -10,6 +10,7 @@
  *   pence a year     = weighted minutes x hourly pence x 12 / 6000
  * A share (saving share or waste share, 0 to 100) multiplies by a further 100 in the denominator.
  */
+import { roundToUnit } from './credits';
 import { automationScore, type Lane, type Step, type WorkType } from './maps';
 
 export type BuildTypeKey = string;
@@ -35,6 +36,8 @@ export type BuildType = {
 
 export type RecSettings = {
   ingotPricePence: number;
+  /** The client's charging unit (whole Ingots by default): effort is rounded up to it. */
+  creditUnit: number;
   quickWinMonths: number;
   biggerBuildMonths: number;
   shortlistThreshold: number;
@@ -327,11 +330,17 @@ export function recommendationsForMap(
       .filter((n) => n.step.measured)
       .reduce((t, n) => t + n.cost * shareOf(n), 0n);
     const systems = systemsOf(g);
-    const ingots =
-      type.base_ingots +
-      type.per_step_ingots * (g.length - 1) +
-      type.per_system_ingots * Math.max(0, systems.length - 1);
-    const effortPence = roundDiv(B(Math.round(ingots * 2)) * B(settings.ingotPricePence), 2n);
+    // Charged in the client's unit, rounded up, never below one unit (CRM-DEC-001: whole Ingots).
+    const ingots = roundToUnit(
+      Math.max(
+        settings.creditUnit,
+        type.base_ingots +
+          type.per_step_ingots * (g.length - 1) +
+          type.per_system_ingots * Math.max(0, systems.length - 1),
+      ),
+      settings.creditUnit,
+    );
+    const effortPence = roundDiv(B(Math.round(ingots * 100)) * B(settings.ingotPricePence), 100n);
     const savingPence = roundDiv(saving, 600000n);
     const payback =
       saving > 0n ? roundDiv(B(effortPence) * 12n * 600000n * 10n, saving) / 10 : null;

@@ -24,22 +24,40 @@ export async function loadCatalogue(db: SupabaseClient): Promise<BuildType[]> {
   }));
 }
 
-export async function loadRecSettings(db: SupabaseClient): Promise<RecSettings> {
-  const s = ok(
-    await db
+export async function loadRecSettings(
+  db: SupabaseClient,
+  organisationId?: string,
+): Promise<RecSettings> {
+  const [s, org] = await Promise.all([
+    db
       .from('framework_setting')
       .select(
-        'credit_value_gbp, rec_quick_win_months, rec_bigger_build_months, map_shortlist_threshold',
+        'credit_value_gbp, rec_quick_win_months, rec_bigger_build_months, map_shortlist_threshold, default_credit_unit',
       )
-      .single(),
-  ) as {
-    credit_value_gbp: number;
-    rec_quick_win_months: number;
-    rec_bigger_build_months: number;
-    map_shortlist_threshold: number;
-  };
+      .single()
+      .then(
+        (r) =>
+          ok(r) as {
+            credit_value_gbp: number;
+            rec_quick_win_months: number;
+            rec_bigger_build_months: number;
+            map_shortlist_threshold: number;
+            default_credit_unit: number | null;
+          },
+      ),
+    organisationId
+      ? db
+          .from('organisation')
+          .select('credit_unit')
+          .eq('id', organisationId)
+          .maybeSingle()
+          .then((r) => ok(r) as { credit_unit: number | null } | null)
+      : Promise.resolve(null),
+  ]);
+  const unit = Number(org?.credit_unit ?? s.default_credit_unit ?? 1);
   return {
     ingotPricePence: Math.round(Number(s.credit_value_gbp) * 100),
+    creditUnit: unit > 0 ? unit : 1,
     quickWinMonths: s.rec_quick_win_months,
     biggerBuildMonths: s.rec_bigger_build_months,
     shortlistThreshold: s.map_shortlist_threshold,
@@ -78,7 +96,7 @@ export async function loadCompanyRecommendations(
     : [];
   const [catalogue, settings, dismissals, maps] = await Promise.all([
     loadCatalogue(db),
-    loadRecSettings(db),
+    loadRecSettings(db, orgId),
     pids.length
       ? db
           .from('rec_dismissal')

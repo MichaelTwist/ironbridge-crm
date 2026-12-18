@@ -39,7 +39,7 @@ export default async function BuildTypes({
     <>
       <PageHeader
         title="Build catalogue"
-        sub="What “What to build next” can recommend. Steps match the first build type, in this order, whose work types include theirs."
+        sub={`What “What to build next” can recommend. Steps match the first build type, in this order, whose work types include theirs. Each build’s ${credit} are rounded up to the client’s charging unit (whole ${credit} unless set on the client).`}
       />
       {sp.error ? <Notice tone="bad">{sp.error}</Notice> : null}
       <div className="grid gap-4 lg:grid-cols-2">

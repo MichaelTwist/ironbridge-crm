@@ -56,7 +56,7 @@ export default async function MapPage({
   // Steps that are part of a recommendation (REQ-146).
   const [catalogue, recSettings] = await Promise.all([
     loadCatalogue(supabase),
-    loadRecSettings(supabase),
+    loadRecSettings(supabase, m.process.organisation_id),
   ]);
   const marks = new Map<string, string>();
   for (const r of recommendationsForMap(m, catalogue, recSettings))
