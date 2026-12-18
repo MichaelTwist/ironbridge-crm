@@ -70,6 +70,8 @@ export const MODULES: Module[] = [
       { href: '/books', text: 'Dashboard' },
       { href: '/books/ready-to-invoice', text: 'Ready to invoice' },
       { href: '/books/invoices', text: 'Invoices' },
+      { href: '/books/purchase-orders', text: 'Purchase orders' },
+      { href: '/books/bills', text: 'Bills to pay' },
       { href: '/books/expenses', text: 'Expenses' },
       { href: '/books/ingots', text: CREDIT_NAME },
       { href: '/books/profit-and-loss', text: 'Profit and loss' },
@@ -99,6 +101,7 @@ export const MODULES: Module[] = [
       { href: '/settings/discovery', text: 'Discovery questions' },
       { href: '/settings/build-catalogue', text: 'Build catalogue' },
       { href: '/settings/books', text: 'Books' },
+      { href: '/settings/services', text: 'Service codes and prices' },
       { href: '/settings/users', text: 'Users and access' },
     ],
   },
@@ -149,7 +152,10 @@ export function activeModule(path: string, hint: ModuleKey | null = null): Modul
   return best?.key ?? 'home';
 }
 
-/** Which module a sales document belongs to: quotes and orders are sales, invoices are Books. */
-export function moduleForDocument(kind: string): ModuleKey {
-  return kind === 'invoice' ? 'books' : 'crm';
+/**
+ * Which module a finance document belongs to: quotes and orders are sales (CRM); invoices,
+ * purchase orders and supplier bills are Books.
+ */
+export function moduleForDocument(kind: string): 'crm' | 'books' {
+  return kind === 'quote' || kind === 'order' ? 'crm' : 'books';
 }

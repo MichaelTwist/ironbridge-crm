@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dealSchema,
+  serviceItemSchema,
   alertSettingSchema,
   contactSchema,
   diarySchema,
@@ -175,5 +176,23 @@ describe('dealSchema', () => {
   it('refuses a chance over 100 and a closed stage', () => {
     expect(dealSchema.safeParse({ ...base, probability: '120' }).success).toBe(false);
     expect(dealSchema.safeParse({ ...base, stage: 'won' }).success).toBe(false);
+  });
+});
+
+describe('serviceItemSchema', () => {
+  it('upper-cases a code and reads a price', () => {
+    const r = serviceItemSchema.parse({ code: ' dr ', name: 'Day rate', unit_price: '£750' });
+    expect(r.code).toBe('DR');
+    expect(r.unit_price).toBe(750);
+    expect(r.vat_code).toBe('standard');
+    expect(r.archived).toBe(false);
+  });
+  it('refuses spaces in a code and a negative price', () => {
+    expect(
+      serviceItemSchema.safeParse({ code: 'DAY RATE', name: 'x', unit_price: '1' }).success,
+    ).toBe(false);
+    expect(serviceItemSchema.safeParse({ code: 'DR', name: 'x', unit_price: '-1' }).success).toBe(
+      false,
+    );
   });
 });

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ButtonLink, Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
 import { Columns, Gauge, RagTile } from '@/components/charts';
-import { booksSummary, readyToInvoice, type InvoiceStatus } from '@/lib/books';
+import { billsToPay, booksSummary, readyToInvoice, type InvoiceStatus } from '@/lib/books';
 import { byMonth, lastMonths, monthLabel, percent, rateRag } from '@/lib/dashboard';
 import { loadBooksSetting, loadDocuments, loadExpenses } from '@/lib/data/books';
 import { formatGbp } from '@/lib/money';
@@ -28,10 +28,11 @@ export default async function BooksPage({ searchParams }: Props) {
       : period === 'year'
         ? addDays(today, -364)
         : '0000-01-01';
-  const [invoices, quotes, orders, expenses, settings] = await Promise.all([
+  const [invoices, quotes, orders, bills, expenses, settings] = await Promise.all([
     loadDocuments('invoice'),
     loadDocuments('quote'),
     loadDocuments('order'),
+    loadDocuments('bill'),
     loadExpenses(),
     loadBooksSetting(),
   ]);
@@ -40,11 +41,17 @@ export default async function BooksPage({ searchParams }: Props) {
     expenses,
     from,
     today,
+    bills,
   );
   const openQuotes = quotes.filter((q) => q.status === 'sent' || q.status === 'draft');
   const openOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'draft');
   const owed = invoices.filter((i) => i.status === 'issued');
   const recharge = expenses.filter((e) => e.rechargeable);
+  const ap = billsToPay(bills, today);
+  const toPay = bills
+    .filter((b) => b.status === 'approved')
+    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''));
+  const awaitingApproval = bills.filter((b) => b.status === 'draft').length;
   const ready = readyToInvoice([...orders, ...quotes, ...invoices]);
   const months = lastMonths(today, 6);
   const live = invoices.filter((i) => i.status !== 'draft' && i.status !== 'void');
@@ -88,6 +95,9 @@ export default async function BooksPage({ searchParams }: Props) {
               <ButtonLink href="/books/expenses/new" quiet>
                 Add expense
               </ButtonLink>
+              <ButtonLink href="/books/new?kind=bill" quiet>
+                Enter a bill
+              </ButtonLink>
             </>
           )
         }
@@ -115,7 +125,9 @@ export default async function BooksPage({ searchParams }: Props) {
             [
               'Spent',
               formatGbp(s.spent),
-              s.personallyPaid > 0 ? `${formatGbp(s.personallyPaid)} paid personally` : 'expenses',
+              s.personallyPaid > 0
+                ? `${formatGbp(s.personallyPaid)} paid personally`
+                : 'expenses and bills paid',
             ],
             ['Money in less spent', formatGbp(s.cashResult), 'a rough guide'],
           ] as const
@@ -152,6 +164,31 @@ export default async function BooksPage({ searchParams }: Props) {
           note="Accepted quotes and orders not yet invoiced"
           rag={ready.length > 0 ? 'amber' : 'green'}
           href="/books/ready-to-invoice"
+        />
+      </div>
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <RagTile
+          title="You owe suppliers"
+          value={formatGbp(ap.owed)}
+          note={`${ap.count} approved ${ap.count === 1 ? 'bill' : 'bills'} to pay${
+            awaitingApproval ? `, ${awaitingApproval} awaiting approval` : ''
+          }`}
+          rag={ap.count === 0 ? undefined : ap.overdueCount > 0 ? 'amber' : 'green'}
+          href="/books/bills"
+        />
+        <RagTile
+          title="Bills overdue"
+          value={formatGbp(ap.overdue)}
+          note={ap.overdueCount === 0 ? 'Nothing overdue' : `${ap.overdueCount} past the due date`}
+          rag={ap.overdueCount > 0 ? 'red' : ap.count > 0 ? 'green' : undefined}
+          href="/books/bills?status=overdue"
+        />
+        <RagTile
+          title="Bills due in the next 7 days"
+          value={formatGbp(ap.dueThisWeek)}
+          note="Approved and not yet paid"
+          href="/books/bills"
         />
       </div>
 
@@ -213,6 +250,16 @@ export default async function BooksPage({ searchParams }: Props) {
           <DocumentTable docs={owed} today={today} />
         </Panel>
         <Panel
+          title="Bills to pay"
+          actions={
+            <Link className={`${linkClass} text-sm`} href="/books/bills?status=all">
+              All supplier bills
+            </Link>
+          }
+        >
+          <DocumentTable docs={toPay} today={today} party="Supplier" showDue />
+        </Panel>
+        <Panel
           title="Open quotes"
           actions={
             <Link className={`${linkClass} text-sm`} href="/books/quotes">
@@ -248,9 +295,12 @@ export default async function BooksPage({ searchParams }: Props) {
             </ul>
           </Panel>
         )}
-        {invoices.length === 0 && quotes.length === 0 && expenses.length === 0 && (
-          <Empty>Nothing in the books yet. Start with a quote, an invoice or an expense.</Empty>
-        )}
+        {invoices.length === 0 &&
+          quotes.length === 0 &&
+          expenses.length === 0 &&
+          bills.length === 0 && (
+            <Empty>Nothing in the books yet. Start with a quote, an invoice or an expense.</Empty>
+          )}
       </div>
     </>
   );
