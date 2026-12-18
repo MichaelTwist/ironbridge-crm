@@ -1,6 +1,6 @@
 /**
  * Documents on plan items: what can be uploaded and how it is shown. The storage bucket
- * "plan-documents" (migration 20261214210000) holds the same list of types and the same size limit,
+ * "plan-documents" (migration 20261218230000) holds the same list of types and the same size limit,
  * so the database refuses anything this check lets through by mistake.
  */
 

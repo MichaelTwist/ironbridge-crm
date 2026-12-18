@@ -12,6 +12,21 @@ export type EditableLine = {
   quantity: string;
   unit_price: string;
   vat_code: VatCode;
+  /** Purchase orders and bills: the expense category (accounting account). */
+  category_id?: string | null;
+  /** Quotes, orders and invoices: the service code the line was filled from. */
+  service_item_id?: string | null;
+};
+
+export type CategoryOption = { value: string; label: string };
+export type ServiceOption = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  unit: string | null;
+  unit_price: number;
+  vat_code: VatCode;
 };
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -50,11 +65,17 @@ export function LineRows({
   vatOn,
   onChange,
   errors,
+  categories,
+  services,
 }: {
   initial: EditableLine[];
   vatOn: boolean;
   onChange?: () => void;
   errors?: Record<string, string>;
+  /** Given for purchase orders and bills: each line then has an expense category. */
+  categories?: CategoryOption[];
+  /** Given for sales documents: picking a service code fills in the line. */
+  services?: ServiceOption[];
 }) {
   const defaultVat: VatCode = vatOn ? 'standard' : 'none';
   const typed = restore(useTypedValue('lines'));
@@ -68,6 +89,16 @@ export function LineRows({
   };
   const set = (i: number, patch: Partial<EditableLine>) =>
     changed((r) => r.map((row, n) => (n === i ? { ...row, ...patch } : row)));
+  const pick = (i: number, id: string) => {
+    const s = services?.find((x) => x.id === id);
+    if (!s) return set(i, { service_item_id: null });
+    set(i, {
+      service_item_id: s.id,
+      description: s.description ? `${s.name}\n${s.description}` : s.name,
+      unit_price: String(s.unit_price),
+      vat_code: vatOn ? s.vat_code : 'none',
+    });
+  };
   const add = () => changed((r) => [...r, blank(defaultVat)]);
   const remove = (i: number) =>
     changed((r) => (r.length === 1 ? [blank(defaultVat)] : r.filter((_, n) => n !== i)));
@@ -115,14 +146,45 @@ export function LineRows({
               return (
                 <tr key={i} className="align-top">
                   <td className="py-1.5 pr-2">
+                    {services && services.length > 0 && (
+                      <select
+                        aria-label={`Line ${i + 1} service code`}
+                        value={r.service_item_id ?? ''}
+                        onChange={(e) => pick(i, e.target.value)}
+                        className={`${fieldClass} mt-0 mb-1`}
+                      >
+                        <option value="">Service code (optional)</option>
+                        {services.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.code} · {s.name} ({gbp(s.unit_price)}
+                            {s.unit ? ` per ${s.unit}` : ''})
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <textarea
                       aria-label={`Line ${i + 1} description`}
-                      rows={1}
+                      rows={Math.min(4, r.description.split('\n').length)}
                       value={r.description}
                       onChange={(e) => set(i, { description: e.target.value })}
-                      placeholder="What you'll do or supply"
+                      placeholder={categories ? 'What you are buying' : "What you'll do or supply"}
                       className={`${fieldClass} mt-0 min-h-11 resize-y py-2`}
                     />
+                    {categories && (
+                      <select
+                        aria-label={`Line ${i + 1} category`}
+                        value={r.category_id ?? ''}
+                        onChange={(e) => set(i, { category_id: e.target.value || null })}
+                        className={`${fieldClass} mt-1`}
+                      >
+                        <option value="">Category (needed to approve a bill)</option>
+                        {categories.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {error && <p className="mt-1 text-xs text-iron">{error}</p>}
                   </td>
                   <td className="py-1.5 pr-2">
@@ -228,11 +290,15 @@ export function LineEditor({
   initial,
   vatOn,
   action,
+  categories,
+  services,
 }: {
   documentId: string;
   initial: EditableLine[];
   vatOn: boolean;
   action: Action;
+  categories?: CategoryOption[];
+  services?: ServiceOption[];
 }) {
   const [dirty, setDirty] = useState(false);
   const [state, act, pending] = useActionState(action, null);
@@ -253,6 +319,8 @@ export function LineEditor({
         vatOn={vatOn}
         onChange={() => setDirty(true)}
         errors={state?.fieldErrors}
+        categories={categories}
+        services={services}
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={primaryButton}>

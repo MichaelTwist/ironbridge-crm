@@ -10,7 +10,7 @@ import { loadFramework } from '@/lib/data/framework';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
-import { addCreditEntry } from './actions';
+import { addCreditEntry, saveClientCreditUnit } from './actions';
 import { ClientTabs } from '@/components/RecordTabs';
 
 type Props = {
@@ -66,7 +66,11 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
           role="status"
           className="mb-4 rounded-tile bg-network-soft px-3 py-2 text-sm text-network"
         >
-          {saved === 'purchase' ? 'Purchase recorded.' : 'Correction recorded.'}
+          {saved === 'purchase'
+            ? 'Purchase recorded.'
+            : saved === 'unit'
+              ? 'Charging unit saved.'
+              : 'Correction recorded.'}
         </p>
       )}
       {(b.low || b.overdrawn > 0) && (
@@ -198,6 +202,33 @@ export default async function OrganisationCreditsPage({ params, searchParams }: 
                 </tbody>
               </table>
             </div>
+          )}
+        </Panel>
+      </div>
+
+      <div className="mb-6">
+        <Panel title="Charging unit">
+          <p className="mb-4 max-w-2xl text-sm text-muted">
+            Each time entry and each task is charged in whole units of {n1(data.unit)}{' '}
+            {unit.toLowerCase()}, rounded up, so the least charge is {n1(data.unit)}.{' '}
+            {data.ownUnit
+              ? 'This is set for this client only.'
+              : `This is the default for every client (Settings, Framework).`}
+          </p>
+          {isAdmin && (
+            <ActionForm
+              action={saveClientCreditUnit}
+              className="flex max-w-2xl flex-wrap items-end gap-4"
+            >
+              <input type="hidden" name="organisation_id" value={id} />
+              <TextInput
+                name="credit_unit"
+                label="This client's unit"
+                defaultValue={data.ownUnit ? String(data.unit) : ''}
+                hint={`Blank uses the default (${n1(c.default_credit_unit)}). 0.5 charges by the half.`}
+              />
+              <SubmitButton>Save unit</SubmitButton>
+            </ActionForm>
           )}
         </Panel>
       </div>

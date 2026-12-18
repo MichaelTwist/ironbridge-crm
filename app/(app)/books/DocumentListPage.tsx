@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ButtonLink, linkClass, PageHeader, Panel } from '@/components/ui';
-import { requireSession } from '@/lib/auth/session';
-import { invoiceState, type InvoiceStatus } from '@/lib/books';
+import { canWriteIn, requireSession } from '@/lib/auth/session';
+import { DOC_KIND, docState, isPurchase, type DocKind } from '@/lib/books';
 import { loadDocuments } from '@/lib/data/books';
 import { isUuid, must } from '@/lib/data/db';
 import { label } from '@/lib/schemas';
@@ -13,39 +13,50 @@ const FILTERS = {
   quote: ['draft', 'sent', 'accepted', 'declined'],
   order: ['draft', 'confirmed', 'completed', 'cancelled'],
   invoice: ['draft', 'issued', 'overdue', 'paid', 'void'],
-} as const;
+  purchase_order: ['draft', 'sent', 'received', 'cancelled'],
+  bill: ['draft', 'approved', 'overdue', 'paid', 'void'],
+} as const satisfies Record<DocKind, readonly string[]>;
 
-/** Quotes or invoices, filtered by status and (optionally) client. */
+/** Finance documents of one kind, filtered by status and (optionally) client or supplier. */
 export async function DocumentListPage({
   kind,
   params,
+  defaultStatus = '',
 }: {
-  kind: 'quote' | 'order' | 'invoice';
+  kind: DocKind;
   params: Record<string, string | string[] | undefined>;
+  /** The filter shown when none is chosen (bills to pay opens on approved bills). */
+  defaultStatus?: string;
 }) {
-  const path = `/books/${kind}s`;
+  const path = DOC_KIND[kind].path;
   const NAMES = {
     quote: ['Quotes', 'New quote'],
     order: ['Sales orders', 'New sales order'],
     invoice: ['Invoices', 'New invoice'],
+    purchase_order: ['Purchase orders', 'New purchase order'],
+    bill: ['Bills to pay', 'Enter a supplier bill'],
   } as const;
   const session = await requireSession(path);
   const today = londonDate(new Date().toISOString());
   const org = isUuid(params.organisation_id) ? params.organisation_id : undefined;
   const status =
     typeof params.status === 'string' &&
-    (FILTERS[kind] as readonly string[]).includes(params.status)
-      ? params.status
-      : '';
+    (params.status === 'all' || (FILTERS[kind] as readonly string[]).includes(params.status))
+      ? params.status === 'all'
+        ? ''
+        : params.status
+      : defaultStatus;
   const all = await loadDocuments(kind, org ? { organisationId: org } : {});
   const docs = status
-    ? all.filter(
-        (d) =>
-          (kind === 'invoice'
-            ? invoiceState(d.status as InvoiceStatus, d.due_date, today)
-            : d.status) === status,
+    ? all.filter((d) =>
+        // "Approved" bills to pay include overdue ones; other filters match the shown state.
+        kind === 'bill' && status === 'approved'
+          ? d.status === 'approved'
+          : docState(kind, d.status, d.due_date, today) === status,
       )
     : all;
+  if (kind === 'bill')
+    docs.sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'));
   const orgName = org
     ? must(
         await (
@@ -60,14 +71,15 @@ export async function DocumentListPage({
     : undefined;
   const q = (s: string) => {
     const p = new URLSearchParams();
-    if (s) p.set('status', s);
+    p.set('status', s || 'all');
+    if (!s && !defaultStatus) p.delete('status');
     if (org) p.set('organisation_id', org);
     const qs = p.toString();
     return qs ? `${path}?${qs}` : path;
   };
   return (
     <>
-      {kind === 'invoice' && (
+      {kind !== 'quote' && kind !== 'order' && (
         <nav aria-label="Breadcrumb" className="mb-2 text-sm">
           <Link className={linkClass} href="/books">
             Books
@@ -78,7 +90,7 @@ export async function DocumentListPage({
         title={NAMES[kind][0]}
         eyebrow={orgName ? `For ${orgName}` : undefined}
         actions={
-          session.canWrite && (
+          canWriteIn(session, isPurchase(kind) || kind === 'invoice' ? 'books' : 'crm') && (
             <ButtonLink href={`/books/new?kind=${kind}${org ? `&organisation_id=${org}` : ''}`}>
               {NAMES[kind][1]}
             </ButtonLink>
@@ -111,12 +123,18 @@ export async function DocumentListPage({
             className={`${linkClass} px-2 py-1.5`}
             href={status ? `${path}?status=${status}` : path}
           >
-            Show all clients
+            Show all {isPurchase(kind) ? 'suppliers' : 'clients'}
           </Link>
         )}
       </nav>
       <Panel>
-        <DocumentTable docs={docs} today={today} showClient={!org} />
+        <DocumentTable
+          docs={docs}
+          today={today}
+          showClient={!org}
+          party={isPurchase(kind) ? 'Supplier' : 'Client'}
+          showDue={kind === 'bill' || kind === 'invoice'}
+        />
       </Panel>
     </>
   );

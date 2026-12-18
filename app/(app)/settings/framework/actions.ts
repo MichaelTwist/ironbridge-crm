@@ -67,7 +67,7 @@ export async function saveFrameworkStage(_prev: FormState, formData: FormData): 
   if (!isUuid(id)) return { error: 'That stage no longer exists.' };
   const parsed = frameworkStageSchema.safeParse(raw);
   if (!parsed.success) return fieldErrors(parsed.error, raw);
-  const gates = parseTemplateLines(raw.gates ?? '', 'item', { days: 0, credits: 0.5 });
+  const gates = parseTemplateLines(raw.gates ?? '', 'item', { days: 0, credits: 0 });
   if (!gates.ok) return { fieldErrors: { gates: gates.error }, values: raw };
   const tasks = parseTemplateLines(raw.tasks ?? '', 'task', { days: 1, credits: 1 });
   if (!tasks.ok) return { fieldErrors: { tasks: tasks.error }, values: raw };

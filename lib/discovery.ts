@@ -76,19 +76,25 @@ export function suggestedStart(s: BridgeScore): { position: number; reason: stri
   };
 }
 
-/** The yearly cost of the waste in a process: hours a month × cost an hour × waste% × 12. */
+/**
+ * The yearly cost of the waste in a process: the published "as is" map's own figure when there is
+ * one, otherwise hours a month × cost an hour × waste% × 12.
+ */
 export function processWasteGbpYear(p: {
   hours_per_month: number | null;
   cost_per_hour_gbp: number | null;
   waste_percent: number | null;
+  map_waste_gbp_year?: number | null;
 }): number | null {
+  if (p.map_waste_gbp_year !== undefined && p.map_waste_gbp_year !== null)
+    return Math.round(p.map_waste_gbp_year);
   if (p.hours_per_month === null || p.cost_per_hour_gbp === null || p.waste_percent === null)
     return null;
   return Math.round(p.hours_per_month * p.cost_per_hour_gbp * (p.waste_percent / 100) * 12);
 }
 
 /**
- * Priority of an AI opportunity: value for the effort and risk. Value in £ a year divided by
+ * Priority of an AI opportunity: value for the effort and risk. Value in £ per year divided by
  * (effort + risk), each 1 to 5. Higher is better; null when anything is missing.
  */
 export function opportunityPriority(o: {

@@ -2,6 +2,7 @@ import 'server-only';
 import {
   creditBalance,
   engagementUsage,
+  roundToUnit,
   taskStartedOn,
   type Balance,
   type LedgerEntry,
@@ -21,6 +22,9 @@ export type LedgerRow = LedgerEntry & {
 
 export type ClientCredits = {
   balance: Balance;
+  /** The charging unit in use for this client, and whether it is the client's own. */
+  unit: number;
+  ownUnit: boolean;
   ledger: LedgerRow[];
   usage: Usage[];
   /** Per engagement: credits allocated (fixed) or used (time) and drawn so far. */
@@ -43,7 +47,7 @@ export async function loadClientCredits(
 ): Promise<ClientCredits> {
   const supabase = await supabaseServer();
   const today = londonDate(new Date().toISOString());
-  const [ledgerRes, engRes] = await Promise.all([
+  const [ledgerRes, engRes, orgRes] = await Promise.all([
     supabase
       .from('credit_ledger')
       .select(
@@ -57,7 +61,10 @@ export async function loadClientCredits(
       .select('id, ref, title, billing_mode')
       .eq('organisation_id', organisationId)
       .order('ref'),
+    supabase.from('organisation').select('credit_unit').eq('id', organisationId).maybeSingle(),
   ]);
+  const clientUnit = must(orgRes, 'client')?.credit_unit ?? null;
+  const unit = clientUnit === null ? settings.default_credit_unit : num(clientUnit);
   const ledger = must(ledgerRes, 'credits').map((r) => ({
     ...r,
     kind: r.kind as LedgerEntry['kind'],
@@ -97,6 +104,7 @@ export async function loadClientCredits(
       ref: e.ref,
       mode,
       perHour: settings.credits_per_hour,
+      unit,
       tasks: own.map((t) => ({
         name: t.name,
         credits: num(t.credits),
@@ -111,13 +119,16 @@ export async function loadClientCredits(
       ref: e.ref,
       title: e.title,
       mode,
-      allocated: mode === 'fixed' ? own.reduce((s, t) => s + num(t.credits), 0) : drawn,
+      allocated:
+        mode === 'fixed' ? own.reduce((s, t) => s + roundToUnit(num(t.credits), unit), 0) : drawn,
       drawn,
     };
   });
 
   return {
     balance: creditBalance(ledger, usage, today, settings.low_balance_percent),
+    unit,
+    ownUnit: clientUnit !== null,
     ledger,
     usage,
     engagements: perEngagement,

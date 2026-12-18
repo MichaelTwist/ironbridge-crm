@@ -87,15 +87,40 @@ export function lineAmounts(quantity: number, unitPrice: number, vatCode: VatCod
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void';
 export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'declined';
 export type OrderStatus = 'draft' | 'confirmed' | 'completed' | 'cancelled';
-export type DocStatus = InvoiceStatus | QuoteStatus | OrderStatus;
-export type DocKind = 'quote' | 'order' | 'invoice';
+export type PurchaseOrderStatus = 'draft' | 'sent' | 'received' | 'cancelled';
+export type BillStatus = 'draft' | 'approved' | 'paid' | 'void';
+export type DocStatus =
+  InvoiceStatus | QuoteStatus | OrderStatus | PurchaseOrderStatus | BillStatus;
+export type DocKind = 'quote' | 'order' | 'invoice' | 'purchase_order' | 'bill';
+export const PURCHASE_KINDS = ['purchase_order', 'bill'] as const;
+export const isPurchase = (kind: string): kind is 'purchase_order' | 'bill' =>
+  kind === 'purchase_order' || kind === 'bill';
 
-/** The statuses a person can move a quote or sales order to (invoices have their own steps). */
+/** The statuses a document can be in (invoices and bills move on through their own steps). */
 export const DOC_STATUSES = {
   quote: ['draft', 'sent', 'accepted', 'declined'],
   order: ['draft', 'confirmed', 'completed', 'cancelled'],
   invoice: ['draft', 'issued', 'paid', 'void'],
+  purchase_order: ['draft', 'sent', 'received', 'cancelled'],
+  bill: ['draft', 'approved', 'paid', 'void'],
 } as const satisfies Record<DocKind, readonly DocStatus[]>;
+
+/** Names for each kind of document: singular, plural, list page and the other party. */
+export const DOC_KIND = {
+  quote: { one: 'Quote', many: 'Quotes', path: '/books/quotes', party: 'Client' },
+  order: { one: 'Sales order', many: 'Sales orders', path: '/books/orders', party: 'Client' },
+  invoice: { one: 'Invoice', many: 'Invoices', path: '/books/invoices', party: 'Client' },
+  purchase_order: {
+    one: 'Purchase order',
+    many: 'Purchase orders',
+    path: '/books/purchase-orders',
+    party: 'Supplier',
+  },
+  bill: { one: 'Supplier bill', many: 'Supplier bills', path: '/books/bills', party: 'Supplier' },
+} as const satisfies Record<DocKind, { one: string; many: string; path: string; party: string }>;
+
+export const asDocKind = (v: unknown): DocKind =>
+  v === 'order' || v === 'invoice' || v === 'purchase_order' || v === 'bill' ? v : 'quote';
 
 /** Whether a document's lines can still change (the database enforces the same rule). */
 export function linesEditable(kind: DocKind, status: string): boolean {
@@ -110,6 +135,42 @@ export function invoiceState(
 ): InvoiceStatus | 'overdue' {
   if (status === 'issued' && dueDate && dueDate < today) return 'overdue';
   return status;
+}
+
+/** What to show for any document: an issued invoice or approved bill past its due date is overdue. */
+export function docState(kind: string, status: string, dueDate: string | null, today: string) {
+  const owing =
+    (kind === 'invoice' && status === 'issued') || (kind === 'bill' && status === 'approved');
+  return owing && dueDate && dueDate < today ? 'overdue' : status;
+}
+
+export type BillForSummary = { status: string; due_date: string | null; total: number };
+
+/**
+ * Bills to pay: approved and unpaid, split into overdue, due within the next seven days and
+ * later. Amounts in pounds, worked out in pence.
+ */
+export function billsToPay(bills: BillForSummary[], today: string) {
+  const week = new Date(`${today}T00:00:00Z`);
+  week.setUTCDate(week.getUTCDate() + 7);
+  const weekIso = week.toISOString().slice(0, 10);
+  const out = { owed: 0, overdue: 0, dueThisWeek: 0, count: 0, overdueCount: 0 };
+  for (const b of bills) {
+    if (b.status !== 'approved') continue;
+    const p = Math.round(b.total * 100);
+    out.owed += p;
+    out.count += 1;
+    if (b.due_date && b.due_date < today) {
+      out.overdue += p;
+      out.overdueCount += 1;
+    } else if (b.due_date && b.due_date <= weekIso) out.dueThisWeek += p;
+  }
+  return {
+    ...out,
+    owed: out.owed / 100,
+    overdue: out.overdue / 100,
+    dueThisWeek: out.dueThisWeek / 100,
+  };
 }
 
 /** Days between two ISO dates (b − a). */
@@ -136,6 +197,8 @@ export function booksSummary(
   expenses: ExpenseForSummary[],
   from: string,
   today: string,
+  /** Supplier bills: a paid bill counts as spent on the day it was paid. */
+  bills: { status: string; paid_on: string | null; total: number }[] = [],
 ) {
   const inRange = (d: string | null) => d !== null && d >= from && d <= today;
   let invoiced = 0;
@@ -164,6 +227,7 @@ export function booksSummary(
     spent += pence(e.total);
     if (e.paid_by === 'personal') owedToDirectors += pence(e.total);
   }
+  for (const b of bills) if (b.status === 'paid' && inRange(b.paid_on)) spent += pence(b.total);
   return {
     invoiced: pounds(invoiced),
     paid: pounds(paid),
@@ -222,6 +286,8 @@ export type ExportExpense = {
   ref: string;
   supplier: string;
   spent_on: string;
+  /** Supplier bills only: when it must be paid (an expense is already paid on the day). */
+  due_date?: string | null;
   description: string;
   account_code: string;
   net: number;
@@ -269,7 +335,10 @@ export function xeroInvoicesCsv(invoices: ExportInvoice[], codes: AccountCodes):
   return toCsv(header, rows);
 }
 
-/** Xero: Business > Bills to pay > Import (bill template). Each expense is one bill. */
+/**
+ * Xero: Business > Bills to pay > Import (bill template). Each expense is one bill; a supplier
+ * bill is one row per line, sharing its number.
+ */
 export function xeroBillsCsv(expenses: ExportExpense[]): string {
   const header = [
     '*ContactName',
@@ -288,7 +357,7 @@ export function xeroBillsCsv(expenses: ExportExpense[]): string {
     e.supplier,
     e.ref,
     ukDate(e.spent_on),
-    ukDate(e.spent_on),
+    ukDate(e.due_date ?? e.spent_on),
     e.description,
     1,
     money(e.net),
@@ -338,7 +407,10 @@ export function quickbooksInvoicesCsv(invoices: ExportInvoice[], items: AccountC
   return toCsv(header, rows);
 }
 
-/** QuickBooks Online: Settings > Import data > Bills. Amounts exclude VAT. */
+/**
+ * QuickBooks Online: Settings > Import data > Bills. Amounts exclude VAT. Rows sharing a BillNo
+ * become one bill with several lines.
+ */
 export function quickbooksBillsCsv(expenses: ExportExpense[]): string {
   const header = [
     'BillNo',
@@ -355,7 +427,7 @@ export function quickbooksBillsCsv(expenses: ExportExpense[]): string {
     e.ref,
     e.supplier,
     ukDate(e.spent_on),
-    ukDate(e.spent_on),
+    ukDate(e.due_date ?? e.spent_on),
     e.account_code,
     e.description,
     money(e.net),

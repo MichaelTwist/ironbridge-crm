@@ -8,9 +8,13 @@ import { CATEGORIES, CATEGORY_LABELS } from '@/lib/discovery';
 import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
-import { signGate, withdrawGate } from './actions';
+import { PortalMaps, type PortalMap } from '@/components/maps/PortalMaps';
+import { PortalRecommendations, type PortalRecs } from '@/components/maps/PortalRecommendations';
+import { commentOnMap, signGate, signOffMap, withdrawGate } from './actions';
 
-type Props = { searchParams: Promise<{ signed?: string; withdrawn?: string }> };
+type Props = {
+  searchParams: Promise<{ signed?: string; withdrawn?: string; done?: string; error?: string }>;
+};
 
 const gbp = (v: number) =>
   new Intl.NumberFormat('en-GB', {
@@ -43,6 +47,10 @@ export default async function PortalPage({ searchParams }: Props) {
     );
 
   const b = p.balance;
+  const [maps, recs] = await Promise.all([
+    supabase.rpc('portal_maps'),
+    supabase.rpc('portal_recommendations'),
+  ]);
   return (
     <>
       <PageHeader
@@ -63,11 +71,18 @@ export default async function PortalPage({ searchParams }: Props) {
             clientHours(Math.max(0, b.available), p.perHour),
             b.low ? 'Running low' : null,
           ],
-          ['Waste found', `${gbp(p.wasteGbpYear)} a year`, null],
+          ['Waste found', `${gbp(p.wasteGbpYear)} per year`, null],
           [
             'Saved so far',
             `${gbp(p.savedGbpMonth)} a month`,
-            p.savedHoursMonth ? `${n1(p.savedHoursMonth)} hours a month` : null,
+            [
+              p.savedHoursMonth ? `${n1(p.savedHoursMonth)} hours a month` : null,
+              p.mapSavingGbpYear
+                ? `includes ${gbp(p.mapSavingGbpYear)} per year from improved processes`
+                : null,
+            ]
+              .filter(Boolean)
+              .join('; ') || null,
           ],
           [
             'Compliance',
@@ -199,6 +214,22 @@ export default async function PortalPage({ searchParams }: Props) {
           </Panel>
         )}
       </div>
+      {params.done && (
+        <p role="status" className="mt-6 rounded-tile bg-ok-soft px-4 py-3 text-sm text-ok">
+          {params.done}
+        </p>
+      )}
+      {params.error && (
+        <p role="alert" className="mt-6 rounded-tile bg-iron-soft px-4 py-3 text-sm text-iron">
+          {params.error}
+        </p>
+      )}
+      <PortalMaps
+        maps={(maps.data ?? []) as PortalMap[]}
+        comment={(id) => commentOnMap.bind(null, id)}
+        signOff={(id) => signOffMap.bind(null, id)}
+      />
+      <PortalRecommendations data={(recs.data ?? null) as PortalRecs} />
     </>
   );
 }

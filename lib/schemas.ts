@@ -118,6 +118,10 @@ export const LABELS: Record<string, string> = {
   quote: 'Quote',
   order: 'Sales order',
   invoice: 'Invoice',
+  purchase_order: 'Purchase order',
+  bill: 'Supplier bill',
+  received: 'Received',
+  approved: 'Approved',
   confirmed: 'Confirmed',
   completed: 'Completed',
   cancelled: 'Cancelled',
@@ -333,6 +337,18 @@ export const creditSettingsSchema = z.object({
   credits_per_hour: decimal('Credits per hour', 0.01, 1000),
   credit_expiry_months: wholeNumber('Expiry', 1, 60),
   low_balance_percent: wholeNumber('Low-balance warning', 0, 100),
+  default_credit_unit: decimal('Charging unit', 0.1, 10, 1),
+});
+
+/**
+ * A client's own charging unit (admins): every charge is rounded up to a whole number of these.
+ * Blank means the framework default. Matches organisation.credit_unit's check.
+ */
+export const clientCreditUnitSchema = z.object({
+  credit_unit: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    decimal('Charging unit', 0.1, 10, 1).nullable(),
+  ),
 });
 
 /** Credits bought by a client, or a correction (admins). */
@@ -472,7 +488,7 @@ export const opportunitySchema = z.object({
   title: required(200, 'Idea'),
   description: optional(5000),
   process_id: optionalUuid,
-  value_gbp_year: optionalDecimal('Value a year', 0, 100000000),
+  value_gbp_year: optionalDecimal('Value per year', 0, 100000000),
   effort: optionalWhole('Effort', 1, 5),
   risk: optionalWhole('Risk', 1, 5),
   status: z.enum(OPPORTUNITY_STATUSES).default('idea'),
@@ -532,8 +548,8 @@ const pounds = (label: string, min: number, max: number) => decimal(label, min, 
 
 /** A quote or invoice's heading details. Lines are added on the document page. */
 export const salesDocumentSchema = z.object({
-  kind: z.enum(['quote', 'order', 'invoice']),
-  organisation_id: z.uuid('Choose the client'),
+  kind: z.enum(['quote', 'order', 'invoice', 'purchase_order', 'bill']),
+  organisation_id: z.uuid('Choose the client or supplier'),
   contact_id: optionalUuid,
   engagement_id: optionalUuid,
   title: optional(120),
@@ -547,9 +563,32 @@ export const salesDocumentSchema = z.object({
 
 export const salesLineSchema = z.object({
   description: required(500, 'Description'),
+  /** Purchase orders and bills only: the expense category (the accounting account). */
+  category_id: optionalUuid.default(null),
+  /** Quotes, orders and invoices: the service code the line was filled from, if any. */
+  service_item_id: optionalUuid.default(null),
   quantity: decimal('Quantity', 0.01, 100000),
   unit_price: pounds('Price', -1000000, 1000000),
   vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('none'),
+});
+
+/** A service code on the price list, e.g. DR (day rate) or FORGE (framework delivery). */
+export const serviceItemSchema = z.object({
+  code: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().toUpperCase() : v),
+    z
+      .string()
+      .regex(
+        /^[A-Z0-9][A-Z0-9-]{0,19}$/,
+        'Use up to 20 capital letters, numbers or dashes, e.g. DR or FORGE',
+      ),
+  ),
+  name: required(120, 'Name'),
+  description: optional(500),
+  unit: optional(20),
+  unit_price: pounds('Price', 0, 1000000),
+  vat_code: z.enum(['standard', 'reduced', 'zero', 'exempt', 'none']).default('standard'),
+  archived: checkbox,
 });
 
 /** A prepaid credit pack added to an invoice: the number of credits. */

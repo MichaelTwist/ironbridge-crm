@@ -242,7 +242,7 @@ export default async function ClientSummaryPage({ params, searchParams }: Props)
             clientHours(b.available, Number(f.credits.credits_per_hour)),
             b.low ? 'Running low' : null,
           ],
-          ['Waste found', `${gbp(waste)} a year`, null],
+          ['Waste found', `${gbp(waste)} per year`, null],
           [
             'Saved so far',
             `${gbp(savedMonth)} a month`,

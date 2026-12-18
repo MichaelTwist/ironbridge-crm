@@ -41,7 +41,8 @@ function Tabs({
   );
 }
 
-export type ClientTab = 'overview' | 'money' | 'discovery' | 'registers' | 'credits' | 'summary';
+export type ClientTab =
+  'overview' | 'money' | 'discovery' | 'registers' | 'build' | 'credits' | 'summary';
 
 /** Tabs across the top of every page about one client organisation. */
 export async function ClientTabs({ id, current }: { id: string; current: ClientTab }) {
@@ -55,6 +56,7 @@ export async function ClientTabs({ id, current }: { id: string; current: ClientT
         ['money', `${base}/money`, 'Money'],
         ['discovery', `${base}/discovery`, 'Discovery'],
         ['registers', `${base}/registers`, 'Registers'],
+        ['build', `${base}/build`, 'What to build next'],
         ['credits', `${base}/credits`, await loadCreditName()],
         ['summary', `${base}/summary`, 'Client view'],
       ]}

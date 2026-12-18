@@ -197,3 +197,79 @@ export async function loadInvoiceLines(from: string, to: string) {
   }
   return out;
 }
+
+/**
+ * Lines of approved and paid supplier bills dated between two days, with their expense category,
+ * for the profit and loss (costs by bill date, like expenses by the day spent).
+ */
+export async function loadBillLines(from: string, to: string) {
+  const supabase = await supabaseServer();
+  const docs = must(
+    await supabase
+      .from('sales_document')
+      .select('id, issue_date')
+      .eq('kind', 'bill')
+      .in('status', ['approved', 'paid'])
+      .gte('issue_date', from)
+      .lte('issue_date', to)
+      .limit(5000),
+    'bills',
+  );
+  const dates = new Map(docs.map((d) => [d.id, d.issue_date!]));
+  const ids = [...dates.keys()];
+  const out: { spent_on: string; net: number; vat: number; category: string; pl_group: string }[] =
+    [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const lines = must(
+      await supabase
+        .from('sales_line')
+        .select(
+          'document_id, net, vat, category:expense_category!sales_line_category_fkey(name, pl_group)',
+        )
+        .in('document_id', ids.slice(i, i + 200)),
+      'bill lines',
+    );
+    for (const l of lines)
+      out.push({
+        spent_on: dates.get(l.document_id)!,
+        net: num(l.net),
+        vat: num(l.vat),
+        category: l.category?.name ?? 'Other',
+        pl_group: l.category?.pl_group ?? 'other',
+      });
+  }
+  return out;
+}
+
+/** Expense categories as dropdown choices for purchase lines (current ones only). */
+export type ServiceItem = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  unit: string | null;
+  unit_price: number;
+  vat_code: VatCode;
+  archived: boolean;
+};
+
+/** The price list of service codes, by code. Hidden codes only when asked for. */
+export async function loadServiceItems(includeArchived = false): Promise<ServiceItem[]> {
+  const supabase = await supabaseServer();
+  let q = supabase
+    .from('service_item')
+    .select('id, code, name, description, unit, unit_price, vat_code, archived')
+    .order('sort_order')
+    .order('code');
+  if (!includeArchived) q = q.eq('archived', false);
+  return must(await q, 'service codes').map((s) => ({
+    ...s,
+    unit_price: num(s.unit_price),
+    vat_code: s.vat_code as VatCode,
+  }));
+}
+
+export async function categoryOptions() {
+  const rows = await loadExpenseCategories();
+  return rows.map((c) => ({ value: c.id, label: c.name }));
+}
