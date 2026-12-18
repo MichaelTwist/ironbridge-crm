@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireWriter } from '@/lib/auth/session';
 import { dbErrorState, isUuid, must } from '@/lib/data/db';
+import { DOCUMENT_BUCKET } from '@/lib/documents';
 import { ProgrammeError, topoOrder } from '@/lib/programme';
 import { fieldErrors, formObject, programmeTaskSchema, type FormState } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -97,6 +98,17 @@ export async function deleteProgrammeTask(formData: FormData) {
   const engagementId = formData.get('engagement_id');
   if (!isUuid(id) || !isUuid(engagementId)) redirect('/engagements');
   const supabase = await supabaseServer();
+  // Remove the item's files from storage first; the database then removes their records with it.
+  const docs = must(
+    await supabase.from('plan_document').select('storage_path').eq('programme_task_id', id),
+    'plan item documents',
+  );
+  if (docs.length) {
+    const { error: fileError } = await supabase.storage
+      .from(DOCUMENT_BUCKET)
+      .remove(docs.map((d) => d.storage_path));
+    if (fileError) throw new Error("Could not remove the task's documents. Please try again.");
+  }
   const { error } = await supabase.from('programme_task').delete().eq('id', id);
   if (error) throw new Error(`Could not delete the task (${error.code})`);
   revalidatePath(`/engagements/${engagementId}`, 'layout');

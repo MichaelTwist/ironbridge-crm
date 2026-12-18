@@ -29,7 +29,15 @@ export function buildCsp(nonce: string, opts: { dev: boolean; supabaseOrigin?: s
     dev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self'${dev && supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
+    // Plan item documents go from the browser straight to storage through one-off signed upload
+    // links, so production allows that one path on the Supabase origin and nothing else there.
+    `connect-src 'self'${
+      supabaseOrigin
+        ? dev
+          ? ` ${supabaseOrigin}`
+          : ` ${supabaseOrigin}/storage/v1/object/upload/sign/`
+        : ''
+    }`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

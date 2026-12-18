@@ -37,7 +37,7 @@ describe('buildCsp in production', () => {
         `style-src 'self' 'nonce-${NONCE}'`,
         "img-src 'self' blob: data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        `connect-src 'self' ${SUPABASE_URL}/storage/v1/object/upload/sign/`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
@@ -62,9 +62,12 @@ describe('buildCsp in production', () => {
     }
   });
 
-  it('does not let the browser talk to the Supabase origin directly', () => {
+  it('lets the browser reach only the signed upload path on the Supabase origin', () => {
     const directives = parse(csp.buildCsp(NONCE, { dev: false }));
-    expect(directives.get('connect-src')).toEqual(["'self'"]);
+    expect(directives.get('connect-src')).toEqual([
+      "'self'",
+      `${SUPABASE_URL}/storage/v1/object/upload/sign/`,
+    ]);
   });
 });
 
