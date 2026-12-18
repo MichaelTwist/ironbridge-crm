@@ -28,6 +28,17 @@ export const MapLaneInput = z.object({
   hourly_cost: z.coerce.number().min(0).max(10000),
 });
 
+const WORK_TYPE_KEYS = [
+  'data_entry',
+  'approval',
+  'reading',
+  'writing',
+  'searching',
+  'reporting',
+  'checking',
+  'other',
+] as const;
+
 export const MapStepInput = z
   .object({
     id: z.string().uuid().nullish(),
@@ -49,6 +60,7 @@ export const MapStepInput = z
     auto_digital: rating,
     auto_volume: rating,
     measured: z.boolean(),
+    work_type: z.enum(WORK_TYPE_KEYS).nullish(),
     source_quote: z.string().max(1000).nullish(),
     branches: z
       .array(
@@ -92,4 +104,49 @@ export const MapComment = z.object({
 });
 export const ShortlistThreshold = z.object({
   map_shortlist_threshold: z.coerce.number().int().min(4).max(20),
+});
+
+// ---------------------------------------------------------------- "What to build next" (REQ-127 to REQ-147)
+
+const halfIngots = (max: number, label: string) =>
+  z.coerce
+    .number()
+    .min(0, `${label} can't be below 0`)
+    .max(max, `${label} is too big`)
+    .refine((n) => Number.isInteger(n * 2), `${label} goes in halves (for example 2.5)`);
+
+export const BuildTypeInput = z.object({
+  name: text(80, 'The name'),
+  client_wording: text(400, 'The client wording'),
+  work_types: z.array(z.enum(WORK_TYPE_KEYS)).max(8),
+  saving_share: z.coerce
+    .number()
+    .int()
+    .min(1, 'The saving share is 1 to 100%')
+    .max(100, 'The saving share is 1 to 100%')
+    .nullable(),
+  base_ingots: halfIngots(500, 'Base Ingots'),
+  per_step_ingots: halfIngots(100, 'Ingots per extra step'),
+  per_system_ingots: halfIngots(100, 'Ingots per extra system'),
+  min_score: z.coerce.number().int().min(0).max(20),
+  min_systems: z.coerce.number().int().min(0).max(10),
+  ai: z.boolean(),
+  active: z.boolean(),
+});
+export const RecLimits = z
+  .object({
+    rec_quick_win_months: z.coerce.number().int().min(1).max(60),
+    rec_bigger_build_months: z.coerce.number().int().min(1).max(120),
+  })
+  .refine((v) => v.rec_quick_win_months <= v.rec_bigger_build_months, {
+    message: 'The quick win limit can’t be longer than the bigger build limit',
+  });
+export const DismissInput = z.object({ reason: text(500, 'The reason') });
+export const SummaryInput = z.object({
+  summary: z
+    .string()
+    .trim()
+    .max(4000)
+    .nullish()
+    .transform((v) => v || undefined),
 });

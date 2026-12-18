@@ -9,6 +9,7 @@ import { label } from '@/lib/schemas';
 import { supabaseServer } from '@/lib/supabase/server';
 import { formatPlainDate, londonDate } from '@/lib/time';
 import { PortalMaps, type PortalMap } from '@/components/maps/PortalMaps';
+import { PortalRecommendations, type PortalRecs } from '@/components/maps/PortalRecommendations';
 import { commentOnMap, signGate, signOffMap, withdrawGate } from './actions';
 
 type Props = {
@@ -46,7 +47,10 @@ export default async function PortalPage({ searchParams }: Props) {
     );
 
   const b = p.balance;
-  const maps = await supabase.rpc('portal_maps');
+  const [maps, recs] = await Promise.all([
+    supabase.rpc('portal_maps'),
+    supabase.rpc('portal_recommendations'),
+  ]);
   return (
     <>
       <PageHeader
@@ -225,6 +229,7 @@ export default async function PortalPage({ searchParams }: Props) {
         comment={(id) => commentOnMap.bind(null, id)}
         signOff={(id) => signOffMap.bind(null, id)}
       />
+      <PortalRecommendations data={(recs.data ?? null) as PortalRecs} />
     </>
   );
 }
