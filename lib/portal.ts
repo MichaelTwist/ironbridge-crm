@@ -21,7 +21,12 @@ export const portalViewSchema = z.object({
   organisation: z.object({ name: z.string() }),
   first_name: z.string().nullable(),
   framework: z
-    .object({ name: z.string(), credits_per_hour: num, low_balance_percent: num })
+    .object({
+      name: z.string(),
+      credits_per_hour: num,
+      low_balance_percent: num,
+      credit_unit: num.optional(),
+    })
     .nullable(),
   stages: z.array(z.object({ id: z.string(), position: z.number(), name: z.string() })),
   gate_items: z.array(z.object({ id: z.string(), stage_id: z.string() })),
@@ -133,7 +138,7 @@ export type PortalSummary = {
   wasteGbpYear: number;
   savedGbpMonth: number;
   savedHoursMonth: number;
-  /** Of the savings, what published "to be" process maps show, a year. */
+  /** Of the savings, what published "to be" process maps show, per year. */
   mapSavingGbpYear: number;
   improvements: { id: string; title: string; hours: number | null; gbp: number | null }[];
   compliance: { red: number; amber: number; green: number };
@@ -152,6 +157,7 @@ export function portalSummary(v: PortalView, today: string): PortalSummary {
       ref: e.ref,
       mode: e.billing_mode === 'time' ? 'time' : 'fixed',
       perHour,
+      unit: v.framework?.credit_unit ?? 1,
       tasks: v.tasks
         .filter((t) => t.engagement_id === e.id)
         .map((t) => ({

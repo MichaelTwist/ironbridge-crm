@@ -146,6 +146,9 @@ export default async function FrameworkSettingsPage({
             <p className="mb-4 max-w-2xl text-sm text-muted">
               Clients buy credits up front. Fixed-price engagements draw each task&apos;s credits
               when the task starts; time-based engagements draw billable time at the hourly rate.
+              Every charge is rounded up to the charging unit, so with 1 nothing is charged in part
+              credits and the least charge is 1. A client can have its own unit on its{' '}
+              {cr.credit_name} tab.
             </p>
             <ActionForm action={saveCreditSettings} className="max-w-2xl space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -180,6 +183,13 @@ export default async function FrameworkSettingsPage({
                   defaultValue={String(cr.low_balance_percent)}
                   required
                   hint="Of everything the client has bought"
+                />
+                <TextInput
+                  name="default_credit_unit"
+                  label="Charging unit"
+                  defaultValue={String(cr.default_credit_unit)}
+                  required
+                  hint="Charges round up to this: 1 for whole credits, 0.5 for halves"
                 />
               </div>
               <SubmitButton>Save credit settings</SubmitButton>

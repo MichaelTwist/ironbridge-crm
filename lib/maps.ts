@@ -36,6 +36,19 @@ export const VALUE_LABEL: Record<StepValue, string> = {
 export const MAP_STATUS_LABEL = { draft: 'Draft', checked: 'Checked', published: 'Published' };
 export const MAP_KIND_LABEL = { as_is: 'As is', to_be: 'To be' };
 
+export const WORK_TYPES = [
+  ['data_entry', 'Typing data in'],
+  ['approval', 'Approval'],
+  ['reading', 'Reading documents'],
+  ['writing', 'Writing'],
+  ['searching', 'Looking things up'],
+  ['reporting', 'Reporting'],
+  ['checking', 'Checking'],
+  ['other', 'Other'],
+] as const;
+export type WorkType = (typeof WORK_TYPES)[number][0];
+export const WORK_TYPE_LABEL = Object.fromEntries(WORK_TYPES) as Record<WorkType, string>;
+
 export type Lane = { id: string; name: string; kind: 'role' | 'system'; hourly_cost: number };
 export type Branch = { label: string; share: number; to: string };
 export type Step = {
@@ -62,6 +75,8 @@ export type Step = {
   source_quote: string | null;
   copied_from_step: string | null;
   branches: Branch[];
+  /** What kind of work the step is (REQ-127); the build catalogue matches on it. */
+  work_type?: WorkType | null;
 };
 
 export type StepFigures = {

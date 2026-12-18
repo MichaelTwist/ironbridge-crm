@@ -100,6 +100,7 @@ export function Swimlane({
   showCost = true,
   removed,
   changed,
+  marks,
   title,
   fit = false,
 }: {
@@ -115,6 +116,8 @@ export function Swimlane({
   showCost?: boolean;
   removed?: Set<string>;
   changed?: Set<string>;
+  /** Steps that are part of a recommendation (REQ-146): step id to the build type's name. */
+  marks?: Map<string, string>;
   title: string;
 }) {
   const L = LAYOUT;
@@ -288,7 +291,7 @@ export function Swimlane({
                 strokeWidth={isSel ? 3 : 1.5}
               />
             );
-          const label = `${s.name}. ${VALUE_LABEL[s.value]}. Touch ${minutesLabel(s.touch_minutes)}, wait ${minutesLabel(s.wait_minutes)}${s.measured ? ', measured' : ''}${removed?.has(s.id) ? '. Removed in the to be map' : ''}${changed?.has(s.id) ? '. Changed in the to be map' : ''}`;
+          const label = `${s.name}. ${VALUE_LABEL[s.value]}. Touch ${minutesLabel(s.touch_minutes)}, wait ${minutesLabel(s.wait_minutes)}${s.measured ? ', measured' : ''}${removed?.has(s.id) ? '. Removed in the to be map' : ''}${changed?.has(s.id) ? '. Changed in the to be map' : ''}${marks?.has(s.id) ? `. Recommended: ${marks.get(s.id)}` : ''}`;
           const body = (
             <g
               transform={`translate(${p.x + dx},${p.y})`}
@@ -298,6 +301,14 @@ export function Swimlane({
             >
               <title>{label}</title>
               {shape}
+              {marks?.has(s.id) ? (
+                <g transform={`translate(${L.boxW - 8},-6)`} data-rec-mark="true">
+                  <circle r={8} className="fill-network stroke-surface" strokeWidth={1.5} />
+                  <text y={4} textAnchor="middle" className="fill-surface text-[10px] font-bold">
+                    {marks.get(s.id) === 'Fix first' ? 'F' : 'B'}
+                  </text>
+                </g>
+              ) : null}
               <g className="text-muted">
                 {s.kind === 'task' || s.kind === 'wait' ? (
                   <Glyph kind={s.value} x={6} y={5} />

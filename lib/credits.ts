@@ -5,6 +5,8 @@
  * from two places, worked out live from the records it depends on:
  *   - fixed engagements: each stage's agreed weight, drawn in full once the stage has started;
  *   - time engagements: billable time, converted at the credits-per-hour rate.
+ * Every charge (a time entry or a task) is rounded up to the client's charging unit, so with the
+ * default unit of 1 nothing is ever charged in part credits and the least charge is 1.
  * Usage is taken from the oldest unexpired purchase first. Credits left on a purchase after its
  * expiry date are expired, not available.
  */
@@ -150,6 +152,17 @@ export function creditBalance(
 export const creditsForMinutes = (minutes: number, perHour: number) =>
   round1((minutes / 60) * perHour);
 
+/**
+ * A charge rounded up to the charging unit: at least one unit, never part of one. With a unit of
+ * 1, 0.3 → 1 and 1.2 → 2; with 0.5, 0.3 → 0.5. Nothing to charge stays 0.
+ */
+export function roundToUnit(credits: number, unit: number): number {
+  if (!(credits > 0)) return 0;
+  if (!(unit > 0)) return round1(credits);
+  // The small allowance stops 1.0000001 (floating-point noise) becoming 2.
+  return round1(Math.ceil(credits / unit - 1e-9) * unit);
+}
+
 /** The date a purchase made on `date` expires, `months` later. */
 export function expiryDate(date: string, months: number): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
@@ -162,13 +175,16 @@ export function expiryDate(date: string, months: number): string {
 
 /**
  * Usage from one engagement. Fixed: each task's credit allocation, drawn in full once the task
- * has started, dated when it started. Time: each billable entry at the hourly rate.
+ * has started, dated when it started. Time: each billable entry at the hourly rate. Each draw is
+ * rounded up to the client's charging unit.
  */
 export function engagementUsage(input: {
   engagementId: string;
   ref: string;
   mode: 'fixed' | 'time';
   perHour: number;
+  /** The client's charging unit (organisation.credit_unit, else the framework default). */
+  unit: number;
   tasks: { name: string; credits: number; startedOn: string | null }[];
   time: { work_date: string; minutes: number; billable: boolean }[];
 }): Usage[] {
@@ -177,15 +193,15 @@ export function engagementUsage(input: {
       .filter((t) => t.startedOn && t.credits > 0)
       .map((t) => ({
         date: t.startedOn!,
-        credits: t.credits,
+        credits: roundToUnit(t.credits, input.unit),
         label: `${input.ref} ${t.name}`,
         engagementId: input.engagementId,
       }));
   return input.time
-    .filter((t) => t.billable)
+    .filter((t) => t.billable && t.minutes > 0)
     .map((t) => ({
       date: t.work_date,
-      credits: creditsForMinutes(t.minutes, input.perHour),
+      credits: roundToUnit((t.minutes / 60) * input.perHour, input.unit),
       label: `${input.ref} time`,
       engagementId: input.engagementId,
     }));

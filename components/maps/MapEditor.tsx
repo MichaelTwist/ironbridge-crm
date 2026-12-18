@@ -6,6 +6,7 @@ import {
   VALUE_LABEL,
   VALUES,
   WASTES,
+  WORK_TYPES,
   type Lane,
   type Step,
 } from '@/lib/maps';
@@ -31,6 +32,7 @@ type StepRow = {
   rate: string;
   auto: [string, string, string, string];
   measured: boolean;
+  work: string;
   quote: string;
   branches: BranchRow[];
   open: boolean;
@@ -76,6 +78,7 @@ export function toRows(lanes: Lane[], steps: Step[]) {
       v == null ? '' : String(v),
     ) as StepRow['auto'],
     measured: s.measured,
+    work: s.work_type ?? '',
     quote: s.source_quote ?? '',
     branches: s.branches.map((b) => ({
       label: b.label,
@@ -131,6 +134,7 @@ export function MapEditor({
     rate: '',
     auto: ['', '', '', ''],
     measured: false,
+    work: '',
     quote: '',
     branches: [],
     open: false,
@@ -240,6 +244,7 @@ export function MapEditor({
       auto_digital: num(r.auto[2]),
       auto_volume: num(r.auto[3]),
       measured: r.measured,
+      work_type: r.work || null,
       source_quote: r.quote || null,
       branches:
         r.kind === 'decision'
@@ -717,6 +722,21 @@ function StepRows({
                   </div>
                 </fieldset>
                 <div className="space-y-1 text-xs">
+                  <label className="block">
+                    Work type
+                    <select
+                      value={r.work}
+                      onChange={(e) => set(i, { work: e.target.value })}
+                      className={inputCls}
+                    >
+                      <option value="">Not set</option>
+                      {WORK_TYPES.map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <label className="block">
                     Systems (comma between)
                     <input

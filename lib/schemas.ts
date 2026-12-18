@@ -337,6 +337,18 @@ export const creditSettingsSchema = z.object({
   credits_per_hour: decimal('Credits per hour', 0.01, 1000),
   credit_expiry_months: wholeNumber('Expiry', 1, 60),
   low_balance_percent: wholeNumber('Low-balance warning', 0, 100),
+  default_credit_unit: decimal('Charging unit', 0.1, 10, 1),
+});
+
+/**
+ * A client's own charging unit (admins): every charge is rounded up to a whole number of these.
+ * Blank means the framework default. Matches organisation.credit_unit's check.
+ */
+export const clientCreditUnitSchema = z.object({
+  credit_unit: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    decimal('Charging unit', 0.1, 10, 1).nullable(),
+  ),
 });
 
 /** Credits bought by a client, or a correction (admins). */
@@ -476,7 +488,7 @@ export const opportunitySchema = z.object({
   title: required(200, 'Idea'),
   description: optional(5000),
   process_id: optionalUuid,
-  value_gbp_year: optionalDecimal('Value a year', 0, 100000000),
+  value_gbp_year: optionalDecimal('Value per year', 0, 100000000),
   effort: optionalWhole('Effort', 1, 5),
   risk: optionalWhole('Risk', 1, 5),
   status: z.enum(OPPORTUNITY_STATUSES).default('idea'),

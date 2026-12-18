@@ -73,6 +73,39 @@ describe('portalSummary', () => {
     expect(s.balance.available).toBe(9);
   });
 
+  it("rounds time up to the client's charging unit", () => {
+    const timed = portalViewSchema.parse({
+      ...raw,
+      framework: { ...raw.framework, credit_unit: '0.5' },
+      engagements: [{ ...raw.engagements[0], billing_mode: 'time' }],
+      time: [
+        {
+          engagement_id: 'e1',
+          task_id: null,
+          work_date: '2026-12-10',
+          minutes: 20,
+          billable: true,
+        },
+      ],
+    });
+    expect(portalSummary(timed, '2026-12-14').balance.used).toBe(0.5);
+    const whole = portalViewSchema.parse({
+      ...raw,
+      framework: { ...raw.framework, credit_unit: '1.0' },
+      engagements: [{ ...raw.engagements[0], billing_mode: 'time' }],
+      time: [
+        {
+          engagement_id: 'e1',
+          task_id: null,
+          work_date: '2026-12-10',
+          minutes: 20,
+          billable: true,
+        },
+      ],
+    });
+    expect(portalSummary(whole, '2026-12-14').balance.used).toBe(1);
+  });
+
   it('shows stages in order and lets the client sign off a finished gate only', () => {
     const s = portalSummary(v, '2026-12-14');
     const [find, order] = s.engagements[0]!.stages;

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "ai_opportunity": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string | null,"effort": number | null,"engagement_id": string | null,"id": string,"map_step_id": string | null,"organisation_id": string,"process_id": string | null,"risk": number | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp_year": number | null
+                    "created_at": string,"created_by": string | null,"description": string | null,"effort": number | null,"engagement_id": string | null,"id": string,"map_step_id": string | null,"organisation_id": string,"process_id": string | null,"rec_build_type": string | null,"risk": number | null,"status": string,"tenant_id": string,"title": string,"updated_at": string,"updated_by": string | null,"value_gbp_year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"map_step_id"?: string | null,"organisation_id": string,"process_id"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"map_step_id"?: string | null,"organisation_id": string,"process_id"?: string | null,"rec_build_type"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"map_step_id"?: string | null,"organisation_id"?: string,"process_id"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"effort"?: number | null,"engagement_id"?: string | null,"id"?: string,"map_step_id"?: string | null,"organisation_id"?: string,"process_id"?: string | null,"rec_build_type"?: string | null,"risk"?: number | null,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"value_gbp_year"?: number | null
                   }
                   Relationships: [
                     {
@@ -233,6 +233,26 @@ isOneToOne: true
                   Relationships: [
                     {
       foreignKeyName: "books_sync_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"build_type": {
+                  Row: {
+                    "active": boolean,"ai": boolean,"base_ingots": number,"client_wording": string,"created_at": string,"created_by": string | null,"id": string,"key": string,"min_score": number,"min_systems": number,"name": string,"per_step_ingots": number,"per_system_ingots": number,"saving_share": number | null,"sort": number,"tenant_id": string,"updated_at": string,"updated_by": string | null,"work_types": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"ai"?: boolean,"base_ingots": number,"client_wording": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"key": string,"min_score"?: number,"min_systems"?: number,"name": string,"per_step_ingots"?: number,"per_system_ingots"?: number,"saving_share"?: number | null,"sort": number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"work_types"?: (string)[]
+                  }
+                  Update: {
+                    "active"?: boolean,"ai"?: boolean,"base_ingots"?: number,"client_wording"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"key"?: string,"min_score"?: number,"min_systems"?: number,"name"?: string,"per_step_ingots"?: number,"per_system_ingots"?: number,"saving_share"?: number | null,"sort"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"work_types"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "build_type_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
       referencedRelation: "tenant"
@@ -907,14 +927,14 @@ isOneToOne: false
                   ]
                 },"framework_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"credit_expiry_months": number,"credit_name": string,"credit_value_gbp": number,"credits_per_hour": number,"id": string,"low_balance_percent": number,"map_shortlist_threshold": number,"name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"credit_expiry_months": number,"credit_name": string,"credit_value_gbp": number,"credits_per_hour": number,"default_credit_unit": number,"id": string,"low_balance_percent": number,"map_shortlist_threshold": number,"name": string,"rec_bigger_build_months": number,"rec_quick_win_months": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"default_credit_unit"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"default_credit_unit"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1179,14 +1199,14 @@ isOneToOne: false
                   ]
                 },"map_step": {
                   Row: {
-                    "auto_digital": number | null,"auto_repetitive": number | null,"auto_rules": number | null,"auto_volume": number | null,"copied_from_step": string | null,"created_at": string,"created_by": string | null,"hourly_cost": number | null,"id": string,"kind": string,"lane_id": string,"map_id": string,"measured": boolean,"name": string,"pain": string | null,"per_month": number,"personal_data": boolean,"sort": number,"source_quote": string | null,"systems": (string)[],"tenant_id": string,"touch_minutes": number,"updated_at": string,"updated_by": string | null,"value": string,"wait_minutes": number,"waste_share": number | null,"wastes": (string)[]
+                    "auto_digital": number | null,"auto_repetitive": number | null,"auto_rules": number | null,"auto_volume": number | null,"copied_from_step": string | null,"created_at": string,"created_by": string | null,"hourly_cost": number | null,"id": string,"kind": string,"lane_id": string,"map_id": string,"measured": boolean,"name": string,"pain": string | null,"per_month": number,"personal_data": boolean,"sort": number,"source_quote": string | null,"systems": (string)[],"tenant_id": string,"touch_minutes": number,"updated_at": string,"updated_by": string | null,"value": string,"wait_minutes": number,"waste_share": number | null,"wastes": (string)[],"work_type": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_digital"?: number | null,"auto_repetitive"?: number | null,"auto_rules"?: number | null,"auto_volume"?: number | null,"copied_from_step"?: string | null,"created_at"?: string,"created_by"?: string | null,"hourly_cost"?: number | null,"id"?: string,"kind": string,"lane_id": string,"map_id": string,"measured"?: boolean,"name": string,"pain"?: string | null,"per_month"?: number,"personal_data"?: boolean,"sort": number,"source_quote"?: string | null,"systems"?: (string)[],"tenant_id": string,"touch_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null,"value"?: string,"wait_minutes"?: number,"waste_share"?: number | null,"wastes"?: (string)[]
+                    "auto_digital"?: number | null,"auto_repetitive"?: number | null,"auto_rules"?: number | null,"auto_volume"?: number | null,"copied_from_step"?: string | null,"created_at"?: string,"created_by"?: string | null,"hourly_cost"?: number | null,"id"?: string,"kind": string,"lane_id": string,"map_id": string,"measured"?: boolean,"name": string,"pain"?: string | null,"per_month"?: number,"personal_data"?: boolean,"sort": number,"source_quote"?: string | null,"systems"?: (string)[],"tenant_id": string,"touch_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null,"value"?: string,"wait_minutes"?: number,"waste_share"?: number | null,"wastes"?: (string)[],"work_type"?: string | null
                   }
                   Update: {
-                    "auto_digital"?: number | null,"auto_repetitive"?: number | null,"auto_rules"?: number | null,"auto_volume"?: number | null,"copied_from_step"?: string | null,"created_at"?: string,"created_by"?: string | null,"hourly_cost"?: number | null,"id"?: string,"kind"?: string,"lane_id"?: string,"map_id"?: string,"measured"?: boolean,"name"?: string,"pain"?: string | null,"per_month"?: number,"personal_data"?: boolean,"sort"?: number,"source_quote"?: string | null,"systems"?: (string)[],"tenant_id"?: string,"touch_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null,"value"?: string,"wait_minutes"?: number,"waste_share"?: number | null,"wastes"?: (string)[]
+                    "auto_digital"?: number | null,"auto_repetitive"?: number | null,"auto_rules"?: number | null,"auto_volume"?: number | null,"copied_from_step"?: string | null,"created_at"?: string,"created_by"?: string | null,"hourly_cost"?: number | null,"id"?: string,"kind"?: string,"lane_id"?: string,"map_id"?: string,"measured"?: boolean,"name"?: string,"pain"?: string | null,"per_month"?: number,"personal_data"?: boolean,"sort"?: number,"source_quote"?: string | null,"systems"?: (string)[],"tenant_id"?: string,"touch_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null,"value"?: string,"wait_minutes"?: number,"waste_share"?: number | null,"wastes"?: (string)[],"work_type"?: string | null
                   }
                   Relationships: [
                     {
@@ -1371,14 +1391,14 @@ isOneToOne: false
                   ]
                 },"organisation": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
+                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"credit_unit": number | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_unit"?: number | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_unit"?: number | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -1526,6 +1546,90 @@ isOneToOne: false
       columns: ["tenant_id","owner_id"]
 isOneToOne: false
       referencedRelation: "app_user"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"rec_dismissal": {
+                  Row: {
+                    "build_type": string,"created_at": string,"created_by": string | null,"id": string,"process_id": string,"reason": string,"signature": string,"step_ids": (string)[],"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "build_type": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"process_id": string,"reason": string,"signature": string,"step_ids"?: (string)[],"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "build_type"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"process_id"?: string,"reason"?: string,"signature"?: string,"step_ids"?: (string)[],"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rec_dismissal_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rec_dismissal_tenant_id_process_id_fkey"
+      columns: ["tenant_id","process_id"]
+isOneToOne: false
+      referencedRelation: "client_process"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"rec_snapshot": {
+                  Row: {
+                    "content": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"organisation_id": string,"signature": string,"summary": string | null,"summary_draft_id": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organisation_id": string,"signature": string,"summary"?: string | null,"summary_draft_id"?: string | null,"tenant_id": string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organisation_id"?: string,"signature"?: string,"summary"?: string | null,"summary_draft_id"?: string | null,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rec_snapshot_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rec_snapshot_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "rec_snapshot_tenant_id_summary_draft_id_fkey"
+      columns: ["tenant_id","summary_draft_id"]
+isOneToOne: false
+      referencedRelation: "rec_summary_draft"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"rec_summary_draft": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"model": string,"organisation_id": string,"sent": NonNullable<Json>,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"model": string,"organisation_id": string,"sent": NonNullable<Json>,"tenant_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"model"?: string,"organisation_id"?: string,"sent"?: NonNullable<Json>,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rec_summary_draft_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenant"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rec_summary_draft_tenant_id_organisation_id_fkey"
+      columns: ["tenant_id","organisation_id"]
+isOneToOne: false
+      referencedRelation: "organisation"
       referencedColumns: ["tenant_id","id"]
     }
                   ]
@@ -1805,7 +1909,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_step_opportunity":
+            "add_recommendation_opportunity":
+{ Args: { "p_build_type": string,"p_effort": number,"p_idea": string,"p_process": string,"p_risk": number,"p_value": number }; Returns: string
+                           },
+"add_step_opportunity":
 { Args: { "p_step": string }; Returns: string
                            },
 "assistant_apply":
@@ -1839,6 +1946,9 @@ isOneToOne: false
 "copy_process_map":
 { Args: { "p_map": string,"p_title": string }; Returns: string
                            },
+"draft_to_be_from_recommendation":
+{ Args: { "p_map": string,"p_share": number,"p_steps": (string)[],"p_title": string }; Returns: string
+                           },
 "map_figures":
 { Args: { "p_map": string }; Returns: Json
                            },
@@ -1863,6 +1973,9 @@ isOneToOne: false
                            },
 "portal_me":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"portal_recommendations":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "portal_sign_gate":
 { Args: { "p_engagement": string,"p_name": string,"p_note"?: string,"p_stage": string }; Returns: undefined
