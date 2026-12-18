@@ -94,8 +94,8 @@ export function PortalMaps({
                     maximumFractionDigits: 2,
                   }),
                 ],
-                ['Cost a year', formatPenceWhole(f.cost_per_year_pence)],
-                ['Waste a year', formatPenceWhole(f.waste_per_year_pence)],
+                ['Cost per year', formatPenceWhole(f.cost_per_year_pence)],
+                ['Waste per year', formatPenceWhole(f.waste_per_year_pence)],
                 ['Lead time', minutesLabel(f.lead_time_minutes)],
                 ['Handoffs', String(f.handoffs)],
               ].map(([k, v]) => (

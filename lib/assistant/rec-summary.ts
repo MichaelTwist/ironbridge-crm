@@ -27,12 +27,12 @@ export function templateSummary(input: RecSummaryInput): string {
   const first = (band: string) =>
     input.recommendations.filter((r) => r.band === band).sort((a, b) => a.rank - b.rank)[0];
   const parts: string[] = [
-    `We looked at ${input.company}'s mapped processes and found about ${pounds(input.totals.savingPerYearPence)} a year that could be saved.`,
+    `We looked at ${input.company}'s mapped processes and found about ${pounds(input.totals.savingPerYearPence)} per year that could be saved.`,
   ];
   const fix = first('fix_first');
   if (fix)
     parts.push(
-      `Start by changing the process in "${fix.process}" (worth about ${pounds(fix.savingPerYearPence)} a year) before building anything.`,
+      `Start by changing the process in "${fix.process}" (worth about ${pounds(fix.savingPerYearPence)} per year) before building anything.`,
     );
   const quick = first('quick_win');
   if (quick)
@@ -42,7 +42,7 @@ export function templateSummary(input: RecSummaryInput): string {
   const bigger = first('bigger_build');
   if (bigger)
     parts.push(
-      `After that, ${bigger.buildName.toLowerCase()} for "${bigger.process}" saves about ${pounds(bigger.savingPerYearPence)} a year.`,
+      `After that, ${bigger.buildName.toLowerCase()} for "${bigger.process}" saves about ${pounds(bigger.savingPerYearPence)} per year.`,
     );
   if (input.recommendations.some((r) => r.aiImpactAssessmentNeeded))
     parts.push('Where AI would handle personal data, we will do an AI impact assessment first.');

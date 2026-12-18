@@ -484,7 +484,7 @@ export const opportunitySchema = z.object({
   title: required(200, 'Idea'),
   description: optional(5000),
   process_id: optionalUuid,
-  value_gbp_year: optionalDecimal('Value a year', 0, 100000000),
+  value_gbp_year: optionalDecimal('Value per year', 0, 100000000),
   effort: optionalWhole('Effort', 1, 5),
   risk: optionalWhole('Risk', 1, 5),
   status: z.enum(OPPORTUNITY_STATUSES).default('idea'),

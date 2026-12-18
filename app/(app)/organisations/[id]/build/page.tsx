@@ -194,7 +194,7 @@ export default async function WhatToBuild({
         <>
           <Tiles>
             <Tile
-              label="Saving a year"
+              label="Saving per year"
               value={formatPenceWhole(content.totals.savingPerYearPence)}
             />
             <Tile
@@ -226,7 +226,7 @@ export default async function WhatToBuild({
                       <strong>
                         {r.buildName}: {r.process}
                       </strong>{' '}
-                      ({formatPence(r.savingPerYearPence)} a year). Reason: {r.reason}{' '}
+                      ({formatPence(r.savingPerYearPence)} per year). Reason: {r.reason}{' '}
                       <span className="text-muted">
                         ({dismissedBy.get(`${r.processId}|${r.buildType}`) ?? ''})
                       </span>

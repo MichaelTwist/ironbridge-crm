@@ -68,8 +68,8 @@ export default async function BuildTypes({
                 <tr className="text-left text-xs text-muted">
                   <th className="p-1">Build type</th>
                   <th className="p-1">Trials</th>
-                  <th className="p-1">Predicted a year</th>
-                  <th className="p-1">Actual a year</th>
+                  <th className="p-1">Predicted per year</th>
+                  <th className="p-1">Actual per year</th>
                   <th className="p-1">Share now</th>
                   <th className="p-1">Suggested</th>
                 </tr>

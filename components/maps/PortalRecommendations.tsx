@@ -32,7 +32,7 @@ export function PortalRecommendations({ data }: { data: PortalRecs }) {
       </h2>
       <p className="mb-3 text-sm text-muted">
         Published {longDate(londonDate(data.published_at))}. Together these could save about{' '}
-        {formatPenceWhole(c.totals.savingPerYearPence)} a year. “Estimated” figures come from
+        {formatPenceWhole(c.totals.savingPerYearPence)} per year. “Estimated” figures come from
         estimated times, “Measured” from times we measured.
       </p>
       {data.summary ? (

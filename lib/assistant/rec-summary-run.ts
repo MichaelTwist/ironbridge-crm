@@ -10,6 +10,7 @@ Write a short summary (3 to 5 sentences, under 120 words) of a client's "What to
 Rules:
 - Use only the facts and figures in the list you are given. Never add numbers, names, promises or advice that are not in it.
 - Money: whole pounds exactly as given, for example £13,200. Payback in months as given.
+- Say "per year" for yearly figures (for example £13,200 per year), never "a year".
 - Process first: if there is a "fix_first" item, say to change that process before building anything.
 - Mention the best quick win and the next bigger build if there are any.
 - If any item needs an AI impact assessment, say we will do one before using AI on personal data.

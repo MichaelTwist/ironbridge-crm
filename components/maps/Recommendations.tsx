@@ -61,7 +61,7 @@ export function RecCard({
       <p className="mt-1 text-sm">{r.why}</p>
       {r.band !== 'fix_first' ? <p className="mt-1 text-sm text-muted">{r.clientWording}</p> : null}
       <dl className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6">
-        {fig('Saving a year', formatPence(r.savingPerYearPence))}
+        {fig('Saving per year', formatPence(r.savingPerYearPence))}
         {fig('Hours saved a month', r.hoursSavedPerMonth.toFixed(2))}
         {fig('Full-time staff saved', r.fteSaved.toFixed(2))}
         {fig(

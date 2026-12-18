@@ -41,7 +41,7 @@ export default async function RecPrint({ params }: { params: Promise<{ id: strin
       </header>
       <p className="mb-3 text-sm">
         Together these could save about{' '}
-        <strong>{formatPenceWhole(c.totals.savingPerYearPence)}</strong> a year and{' '}
+        <strong>{formatPenceWhole(c.totals.savingPerYearPence)}</strong> per year and{' '}
         <strong>{c.totals.hoursSavedPerMonth.toFixed(2)}</strong> hours a month. Figures marked
         “Estimated” come from estimated times; “Measured” ones from times we measured.
       </p>

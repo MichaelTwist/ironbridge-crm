@@ -7,7 +7,7 @@
  * rounded once at the end, half away from zero (T25).
  *   step weight      = touch minutes x times a month x (100 + rework share %)  ("weighted minutes")
  *   hours a month    = weighted minutes / 6000
- *   pence a year     = weighted minutes x hourly pence x 12 / 6000
+ *   pence per year   = weighted minutes x hourly pence x 12 / 6000
  * A share (saving share or waste share, 0 to 100) multiplies by a further 100 in the denominator.
  */
 import { roundToUnit } from './credits';
@@ -144,7 +144,7 @@ type StepNums = {
   step: Step;
   /** touch x per month x rework weight: hours = this / 6000 */
   minutes: bigint;
-  /** minutes x hourly pence x 12: pence a year = this / 6000 */
+  /** minutes x hourly pence x 12: pence per year = this / 6000 */
   cost: bigint;
   score: number | null;
   laneSystem: string | null;
@@ -285,7 +285,7 @@ function whyText(type: BuildType, steps: string[], r: Omit<Recommendation, 'why'
           .join(', ') + ` and "${steps[steps.length - 1]}"`;
   const money = `£${(r.savingPerYearPence / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (type.key === 'fix_first') {
-    return `${list} ${steps.length === 1 ? 'is' : 'are'} waste costing about ${money} a year. Change the process before building anything.`;
+    return `${list} ${steps.length === 1 ? 'is' : 'are'} waste costing about ${money} per year. Change the process before building anything.`;
   }
   const what =
     {
@@ -297,7 +297,7 @@ function whyText(type: BuildType, steps: string[], r: Omit<Recommendation, 'why'
       dashboard: 'reports are put together by hand',
       entry_checks: 'details are typed or checked by hand, where mistakes cause rework',
     }[type.key] ?? `the work matches "${type.name}"`;
-  return `In ${list}, ${what}. ${type.name} could save about ${money} a year (${type.saving_share}% of what these steps cost).`;
+  return `In ${list}, ${what}. ${type.name} could save about ${money} per year (${type.saving_share}% of what these steps cost).`;
 }
 
 /** The recommendations from one map, before ranking (REQ-129 to REQ-134, REQ-147). */

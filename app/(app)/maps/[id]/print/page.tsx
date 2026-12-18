@@ -47,8 +47,8 @@ export default async function MapPrint({ params }: { params: Promise<{ id: strin
       <dl className="mb-4 grid grid-cols-3 gap-2 text-sm md:grid-cols-6">
         {[
           ['Hours a month', `${f.hours_per_month}`],
-          ['Cost a year', formatPenceWhole(f.cost_per_year_pence)],
-          ['Waste a year', `${formatPenceWhole(f.waste_per_year_pence)} (${f.waste_percent}%)`],
+          ['Cost per year', formatPenceWhole(f.cost_per_year_pence)],
+          ['Waste per year', `${formatPenceWhole(f.waste_per_year_pence)} (${f.waste_percent}%)`],
           ['Lead time', minutesLabel(f.lead_time_minutes)],
           ['Cycle efficiency', `${f.cycle_efficiency_percent}%`],
           ['Handoffs', String(f.handoffs)],
@@ -82,7 +82,7 @@ export default async function MapPrint({ params }: { params: Promise<{ id: strin
             <th className="p-1 text-right">Touch</th>
             <th className="p-1 text-right">Wait</th>
             <th className="p-1 text-right">Times a month</th>
-            <th className="p-1 text-right">Cost a year</th>
+            <th className="p-1 text-right">Cost per year</th>
             <th className="p-1">Times</th>
           </tr>
         </thead>
