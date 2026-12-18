@@ -17,6 +17,8 @@ import {
 } from '@/components/maps/kit';
 import { canWrite, needRead, db } from '@/lib/maps-server';
 import { loadMap, type LoadedMap } from '@/lib/data/maps';
+import { loadCatalogue, loadRecSettings } from '@/lib/data/recommendations';
+import { recommendationsForMap } from '@/lib/recommendations';
 import {
   KIND_LABEL,
   MAP_KIND_LABEL,
@@ -51,6 +53,14 @@ export default async function MapPage({
   if (!m) notFound();
   const w = canWrite(a, 'delivery');
   const f = m.figures;
+  // Steps that are part of a recommendation (REQ-146).
+  const [catalogue, recSettings] = await Promise.all([
+    loadCatalogue(supabase),
+    loadRecSettings(supabase),
+  ]);
+  const marks = new Map<string, string>();
+  for (const r of recommendationsForMap(m, catalogue, recSettings))
+    for (const sid of r.stepIds) marks.set(sid, r.buildName);
   const [siblings, comments, signoffs, opps] = await Promise.all([
     supabase
       .from('process_map')
@@ -196,8 +206,12 @@ export default async function MapPage({
         />
       </Tiles>
       <Tabs tabs={tabs} current={tab} />
-      {tab === 'steps' ? <StepsTab m={m} write={w} linked={linked} added={sp.added} /> : null}
-      {tab === 'swimlane' ? <SwimlaneTab m={m} write={w} selected={sp.step ?? null} /> : null}
+      {tab === 'steps' ? (
+        <StepsTab m={m} write={w} linked={linked} added={sp.added} marks={marks} />
+      ) : null}
+      {tab === 'swimlane' ? (
+        <SwimlaneTab m={m} write={w} selected={sp.step ?? null} marks={marks} />
+      ) : null}
       {tab === 'value' ? (
         <Panel title="Value stream">
           <ValueStream
@@ -280,11 +294,13 @@ function StepsTab({
   write,
   linked,
   added,
+  marks,
 }: {
   m: LoadedMap;
   write: boolean;
   linked: Set<string>;
   added?: string;
+  marks: Map<string, string>;
 }) {
   const f = m.figures;
   const fig = new Map(f.steps.map((s) => [s.id, s]));
@@ -366,6 +382,19 @@ function StepsTab({
               },
             },
             {
+              key: 'r',
+              label: 'What to build',
+              render: (s) =>
+                marks.has(s.id) ? (
+                  <Link
+                    href={`/organisations/${m.process.organisation_id}/build`}
+                    className={linkCls}
+                  >
+                    <Badge tone="info">{marks.get(s.id)}</Badge>
+                  </Link>
+                ) : null,
+            },
+            {
               key: 'o',
               label: 'AI opportunity',
               render: (s) =>
@@ -396,10 +425,12 @@ function SwimlaneTab({
   m,
   write,
   selected,
+  marks,
 }: {
   m: LoadedMap;
   write: boolean;
   selected: string | null;
+  marks: Map<string, string>;
 }) {
   const s = m.steps.find((x) => x.id === selected);
   const fig = s ? m.figures.steps.find((x) => x.id === s.id) : undefined;
@@ -414,7 +445,16 @@ function SwimlaneTab({
           selected={selected}
           stepHref={`/maps/${m.map.id}?tab=swimlane&step=`}
           onMove={write ? moveStep.bind(null, m.map.id) : undefined}
+          marks={marks}
         />
+        {marks.size ? (
+          <p className="mt-2 text-xs text-muted">
+            B = part of a build in What to build next; F = Fix first.{' '}
+            <Link href={`/organisations/${m.process.organisation_id}/build`} className={linkCls}>
+              See the list
+            </Link>
+          </p>
+        ) : null}
       </Panel>
       {s ? (
         <Panel
