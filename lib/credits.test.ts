@@ -8,6 +8,7 @@ import {
   expiryDate,
   formatMinutes,
   parseDuration,
+  roundToUnit,
   stageBurn,
   taskStartedOn,
   type LedgerEntry,
@@ -126,6 +127,7 @@ describe('engagementUsage', () => {
         ref: 'ENG-2027-001',
         mode: 'fixed',
         perHour: 1,
+        unit: 1,
         tasks: [
           { name: 'Find', credits: 8, startedOn: '2027-01-12' },
           { name: 'Order', credits: 5, startedOn: null },
@@ -141,6 +143,7 @@ describe('engagementUsage', () => {
       ref: 'ENG-2027-002',
       mode: 'time',
       perHour: 1,
+      unit: 0.5,
       tasks: [],
       time: [
         { work_date: '2027-01-12', minutes: 90, billable: true },
@@ -150,6 +153,50 @@ describe('engagementUsage', () => {
     expect(u).toEqual([
       { date: '2027-01-12', credits: 1.5, label: 'ENG-2027-002 time', engagementId: 'e' },
     ]);
+  });
+
+  it('rounds each draw up to the client charging unit, with a minimum of one unit', () => {
+    const time = engagementUsage({
+      engagementId: 'e',
+      ref: 'ENG-2027-003',
+      mode: 'time',
+      perHour: 1,
+      unit: 1,
+      tasks: [],
+      time: [
+        { work_date: '2027-01-12', minutes: 20, billable: true },
+        { work_date: '2027-01-13', minutes: 90, billable: true },
+        { work_date: '2027-01-14', minutes: 120, billable: true },
+      ],
+    });
+    expect(time.map((u) => u.credits)).toEqual([1, 2, 2]);
+    const fixed = engagementUsage({
+      engagementId: 'e',
+      ref: 'ENG-2027-003',
+      mode: 'fixed',
+      perHour: 1,
+      unit: 1,
+      tasks: [
+        { name: 'Checklist item', credits: 0.5, startedOn: '2027-01-12' },
+        { name: 'Free item', credits: 0, startedOn: '2027-01-12' },
+      ],
+      time: [],
+    });
+    expect(fixed.map((u) => u.credits)).toEqual([1]);
+  });
+});
+
+describe('roundToUnit', () => {
+  it('rounds up to whole units and never charges part of one', () => {
+    expect(roundToUnit(0.3, 1)).toBe(1);
+    expect(roundToUnit(1, 1)).toBe(1);
+    expect(roundToUnit(1.2, 1)).toBe(2);
+    expect(roundToUnit(0.3, 0.5)).toBe(0.5);
+    expect(roundToUnit(1.5, 0.5)).toBe(1.5);
+    expect(roundToUnit((70 / 60) * 1.5, 0.5)).toBe(2);
+    expect(roundToUnit(3, 2)).toBe(4);
+    expect(roundToUnit(0, 1)).toBe(0);
+    expect(roundToUnit(0.1 + 0.2, 0.1)).toBe(0.3);
   });
 });
 

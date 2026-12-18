@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ActionForm, Checkbox, Select, SubmitButton, TextInput } from '@/components/ActionForm';
 import { Empty, linkClass, PageHeader, Panel } from '@/components/ui';
 import { requireSession } from '@/lib/auth/session';
-import { creditsForMinutes, formatMinutes } from '@/lib/credits';
+import { creditsForMinutes, formatMinutes, roundToUnit } from '@/lib/credits';
 import { isUuid, must } from '@/lib/data/db';
 import { loadFramework } from '@/lib/data/framework';
 import { userOptions } from '@/lib/data/options';
@@ -30,7 +30,7 @@ export default async function EngagementTimePage({ params, searchParams }: Props
     await supabase
       .from('engagement')
       .select(
-        'id, ref, title, billing_mode, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name)',
+        'id, ref, title, billing_mode, organisation:organisation!engagement_tenant_id_organisation_id_fkey(id, name, credit_unit)',
       )
       .eq('id', id)
       .maybeSingle(),
@@ -58,6 +58,17 @@ export default async function EngagementTimePage({ params, searchParams }: Props
   const taskOf = new Map(tasks.map((t) => [t.id, t]));
   const stageName = new Map(f.stages.map((s) => [s.id, s.name]));
   const c = f.credits;
+  const chargeUnit = Number(e.organisation?.credit_unit ?? c.default_credit_unit);
+  // What the client is charged for time: each billable entry rounded up to its charging unit.
+  const timeCharged =
+    Math.round(
+      entries
+        .filter((t) => t.billable)
+        .reduce(
+          (sum, t) => sum + roundToUnit((t.minutes / 60) * c.credits_per_hour, chargeUnit),
+          0,
+        ) * 10,
+    ) / 10;
   const today = londonDate(new Date().toISOString());
 
   const totalMinutes = entries.reduce((s, t) => s + t.minutes, 0);
@@ -118,7 +129,7 @@ export default async function EngagementTimePage({ params, searchParams }: Props
           [
             'Credits basis',
             e.billing_mode === 'time'
-              ? `Time used: ${creditsForMinutes(billableMinutes, c.credits_per_hour)} ${c.credit_name}`
+              ? `Time charged: ${timeCharged} ${c.credit_name} (each entry rounded up to ${chargeUnit})`
               : label('fixed'),
           ],
         ].map(([k, v]) => (
