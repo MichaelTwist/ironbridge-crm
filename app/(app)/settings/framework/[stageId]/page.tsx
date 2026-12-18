@@ -59,7 +59,7 @@ export default async function FrameworkStagePage({ params }: Props) {
               name="gates"
               label="Gate checklist"
               defaultValue={gates}
-              hint={`One per line, as: item | working days | ${f.credits.credit_name.toLowerCase()}. Each item becomes a sub-task on the Gantt, and all must be done to pass the gate. Ticks already made stay when the wording is unchanged.`}
+              hint={`One per line, as: item | working days | ${f.credits.credit_name.toLowerCase()}. Each item becomes a sub-task on the Gantt, and all must be done to pass the gate. Leave the last part at 0: checklist work is priced into the stage's tasks. Ticks already made stay when the wording is unchanged.`}
             />
             <TextArea
               name="tasks"

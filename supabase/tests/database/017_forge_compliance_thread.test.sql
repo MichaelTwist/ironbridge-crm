@@ -13,12 +13,13 @@ select is((select count(distinct s.position)::int from public.framework_gate_ite
     and (g.body like '%AI register%' or g.body like 'Compliance screen%' or g.body like '%ISO/IEC 42001%' or g.body like '%DPIA%')), 5,
   'every stage has a compliance checklist item');
 select is((select sum(credits) from public.framework_task_template where tenant_id = 'd0000000-0000-4000-8000-000000000000')
-  + (select sum(credits) from public.framework_gate_item where tenant_id = 'd0000000-0000-4000-8000-000000000000'), 50.0,
-  'the full framework weighs 50 credits');
+  + (select sum(credits) from public.framework_gate_item where tenant_id = 'd0000000-0000-4000-8000-000000000000'), 51.0,
+  'the full framework weighs 51 credits (checklist weight folded into the stages)');
 select is((select count(*)::int from public.discovery_question where tenant_id = 'd0000000-0000-4000-8000-000000000000'
   and category = 'compliance'), 7, 'discovery has two AI governance questions added');
 
 select app.seed_compliance_thread('d0000000-0000-4000-8000-000000000000');
+
 select is((select count(*)::int from public.framework_gate_item where tenant_id = 'd0000000-0000-4000-8000-000000000000'), 28,
   'running it again adds nothing twice');
 

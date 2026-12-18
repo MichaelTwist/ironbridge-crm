@@ -11,6 +11,8 @@ export type CreditSettings = {
   credits_per_hour: number;
   credit_expiry_months: number;
   low_balance_percent: number;
+  /** Every charge is rounded up to this, unless the client has its own unit. */
+  default_credit_unit: number;
 };
 export type Framework = {
   name: string;
@@ -27,7 +29,7 @@ export async function loadFramework(): Promise<Framework> {
     supabase
       .from('framework_setting')
       .select(
-        'name, credit_name, credit_value_gbp, credits_per_hour, credit_expiry_months, low_balance_percent',
+        'name, credit_name, credit_value_gbp, credits_per_hour, credit_expiry_months, low_balance_percent, default_credit_unit',
       )
       .maybeSingle(),
     supabase
@@ -54,6 +56,7 @@ export async function loadFramework(): Promise<Framework> {
       credits_per_hour: Number(set?.credits_per_hour ?? 1),
       credit_expiry_months: set?.credit_expiry_months ?? 12,
       low_balance_percent: set?.low_balance_percent ?? 25,
+      default_credit_unit: Number(set?.default_credit_unit ?? 1),
     },
     stages: must(stages, 'framework stages'),
     gateItems: must(gates, 'gate checklists').map((g) => ({ ...g, credits: Number(g.credits) })),

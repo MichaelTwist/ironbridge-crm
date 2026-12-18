@@ -927,14 +927,14 @@ isOneToOne: false
                   ]
                 },"framework_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"credit_expiry_months": number,"credit_name": string,"credit_value_gbp": number,"credits_per_hour": number,"id": string,"low_balance_percent": number,"map_shortlist_threshold": number,"name": string,"rec_bigger_build_months": number,"rec_quick_win_months": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"credit_expiry_months": number,"credit_name": string,"credit_value_gbp": number,"credits_per_hour": number,"default_credit_unit": number,"id": string,"low_balance_percent": number,"map_shortlist_threshold": number,"name": string,"rec_bigger_build_months": number,"rec_quick_win_months": number,"tenant_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"default_credit_unit"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"credit_expiry_months"?: number,"credit_name"?: string,"credit_value_gbp"?: number,"credits_per_hour"?: number,"default_credit_unit"?: number,"id"?: string,"low_balance_percent"?: number,"map_shortlist_threshold"?: number,"name"?: string,"rec_bigger_build_months"?: number,"rec_quick_win_months"?: number,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1391,14 +1391,14 @@ isOneToOne: false
                   ]
                 },"organisation": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
+                    "address": string | null,"archived_at": string | null,"company_number": string | null,"created_at": string,"created_by": string | null,"credit_unit": number | null,"email": string | null,"folder_url": string | null,"id": string,"kind": string,"name": string,"phone": string | null,"postcode": string | null,"sector": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_unit"?: number | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name": string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
+                    "address"?: string | null,"archived_at"?: string | null,"company_number"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_unit"?: number | null,"email"?: string | null,"folder_url"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"phone"?: string | null,"postcode"?: string | null,"sector"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
