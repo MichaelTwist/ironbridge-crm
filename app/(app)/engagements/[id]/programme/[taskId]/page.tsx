@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { DocumentsPanel } from '@/components/DocumentsPanel';
 import { ActivityPanel, NotesPanel } from '@/components/RecordPanels';
+import { canWriteIn, requireSession } from '@/lib/auth/session';
 import { dangerButton, linkClass, PageHeader, Panel } from '@/components/ui';
-import { requireSession } from '@/lib/auth/session';
 import { isUuid, must } from '@/lib/data/db';
 import { userOptions } from '@/lib/data/options';
 import { loadFramework } from '@/lib/data/framework';
@@ -84,6 +85,13 @@ export default async function TaskPage({ params }: Props) {
               canWrite={session.canWrite}
               backPath={`/engagements/${id}/programme/${taskId}`}
               intro="Context for this item: decisions, findings, what the client said. Rivet reads these when you ask about this engagement."
+            />
+          </div>
+          <div id="documents" className="scroll-mt-40">
+            <DocumentsPanel
+              engagementId={id}
+              taskId={taskId}
+              canWrite={session.canWrite && canWriteIn(session, 'delivery')}
             />
           </div>
           {session.canWrite ? (

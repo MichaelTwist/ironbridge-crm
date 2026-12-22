@@ -52,6 +52,21 @@ export default async function ProgrammePage({ params }: Props) {
         'plan item notes',
       )
     : [];
+  const taskDocs = p.tasks.length
+    ? must(
+        await supabase
+          .from('plan_document')
+          .select('programme_task_id')
+          .in(
+            'programme_task_id',
+            p.tasks.map((t) => t.id),
+          ),
+        'plan item documents',
+      )
+    : [];
+  const docCount = new Map<string, number>();
+  for (const d of taskDocs)
+    docCount.set(d.programme_task_id, (docCount.get(d.programme_task_id) ?? 0) + 1);
   const noteCount = new Map<string, number>();
   for (const n of taskNotes)
     if (n.programme_task_id)
@@ -200,6 +215,15 @@ export default async function ProgrammePage({ params }: Props) {
                                   : 'Add note'}
                               </Link>
                             )}
+                            {docCount.get(t.id) ? (
+                              <Link
+                                className="ml-1 text-xs text-network underline underline-offset-4"
+                                href={`/engagements/${id}/programme/${t.id}#documents`}
+                                aria-label={`Documents on ${t.name}`}
+                              >
+                                {`${docCount.get(t.id)} document${docCount.get(t.id) === 1 ? '' : 's'}`}
+                              </Link>
+                            ) : null}
                           </td>
                           <td className="py-2 pr-2">
                             {framework.stages.find((st) => st.id === t.stage_id)?.name ?? ''}
